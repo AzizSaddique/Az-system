@@ -51,4 +51,30 @@ export const chatRateLimiter = rateLimit({
   },
 });
 
+// Generous rate limiter for project thumbnail binary responses so loading full
+// project galleries never trips the global JSON API limiter.
+export const thumbnailRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isProduction ? 600 : 5000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    status: 'error',
+    message: 'Too many thumbnail requests from this IP. Please wait briefly before retrying.',
+  },
+});
+
+// Strict rate limiter for manual synchronization triggers to protect GitHub & Gemini quotas.
+export const syncRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isProduction ? 5 : 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    status: 'error',
+    message: 'Too many sync triggers from this IP. Please wait 15 minutes before syncing again.',
+  },
+});
+
+
 

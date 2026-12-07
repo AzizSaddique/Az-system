@@ -7,9 +7,6 @@ import {
   SyncAlt,
   ShieldWithHeart,
   ArrowForward,
-  Public,
-  PrecisionManufacturing,
-  NorthEast,
   Mail,
   Terminal,
   Code
@@ -18,6 +15,8 @@ import ecoVideo from '../assets/ecovideo.mp4';
 import { PORTFOLIO_DATA, Project } from '../data/portfolioData';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { LazyImage } from '../components/LazyImage';
+import { ProjectCard } from '../components/ProjectCard';
+import { usePortfolioProjects } from '../hooks/usePortfolioProjects';
 
 const CaseStudyModal = lazy(() =>
   import('../components/CaseStudyModal').then((module) => ({
@@ -25,8 +24,34 @@ const CaseStudyModal = lazy(() =>
   }))
 );
 
+type RepoFilterKey = 'all' | 'web' | 'iot_robotics' | 'data_db' | 'mobile_desktop';
+
+const REPO_FILTERS: Array<{ id: RepoFilterKey; label: string }> = [
+  { id: 'all', label: 'ALL REPOS' },
+  { id: 'web', label: 'WEB & FULL-STACK' },
+  { id: 'iot_robotics', label: 'IOT & ROBOTICS' },
+  { id: 'data_db', label: 'DATA & DATABASES' },
+  { id: 'mobile_desktop', label: 'MOBILE & DESKTOP' },
+];
+
+const matchesFilter = (project: Project, filter: RepoFilterKey): boolean => {
+  if (filter === 'all') return true;
+  const domain = project.domain || '';
+  if (filter === 'web') return domain === 'fullstack_web' || domain === 'backend_api' || domain === 'software_engineering';
+  if (filter === 'iot_robotics') return domain === 'iot_embedded' || domain === 'robotics';
+  if (filter === 'data_db') return domain === 'database' || domain === 'data_science';
+  if (filter === 'mobile_desktop') return domain === 'mobile_app' || domain === 'ai_desktop';
+  return true;
+};
+
 export const ProjectsPage: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [repoFilter, setRepoFilter] = useState<RepoFilterKey>('all');
+  const { allProjects, curatedProjects, importedProjects, isSyncing } = usePortfolioProjects();
+
+  const flagshipProject = allProjects.find((p) => p.id === 'ecoplugify') || PORTFOLIO_DATA.projects[0];
+  const featuredSecondaryProjects = curatedProjects.filter((p) => p.id !== 'ecoplugify');
+  const filteredImportedRepos = importedProjects.filter((p) => matchesFilter(p, repoFilter));
 
   return (
     <div className="flex flex-col w-full relative">
@@ -66,6 +91,12 @@ export const ProjectsPage: React.FC = () => {
                     <Code className="text-[16px] text-secondary shrink-0" />
                     <span>FULL-STACK &amp; EMBEDDED</span>
                   </div>
+                  {importedProjects.length > 0 && (
+                    <div className="px-3 sm:px-space-md py-1.5 rounded-lg bg-surface-container-low border border-secondary/30 text-secondary flex items-center gap-space-xs">
+                      <Terminal className="text-[16px] shrink-0" />
+                      <span>{importedProjects.length} GITHUB REPOS SYNCED</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </ScrollReveal>
@@ -187,7 +218,7 @@ export const ProjectsPage: React.FC = () => {
 
               <div className="pt-space-xs flex flex-wrap items-center gap-space-md">
                 <button
-                  onClick={() => setSelectedProject(PORTFOLIO_DATA.projects[0])}
+                  onClick={() => setSelectedProject(flagshipProject)}
                   className="w-full sm:w-auto justify-center px-space-md py-space-sm rounded-lg bg-surface-container-highest hover:bg-secondary hover:text-on-secondary font-mono-code text-mono-code font-semibold text-on-surface transition-all flex items-center gap-space-xs min-h-[44px] btn-micro group"
                 >
                   <span>Explore Case Study</span>
@@ -209,89 +240,94 @@ export const ProjectsPage: React.FC = () => {
           </div>
         </ScrollReveal>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
-          
-          {/* Project 1: Yexon Impex */}
-          <ScrollReveal delay={0} className="h-full flex flex-col">
-            <div className="bg-surface-container p-4 sm:p-space-lg rounded-2xl flex flex-col justify-between gap-space-md shadow-lg group hover:bg-surface-container-high transition-colors card-interactive border border-outline-variant/20 hover:border-secondary/30 h-full">
-              <div className="flex flex-col gap-space-sm">
-                <div className="flex items-center justify-between">
-                  <span className="px-space-xs py-0.5 rounded bg-surface-container-highest font-mono-label text-mono-label text-outline">LOGISTICS TELEMETRY</span>
-                  <Public className="text-outline group-hover:text-secondary transition-colors text-[20px]" />
-                </div>
-                <h3 className="font-heading-lg text-xl sm:text-heading-lg text-on-surface group-hover:text-secondary transition-colors">
-                  Yexon Impex Platform
-                </h3>
-                <p className="font-body-regular text-sm sm:text-body-regular text-on-surface-variant">
-                  Full-stack enterprise supply-chain management portal engineered for real-time shipment dispatch tracking, inventory synchronization, and automated customs document generation.
-                </p>
-              </div>
-              <div className="flex flex-col gap-space-sm pt-space-xs">
-                <div className="flex flex-wrap gap-1.5 font-mono-code text-mono-code text-[12px] text-on-surface-variant">
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">Next.js 14</span>
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">TypeScript</span>
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">PostgreSQL</span>
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">Docker</span>
-                </div>
-                <div className="flex items-center justify-between font-mono-label text-mono-label text-outline pt-space-xs">
-                  <span>PROD DEPLOYMENT</span>
-                  <div className="flex items-center gap-space-md">
-                    <button
-                      onClick={() => setSelectedProject(PORTFOLIO_DATA.projects[1])}
-                      className="hover:text-on-surface hover:underline btn-micro"
-                    >
-                      DETAILS
-                    </button>
-                    <a
-                      href="https://yexonimpex.store/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-secondary font-bold flex items-center gap-1 hover:underline btn-micro group/link"
-                    >
-                      VIEW DEMO <NorthEast className="text-[14px] transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </ScrollReveal>
-
-          {/* Project 2: Autonomous Navigation Rover */}
-          <ScrollReveal delay={0.12} className="h-full flex flex-col">
-            <div className="bg-surface-container p-4 sm:p-space-lg rounded-2xl flex flex-col justify-between gap-space-md shadow-lg group hover:bg-surface-container-high transition-colors card-interactive border border-outline-variant/20 hover:border-secondary/30 h-full">
-              <div className="flex flex-col gap-space-sm">
-                <div className="flex items-center justify-between">
-                  <span className="px-space-xs py-0.5 rounded bg-secondary/15 font-mono-label text-mono-label text-secondary">ACTIVE RESEARCH // ROBOTICS</span>
-                  <PrecisionManufacturing className="text-secondary text-[20px]" />
-                </div>
-                <h3 className="font-heading-lg text-xl sm:text-heading-lg text-on-surface group-hover:text-secondary transition-colors">
-                  Autonomous Navigation Rover
-                </h3>
-                <p className="font-body-regular text-sm sm:text-body-regular text-on-surface-variant">
-                  Differential drive mobile robotics platform utilizing ROS 2 nodes, 2D LiDAR point-cloud mapping, SLAM algorithms, and ultrasonic sensor array for autonomous collision avoidance.
-                </p>
-              </div>
-              <div className="flex flex-col gap-space-sm pt-space-xs">
-                <div className="flex flex-wrap gap-1.5 font-mono-code text-mono-code text-[12px] text-on-surface-variant">
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">ROS 2 Humble</span>
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">Python</span>
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">LiDAR SLAM</span>
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">Kinematics</span>
-                </div>
-                <div className="flex items-center justify-between font-mono-label text-mono-label text-outline pt-space-xs">
-                  <span>R&amp;D LAB BENCH</span>
-                  <button
-                    onClick={() => setSelectedProject(PORTFOLIO_DATA.projects[2])}
-                    className="text-secondary font-bold flex items-center gap-1 hover:underline btn-micro group/link"
-                  >
-                    DOCS • REPO <NorthEast className="text-[14px] transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </ScrollReveal>
-
+          {featuredSecondaryProjects.map((project, idx) => (
+            <ScrollReveal key={project.id} delay={idx * 0.12} className="h-full flex flex-col">
+              <ProjectCard project={project} onSelect={setSelectedProject} />
+            </ScrollReveal>
+          ))}
         </div>
       </section>
+
+      {/* 3B. IMPORTED GITHUB REPOSITORIES & AUTOMATED VISUAL INDEX */}
+      {(importedProjects.length > 0 || isSyncing) && (
+        <section className="py-space-lg w-full border-t border-outline-variant/20" id="github-repositories">
+          <ScrollReveal>
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md mb-space-lg">
+              <div className="flex flex-col gap-space-xs">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono-label text-mono-label text-secondary uppercase tracking-widest">
+                    GITHUB REPOSITORY ARCHIVE // AUTOMATED SYNC
+                  </span>
+                  {isSyncing && (
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary/10 border border-secondary/30 font-mono-label text-[10px] text-secondary">
+                      <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
+                      SYNCING
+                    </span>
+                  )}
+                </div>
+                <h2 className="font-heading-xl text-2xl sm:text-3xl lg:text-heading-xl text-on-surface">
+                  Imported GitHub Repositories
+                </h2>
+              </div>
+
+              {/* Domain Filters */}
+              <div className="flex flex-wrap gap-1.5">
+                {REPO_FILTERS.map((filter) => {
+                  const active = repoFilter === filter.id;
+                  return (
+                    <button
+                      key={filter.id}
+                      type="button"
+                      onClick={() => setRepoFilter(filter.id)}
+                      className={`px-2.5 py-1.5 rounded-lg font-mono-label text-[11px] transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-secondary text-on-secondary font-bold shadow-sm'
+                          : 'bg-surface-container-high text-on-surface-variant hover:text-on-surface'
+                      }`}
+                    >
+                      {filter.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </ScrollReveal>
+
+          {filteredImportedRepos.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+              {filteredImportedRepos.map((project, idx) => (
+                <ScrollReveal key={project.id} delay={Math.min(idx * 0.05, 0.2)} className="h-full flex flex-col">
+                  <ProjectCard project={project} onSelect={setSelectedProject} />
+                </ScrollReveal>
+              ))}
+            </div>
+          ) : isSyncing && importedProjects.length === 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-space-lg" aria-label="Loading imported repositories">
+              {[0, 1].map((idx) => (
+                <div
+                  key={idx}
+                  className="bg-surface-container p-4 sm:p-space-lg rounded-2xl border border-outline-variant/20 flex flex-col gap-space-md"
+                >
+                  <div className="relative w-full aspect-[16/9] rounded-xl overflow-hidden bg-surface-container-lowest border border-outline-variant/20">
+                    <div className="absolute inset-0 bg-tech-grid opacity-20" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-surface-container-highest/40 to-transparent animate-shimmer" />
+                  </div>
+                  <div className="h-4 w-32 rounded bg-surface-container-high animate-pulse" />
+                  <div className="h-6 w-3/4 rounded bg-surface-container-high animate-pulse" />
+                  <div className="flex gap-2">
+                    <span className="h-5 w-16 rounded bg-surface-container-low animate-pulse" />
+                    <span className="h-5 w-20 rounded bg-surface-container-low animate-pulse" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl bg-surface-container p-space-lg border border-outline-variant/20 text-center font-mono-code text-sm text-on-surface-variant">
+              No repositories match the selected domain filter.
+            </div>
+          )}
+        </section>
+      )}
 
       {/* 4. CONTACT / CALL TO ACTION */}
       <ScrollReveal>

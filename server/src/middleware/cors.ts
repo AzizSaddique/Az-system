@@ -47,7 +47,7 @@ export const corsMiddleware = cors({
     return callback(new Error(`Origin '${origin}' not allowed by CORS policy`));
   },
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Sync-Secret', 'X-Sync-Key'],
   optionsSuccessStatus: 204,
 });

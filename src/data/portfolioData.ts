@@ -1,13 +1,52 @@
+export type ThumbnailSource =
+  | 'manual'
+  | 'repo_screenshot'
+  | 'repo_diagram'
+  | 'repo_asset'
+  | 'ai_generated'
+  | 'fallback';
+
+export type ProjectDomain =
+  | 'iot_embedded'
+  | 'robotics'
+  | 'fullstack_web'
+  | 'backend_api'
+  | 'database'
+  | 'mobile_app'
+  | 'ai_desktop'
+  | 'data_science'
+  | 'software_engineering';
+
+export interface ProjectThumbnailMeta {
+  url: string;
+  urlLarge?: string;
+  fallbackStaticUrl?: string;
+  source: ThumbnailSource;
+  isManual?: boolean;
+  alt?: string;
+  width?: number;
+  height?: number;
+  aspectRatio?: string;
+  originalRepoAssetUrl?: string;
+  generatedModel?: string;
+  generatedAt?: string;
+  lastVerifiedAt?: string;
+}
+
 export interface Project {
   id: string;
+  slug?: string;
+  repoFullName?: string;
   title: string;
   subtitle: string;
   category: string;
+  domain?: ProjectDomain;
   badge?: string;
   period: string;
   summary: string;
   fullDescription: string;
   imageUrl: string;
+  thumbnail?: ProjectThumbnailMeta;
   tags: string[];
   metrics: { label: string; value: string }[];
   highlights: string[];
@@ -20,6 +59,20 @@ export interface Project {
   awardPhotos?: { url: string; caption: string }[];
   demoUrl?: string;
   repoUrl?: string;
+  isCurated?: boolean;
+  displayOrder?: number;
+  githubMeta?: {
+    owner: string;
+    repo: string;
+    defaultBranch: string;
+    language: string | null;
+    topics: string[];
+    stars: number;
+    forks: number;
+    pushedAt?: string;
+    updatedAt?: string;
+    lastSyncedAt?: string;
+  };
 }
 
 export const PORTFOLIO_DATA = {
@@ -68,9 +121,11 @@ export const PORTFOLIO_DATA = {
   projects: [
     {
       id: "ecoplugify",
+      slug: "ecoplugify",
       title: "EcoPlugify — Smart Energy Monitoring & Control System Using IoT",
       subtitle: "Final Year Engineering Prototype • 2nd Position UOG 2026",
       category: "FINAL YEAR ENGINEERING PROJECT",
+      domain: "iot_embedded",
       badge: "2nd Position — University of Gujrat FYP Competition 2026",
       period: "2026",
       supervisor: "Dr. Umer Shoaib",
@@ -79,6 +134,19 @@ export const PORTFOLIO_DATA = {
       summary: "A physical IoT smart plug prototype paired with a React Native mobile application and Node.js backend. Features remote appliance switching, AC electrical telemetry, BLE onboarding, and tariff-based cost calculation.",
       fullDescription: "EcoPlugify is an IoT-based smart energy monitoring and control system developed and prototyped as a final-year project at the Department of Computer Science, University of Gujrat (Hafiz Hayat Campus), under the academic supervision of Dr. Umer Shoaib. The project tackles domestic energy wastage through an end-to-end architecture: an ESP32 microcontroller with a high-voltage AC relay switching circuit, AC-to-DC internal power regulation, AC electrical telemetry sensing (evaluating HLW8012 pulse-frequency transducers and PZEM-004T transducers during development), an MQTT pub/sub telemetry bridge, a Node.js/MongoDB backend, and a custom React Native CLI mobile application with Bluetooth Low Energy (BLE) provisioning.",
       imageUrl: "/images/ecoplugify/hardware-prototype-640.webp",
+      thumbnail: {
+        url: "/images/ecoplugify/hardware-prototype-640.webp",
+        urlLarge: "/images/ecoplugify/hardware-prototype.webp",
+        fallbackStaticUrl: "/images/ecoplugify/hardware-prototype.jpg",
+        source: "manual",
+        isManual: true,
+        alt: "EcoPlugify Physical Hardware Prototype Bench with ESP32 and AC Relay Circuit",
+        width: 640,
+        height: 480,
+        aspectRatio: "16:9",
+      },
+      isCurated: true,
+      displayOrder: 0,
       tags: ["ESP32 Microcontroller", "C++ Firmware", "React Native CLI", "MQTT Broker", "Node.js / Express", "MongoDB", "AC Relay Circuit", "BLE Provisioning"],
       metrics: [
         { label: "PROJECT TYPE", value: "FYP Prototype" },
@@ -163,14 +231,31 @@ export const PORTFOLIO_DATA = {
     },
     {
       id: "yexon-impex",
+      slug: "yexon-impex",
+      repoFullName: "AzizSaddique/Yexon_impex",
       title: "Yexon Impex Platform",
       subtitle: "Full-Stack Enterprise Logistics Telemetry Portal",
       category: "LOGISTICS TELEMETRY",
+      domain: "fullstack_web",
       period: "2024–2025",
       summary: "Full-stack enterprise supply-chain management portal engineered for real-time shipment dispatch tracking, inventory synchronization, and automated customs document generation.",
       fullDescription: "Enterprise logistics management platform built with Next.js 14, TypeScript, PostgreSQL, and Docker. Provides real-time shipment telemetry tracking, inventory management, and automated documentation workflows for import/export operations.",
-      imageUrl: "/images/workspaceImage.jpg",
+      imageUrl: "/images/workspaceImage.webp",
+      thumbnail: {
+        url: "/images/workspaceImage.webp",
+        urlLarge: "/images/workspaceImage.webp",
+        fallbackStaticUrl: "/images/workspaceImage.jpg",
+        source: "manual",
+        isManual: true,
+        alt: "Yexon Impex Platform Full-Stack Engineering Workstation Visual",
+        width: 640,
+        height: 360,
+        aspectRatio: "16:9"
+      },
       demoUrl: "https://yexonimpex.store/",
+      repoUrl: "https://github.com/AzizSaddique/Yexon_impex",
+      isCurated: true,
+      displayOrder: 1,
       tags: ["Next.js 14", "TypeScript", "PostgreSQL", "Docker"],
       metrics: [
         { label: "Deployment", value: "PROD DEPLOYMENT" },
@@ -184,13 +269,28 @@ export const PORTFOLIO_DATA = {
     },
     {
       id: "autonomous-rover",
+      slug: "autonomous-rover",
       title: "Autonomous Navigation Rover",
       subtitle: "Differential Drive Mobile Robotics Platform",
       category: "ACTIVE RESEARCH // ROBOTICS",
+      domain: "robotics",
       period: "Active",
       summary: "Differential drive mobile robotics platform utilizing ROS 2 nodes, 2D LiDAR point-cloud mapping, SLAM algorithms, and ultrasonic sensor array for autonomous collision avoidance.",
       fullDescription: "Robotics testbed designed to explore ROS 2 graph nodes, Nav2 navigation stack, 2D LiDAR point-cloud SLAM mapping, and kinematics for differential-drive ground rovers.",
-      imageUrl: "/images/labImage.jpg",
+      imageUrl: "/images/labImage.webp",
+      thumbnail: {
+        url: "/images/labImage.webp",
+        urlLarge: "/images/labImage.webp",
+        fallbackStaticUrl: "/images/labImage.jpg",
+        source: "manual",
+        isManual: true,
+        alt: "Autonomous Navigation Rover Robotics Lab Testbed Visual",
+        width: 640,
+        height: 360,
+        aspectRatio: "16:9"
+      },
+      isCurated: true,
+      displayOrder: 2,
       tags: ["ROS 2 Humble", "Python", "LiDAR SLAM", "Kinematics"],
       metrics: [
         { label: "Status", value: "R&D LAB BENCH" },
@@ -202,5 +302,5 @@ export const PORTFOLIO_DATA = {
         "Ultrasonic sensor array for close-range emergency collision avoidance."
       ]
     }
-  ]
+  ] as Project[]
 };

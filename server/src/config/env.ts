@@ -87,6 +87,52 @@ const envSchema = z.object({
     .string()
     .optional()
     .default(''),
+  MONGODB_URI: z
+    .string()
+    .optional()
+    .transform((val) => {
+      const candidate = process.env.MONGODB_URI || process.env.MONGO_URI || val;
+      return cleanString(candidate);
+    }),
+  GITHUB_USERNAME: z
+    .string()
+    .optional()
+    .transform((val) => cleanString(val) || 'AzizSaddique'),
+  GITHUB_TOKEN: z
+    .string()
+    .optional()
+    .transform((val) => cleanString(val)),
+  GITHUB_EXCLUDED_REPOS: z
+    .string()
+    .optional()
+    .transform((val) => {
+      const cleaned = cleanString(val);
+      return cleaned !== '' ? cleaned : 'AzizSaddique';
+    }),
+  GITHUB_INCLUDE_FORKS: z
+    .string()
+    .optional()
+    .transform((val) => cleanString(val).toLowerCase() === 'true'),
+  GEMINI_IMAGE_MODEL: z
+    .string()
+    .optional()
+    .transform((val) => cleanString(process.env.GEMINI_IMAGE_MODEL || val) || 'gemini-2.5-flash-image'),
+  SYNC_API_SECRET: z
+    .string()
+    .optional()
+    .transform((val) => {
+      const candidate = process.env.SYNC_API_SECRET || process.env.SYNC_API_KEY || val;
+      return cleanString(candidate);
+    }),
+  AUTO_SYNC_ON_STARTUP: z
+    .string()
+    .optional()
+    .transform((val) => {
+      const cleaned = cleanString(val).toLowerCase();
+      if (cleaned === 'false' || cleaned === '0') return false;
+      if (cleaned === 'true' || cleaned === '1') return true;
+      return process.env.NODE_ENV !== 'test';
+    }),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

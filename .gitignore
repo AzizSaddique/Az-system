@@ -37,6 +37,12 @@ scratch
 scratch/
 **/scratch/
 
+# Generated runtime storage / thumbnail disk cache
+server/storage/
+server/data/
+server/data/*.tmp
+server/data/**/*.tmp
+
 # Editor / OS files
 .vscode/*
 !.vscode/extensions.json

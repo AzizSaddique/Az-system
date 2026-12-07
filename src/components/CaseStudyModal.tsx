@@ -19,6 +19,7 @@ import {
   ShieldAlert
 } from 'lucide-react';
 import { Project } from '../data/portfolioData';
+import { ProjectThumbnail } from './ProjectThumbnail';
 
 interface CaseStudyModalProps {
   project: Project | null;
@@ -689,12 +690,18 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
                 </p>
 
                 {/* Project Visual */}
-                <div className="rounded-xl overflow-hidden bg-surface-container-lowest border border-outline-variant/20 p-2 sm:p-space-sm">
-                  <img
-                    src={project.imageUrl}
-                    alt={project.title}
-                    className="w-full h-44 sm:h-64 md:h-80 object-contain mx-auto"
+                <div className="rounded-xl overflow-hidden bg-surface-container-lowest border border-outline-variant/20 p-2 sm:p-space-sm space-y-1.5">
+                  <ProjectThumbnail
+                    project={project}
+                    preferHighRes
+                    priority
+                    sizes="(max-width: 1024px) 95vw, 900px"
                   />
+                  {project.thumbnail?.source === 'ai_generated' && (
+                    <p className="px-1 font-mono-code text-[11px] text-outline">
+                      Conceptual architectural illustration generated from repository metadata — not an application UI screenshot.
+                    </p>
+                  )}
                 </div>
 
                 {/* Metrics Grid */}
@@ -752,7 +759,18 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
             <span className="text-center sm:text-left">
               AZ // {isEcoPlugify ? 'FINAL YEAR PROJECT 2026' : 'CASE STUDY VERIFIED'}
             </span>
-            <div className="flex items-center gap-space-sm w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-space-sm w-full sm:w-auto">
+              {project.repoUrl && (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 sm:flex-initial min-h-[40px] px-space-md py-space-xs rounded-lg bg-surface-container-high hover:bg-surface-container border border-outline-variant/30 text-on-surface hover:text-secondary font-bold transition-colors flex items-center justify-center gap-1.5 btn-micro group cursor-pointer"
+                >
+                  <span>View Repository</span>
+                  <ExternalLink className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              )}
               {project.demoUrl && (
                 <a
                   href={project.demoUrl}

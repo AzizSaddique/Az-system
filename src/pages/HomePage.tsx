@@ -11,8 +11,6 @@ import {
   SyncAlt,
   ShieldWithHeart,
   ArrowForward,
-  Public,
-  PrecisionManufacturing,
   PhoneAndroid,
   Dns,
   Memory,
@@ -25,6 +23,8 @@ import { PORTFOLIO_DATA, Project } from '../data/portfolioData';
 import { EcoplugifyAppAnnouncement } from '../components/EcoplugifyAppAnnouncement';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { LazyImage } from '../components/LazyImage';
+import { ProjectCard } from '../components/ProjectCard';
+import { usePortfolioProjects } from '../hooks/usePortfolioProjects';
 
 // Code-split heavy modal dialog on demand
 const CaseStudyModal = React.lazy(() => import('../components/CaseStudyModal').then(m => ({ default: m.CaseStudyModal })));
@@ -169,6 +169,9 @@ const TypewriterHeroHeading: React.FC = () => {
 
 export const HomePage: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const { allProjects, curatedProjects, importedProjects } = usePortfolioProjects();
+  const flagshipProject = allProjects.find((p) => p.id === 'ecoplugify') || PORTFOLIO_DATA.projects[0];
+  const featuredSecondaryProjects = curatedProjects.filter((p) => p.id !== 'ecoplugify');
 
   return (
     <div className="flex flex-col w-full relative">
@@ -391,7 +394,7 @@ export const HomePage: React.FC = () => {
 
               <div className="pt-space-xs flex flex-wrap items-center gap-space-md">
                 <button
-                  onClick={() => setSelectedProject(PORTFOLIO_DATA.projects[0])}
+                  onClick={() => setSelectedProject(flagshipProject)}
                   className="w-full sm:w-auto justify-center px-space-md py-space-sm rounded-lg bg-surface-container-highest hover:bg-secondary hover:text-on-secondary font-mono-code text-mono-code font-semibold text-on-surface transition-all flex items-center gap-space-xs min-h-[44px] btn-micro group"
                 >
                   <span>Explore Case Study</span>
@@ -407,93 +410,28 @@ export const HomePage: React.FC = () => {
       {/* 3. OTHER NOTABLE PROJECTS */}
       <section className="py-space-xl w-full">
         <ScrollReveal>
-          <div className="flex flex-col gap-space-xs mb-space-lg">
-            <span className="font-mono-label text-mono-label text-secondary uppercase tracking-widest">ECOSYSTEM REPOSITORY</span>
-            <h2 className="font-heading-xl text-2xl sm:text-3xl lg:text-heading-xl text-on-surface">Engineered Systems &amp; Prototypes</h2>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-space-sm mb-space-lg">
+            <div className="flex flex-col gap-space-xs">
+              <span className="font-mono-label text-mono-label text-secondary uppercase tracking-widest">ECOSYSTEM REPOSITORY</span>
+              <h2 className="font-heading-xl text-2xl sm:text-3xl lg:text-heading-xl text-on-surface">Engineered Systems &amp; Prototypes</h2>
+            </div>
+            {importedProjects.length > 0 && (
+              <Link
+                to="/projects#github-repositories"
+                className="inline-flex items-center gap-1.5 text-secondary font-mono-code text-xs sm:text-mono-code font-bold hover:underline btn-micro group w-fit"
+              >
+                <span>Explore All GitHub Repositories ({importedProjects.length})</span>
+                <ArrowForward className="text-[16px] transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
+            )}
           </div>
         </ScrollReveal>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
-
-          {/* Project 1 */}
-          <ScrollReveal delay={0} className="h-full flex flex-col">
-            <div className="bg-surface-container p-4 sm:p-space-lg rounded-2xl flex flex-col justify-between gap-space-md shadow-lg group hover:bg-surface-container-high transition-colors card-interactive border border-outline-variant/20 hover:border-secondary/30 h-full">
-              <div className="flex flex-col gap-space-sm">
-                <div className="flex items-center justify-between">
-                  <span className="px-space-xs py-0.5 rounded bg-surface-container-highest font-mono-label text-mono-label text-outline">LOGISTICS TELEMETRY</span>
-                  <Public className="text-outline group-hover:text-secondary transition-colors text-[20px]" />
-                </div>
-                <h3 className="font-heading-lg text-xl sm:text-heading-lg text-on-surface group-hover:text-secondary transition-colors">
-                  Yexon Impex Platform
-                </h3>
-                <p className="font-body-regular text-sm sm:text-body-regular text-on-surface-variant">
-                  Full-stack enterprise supply-chain management portal engineered for real-time shipment dispatch tracking, inventory synchronization, and automated customs document generation.
-                </p>
-              </div>
-              <div className="flex flex-col gap-space-sm pt-space-xs">
-                <div className="flex flex-wrap gap-1.5 font-mono-code text-mono-code text-[12px] text-on-surface-variant">
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">Next.js 14</span>
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">TypeScript</span>
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">PostgreSQL</span>
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">Docker</span>
-                </div>
-                <div className="flex items-center justify-between font-mono-label text-mono-label text-outline pt-space-xs">
-                  <span>PROD DEPLOYMENT</span>
-                  <div className="flex items-center gap-space-md">
-                    <button
-                      onClick={() => setSelectedProject(PORTFOLIO_DATA.projects[1])}
-                      className="hover:text-on-surface hover:underline btn-micro"
-                    >
-                      DETAILS
-                    </button>
-                    <a
-                      href="https://yexonimpex.store/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-secondary font-bold flex items-center gap-1 hover:underline btn-micro group/link"
-                    >
-                      VIEW DEMO <NorthEast className="text-[14px] transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </ScrollReveal>
-
-          {/* Project 2 */}
-          <ScrollReveal delay={0.12} className="h-full flex flex-col">
-            <div className="bg-surface-container p-4 sm:p-space-lg rounded-2xl flex flex-col justify-between gap-space-md shadow-lg group hover:bg-surface-container-high transition-colors card-interactive border border-outline-variant/20 hover:border-secondary/30 h-full">
-              <div className="flex flex-col gap-space-sm">
-                <div className="flex items-center justify-between">
-                  <span className="px-space-xs py-0.5 rounded bg-secondary/15 font-mono-label text-mono-label text-secondary">ACTIVE RESEARCH // ROBOTICS</span>
-                  <PrecisionManufacturing className="text-secondary text-[20px]" />
-                </div>
-                <h3 className="font-heading-lg text-xl sm:text-heading-lg text-on-surface group-hover:text-secondary transition-colors">
-                  Autonomous Navigation Rover
-                </h3>
-                <p className="font-body-regular text-sm sm:text-body-regular text-on-surface-variant">
-                  Differential drive mobile robotics platform utilizing ROS 2 nodes, 2D LiDAR point-cloud mapping, SLAM algorithms, and ultrasonic sensor array for autonomous collision avoidance.
-                </p>
-              </div>
-              <div className="flex flex-col gap-space-sm pt-space-xs">
-                <div className="flex flex-wrap gap-1.5 font-mono-code text-mono-code text-[12px] text-on-surface-variant">
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">ROS 2 Humble</span>
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">Python</span>
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">LiDAR SLAM</span>
-                  <span className="bg-surface-container-low px-space-xs py-0.5 rounded">Kinematics</span>
-                </div>
-                <div className="flex items-center justify-between font-mono-label text-mono-label text-outline pt-space-xs">
-                  <span>R&amp;D LAB BENCH</span>
-                  <button
-                    onClick={() => setSelectedProject(PORTFOLIO_DATA.projects[2])}
-                    className="text-secondary font-bold flex items-center gap-1 hover:underline btn-micro group/link"
-                  >
-                    DOCS • REPO <NorthEast className="text-[14px] transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </ScrollReveal>
-
+          {featuredSecondaryProjects.map((project, idx) => (
+            <ScrollReveal key={project.id} delay={idx * 0.12} className="h-full flex flex-col">
+              <ProjectCard project={project} onSelect={setSelectedProject} />
+            </ScrollReveal>
+          ))}
         </div>
       </section>
 
