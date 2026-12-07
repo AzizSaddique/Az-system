@@ -498,9 +498,15 @@ async function runTests() {
     const baseUrl = `http://127.0.0.1:${port}`;
 
     try {
-      const listRes = await fetch(`${baseUrl}/api/projects`);
+      const listRes = await fetch(`${baseUrl}/api/projects`, {
+        headers: { Origin: 'http://127.0.0.1:3000' },
+      });
       const listJson = await listRes.json();
       assert(listRes.status === 200 && listJson.status === 'ok', 'GET /api/projects returns HTTP 200 ok');
+      assert(
+        listRes.headers.get('access-control-allow-origin') === 'http://127.0.0.1:3000',
+        'GET /api/projects permits local dev CORS origin (http://127.0.0.1:3000)'
+      );
       assert(
         Array.isArray(listJson.projects) &&
           listJson.projects.length === 5 &&

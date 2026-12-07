@@ -1,0 +1,266 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
+import { isLocalDevHostname, resolveApiBaseUrl } from '../config/api';
+import { PORTFOLIO_DATA, Project } from '../data/portfolioData';
+import {
+  mergeProjectsWithCurated,
+  partitionPortfolioProjects,
+  PortfolioProjectsOverrideProvider,
+  PortfolioProjectsState,
+} from '../hooks/usePortfolioProjects';
+import { HomePage } from '../pages/HomePage';
+import { matchesFilter, ProjectsPage } from '../pages/ProjectsPage';
+
+declare const __SYNCED_SERVER_PROJECTS__: Project[];
+
+let passed = 0;
+let failed = 0;
+
+function assert(condition: boolean, testName: string): void {
+  if (condition) {
+    console.log(`  ✓ ${testName}`);
+    passed++;
+  } else {
+    console.error(`  ✗ FAIL: ${testName}`);
+    failed++;
+  }
+}
+
+function countOccurrences(haystack: string, needle: string): number {
+  if (!needle) return 0;
+  return haystack.split(needle).length - 1;
+}
+
+function runFrontendTests(): void {
+  const originalConsoleError = console.error;
+  console.error = (...args: unknown[]) => {
+    if (typeof args[0] === 'string' && args[0].includes('useLayoutEffect does nothing on the server')) {
+      return;
+    }
+    originalConsoleError(...args);
+  };
+
+  console.log('\n========================================================');
+  console.log('🧪 Starting Frontend Portfolio & GitHub Sync Test Suite');
+  console.log('========================================================\n');
+
+  // --------------------------------------------------------
+  // 1. API Base URL Resolution Tests (Root-Cause Regression)
+  // --------------------------------------------------------
+  console.log('1. API Base URL & Localhost Environment Resolution Tests:');
+
+  assert(isLocalDevHostname('localhost'), 'Recognizes "localhost" as local development host');
+  assert(isLocalDevHostname('127.0.0.1'), 'Recognizes "127.0.0.1" as local development host');
+  assert(isLocalDevHostname('192.168.1.105'), 'Recognizes private LAN IP as local development host');
+  assert(!isLocalDevHostname('frontend-bay-chi-32.vercel.app'), 'Does not treat Vercel domain as local host');
+
+  assert(
+    resolveApiBaseUrl({
+      isProd: false,
+      rawViteApiUrl: 'https://az-system.onrender.com',
+      browserHostname: 'localhost',
+    }) === '',
+    'Local dev on localhost ignores remote production VITE_API_URL and uses Vite /api proxy ("")'
+  );
+
+  assert(
+    resolveApiBaseUrl({
+      isProd: true,
+      rawViteApiUrl: 'https://az-system.onrender.com',
+      browserHostname: 'localhost',
+    }) === '',
+    'Local vite preview on localhost ignores remote production VITE_API_URL and uses preview /api proxy ("")'
+  );
+
+  assert(
+    resolveApiBaseUrl({
+      isProd: false,
+      rawViteApiUrl: 'http://localhost:5000',
+      browserHostname: 'localhost',
+    }) === 'http://localhost:5000',
+    'Local dev on localhost preserves matching local backend URL http://localhost:5000'
+  );
+
+  assert(
+    resolveApiBaseUrl({
+      isProd: false,
+      rawViteApiUrl: 'http://localhost:5000',
+      browserHostname: '127.0.0.1',
+    }) === '',
+    'Local dev on 127.0.0.1 routes through Vite /api proxy when VITE_API_URL specifies localhost'
+  );
+
+  assert(
+    resolveApiBaseUrl({
+      isProd: true,
+      rawViteApiUrl: 'https://az-system.onrender.com',
+      browserHostname: 'frontend-bay-chi-32.vercel.app',
+    }) === 'https://az-system.onrender.com',
+    'Production Vercel hostname resolves to https://az-system.onrender.com'
+  );
+
+  assert(
+    resolveApiBaseUrl({
+      isProd: true,
+      rawViteApiUrl: '',
+      browserHostname: 'frontend-bay-chi-32.vercel.app',
+    }) === 'https://az-system.onrender.com',
+    'Production Vercel hostname falls back to https://az-system.onrender.com when VITE_API_URL is unset'
+  );
+
+  // --------------------------------------------------------
+  // 2. Curated Merging, Ordering, & Deduplication Tests
+  // --------------------------------------------------------
+  console.log('\n2. Curated Preservation, Deduplication, & Partitioning Tests:');
+
+  const syncedFromDisk: Project[] =
+    Array.isArray(__SYNCED_SERVER_PROJECTS__) && __SYNCED_SERVER_PROJECTS__.length > 0
+      ? __SYNCED_SERVER_PROJECTS__
+      : [];
+
+  assert(
+    syncedFromDisk.some((p) => p.slug === 'multiagentdesk') &&
+      syncedFromDisk.some((p) => p.slug === 'ros2'),
+    'server/data/projects.json contains synced "multiagentdesk" and "ros2" records'
+  );
+
+  // Simulate an extra duplicate GitHub entry with underscore slug matching curated Yexon_impex
+  const remoteWithDuplicateVariant: Project[] = [
+    ...syncedFromDisk,
+    {
+      id: 'yexon_impex',
+      slug: 'yexon_impex',
+      repoFullName: 'AzizSaddique/Yexon_impex',
+      repoUrl: 'https://github.com/AzizSaddique/Yexon_impex',
+      title: 'Overwritten Title Should Not Replace Curated',
+      subtitle: 'Overwritten Subtitle',
+      category: 'OVERWRITTEN',
+      period: '2026',
+      summary: 'Overwritten summary should be ignored for curated project.',
+      fullDescription: 'Overwritten description',
+      imageUrl: '/api/projects/thumbnails/yexon_impex?w=640',
+      tags: ['React'],
+      metrics: [],
+      highlights: [],
+      isCurated: false,
+    },
+  ];
+
+  const merged = mergeProjectsWithCurated(remoteWithDuplicateVariant);
+  const { curatedProjects, importedProjects } = partitionPortfolioProjects(merged);
+
+  assert(curatedProjects.length === 3, 'Preserves exact 3 curated projects with zero duplicates');
+  assert(
+    curatedProjects[0]?.id === 'ecoplugify' &&
+      curatedProjects[1]?.id === 'yexon-impex' &&
+      curatedProjects[2]?.id === 'autonomous-rover',
+    'Preserves authored curated project ordering (EcoPlugify -> Yexon Impex -> Autonomous Rover)'
+  );
+  assert(
+    Boolean(curatedProjects[0]?.appScreenshots && curatedProjects[0].appScreenshots.length > 0),
+    'Preserves rich EcoPlugify client-side appScreenshots gallery after merge'
+  );
+  assert(
+    curatedProjects[1]?.title === 'Yexon Impex Platform' &&
+      curatedProjects[1]?.imageUrl === '/images/workspaceImage.webp' &&
+      curatedProjects[1]?.summary === PORTFOLIO_DATA.projects[1].summary,
+    'Preserves curated Yexon Impex title, summary, and manual thumbnail when matched by repoFullName'
+  );
+  assert(
+    importedProjects.some((p) => p.id === 'multiagentdesk') &&
+      importedProjects.some((p) => p.id === 'ros2') &&
+      !importedProjects.some((p) => p.id === 'yexon_impex' || p.id === 'yexon-impex'),
+    'Partitions newly imported GitHub projects (multiagentdesk, ros2) without duplicating curated repos'
+  );
+
+  // --------------------------------------------------------
+  // 3. Domain Filtering & React Page Rendering Tests
+  // --------------------------------------------------------
+  console.log('\n3. ProjectsPage & HomePage Rendering Verification (MultiAgentDesk & ROS 2):');
+
+  const multiAgentProj = importedProjects.find((p) => p.id === 'multiagentdesk')!;
+  const ros2Proj = importedProjects.find((p) => p.id === 'ros2')!;
+
+  assert(
+    matchesFilter(multiAgentProj, 'all') && matchesFilter(multiAgentProj, 'data_db'),
+    'MultiAgentDesk matches ALL REPOS and DATA & DATABASES domain filter'
+  );
+  assert(
+    matchesFilter(ros2Proj, 'all') && matchesFilter(ros2Proj, 'iot_robotics'),
+    'ROS 2 matches ALL REPOS and IOT & ROBOTICS domain filter'
+  );
+
+  const hydratedState: PortfolioProjectsState = {
+    allProjects: merged,
+    curatedProjects,
+    importedProjects,
+    isLoading: false,
+    isSyncing: false,
+    lastSyncedAt: '2026-12-07T17:49:48.192Z',
+  };
+
+  const projectsPageHtml = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/projects']}>
+      <PortfolioProjectsOverrideProvider value={hydratedState}>
+        <ProjectsPage />
+      </PortfolioProjectsOverrideProvider>
+    </MemoryRouter>
+  );
+
+  assert(
+    projectsPageHtml.includes('Imported GitHub Repositories') &&
+      projectsPageHtml.includes('id="github-repositories"'),
+    'ProjectsPage renders the "Imported GitHub Repositories" section'
+  );
+  assert(
+    projectsPageHtml.includes(`${importedProjects.length} GITHUB REPOS SYNCED`),
+    'ProjectsPage hero header displays dynamic synced GitHub repository count badge'
+  );
+  assert(
+    projectsPageHtml.includes('MultiAgentDesk') &&
+      projectsPageHtml.includes('https://github.com/AzizSaddique/MultiAgentDesk') &&
+      projectsPageHtml.includes('/api/projects/thumbnails/multiagentdesk?w=640'),
+    'ProjectsPage renders MultiAgentDesk card with title, GitHub link, and 640w thumbnail image'
+  );
+  assert(
+    projectsPageHtml.includes('ROS 2 Autonomous Robotics Workspace') &&
+      projectsPageHtml.includes('https://github.com/AzizSaddique/ROS2') &&
+      projectsPageHtml.includes('/api/projects/thumbnails/ros2?w=640'),
+    'ProjectsPage renders ROS 2 Autonomous Robotics Workspace card with title, GitHub link, and 640w thumbnail image'
+  );
+  assert(
+    countOccurrences(projectsPageHtml, '>Yexon Impex Platform</h3>') === 1,
+    'ProjectsPage renders Yexon Impex Platform card heading exactly once (no duplicate card)'
+  );
+
+  const homePageHtml = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/']}>
+      <PortfolioProjectsOverrideProvider value={hydratedState}>
+        <HomePage />
+      </PortfolioProjectsOverrideProvider>
+    </MemoryRouter>
+  );
+
+  assert(
+    homePageHtml.includes(`Explore All GitHub Repositories (${importedProjects.length})`) &&
+      homePageHtml.includes('/projects#github-repositories'),
+    'HomePage renders live "Explore All GitHub Repositories (N)" deep link to ProjectsPage'
+  );
+  assert(
+    homePageHtml.includes('EcoPlugify') &&
+      homePageHtml.includes('Yexon Impex Platform') &&
+      homePageHtml.includes('Autonomous Navigation Rover'),
+    'HomePage preserves Flagship EcoPlugify and curated Ecosystem cards'
+  );
+
+  console.log('\n========================================================');
+  console.log(`📊 Frontend Test Summary: ${passed} Passed, ${failed} Failed`);
+  console.log('========================================================\n');
+
+  if (failed > 0) {
+    process.exit(1);
+  }
+}
+
+runFrontendTests();

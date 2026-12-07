@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { API_URL } from '../config/api';
 import { PORTFOLIO_DATA, Project } from '../data/portfolioData';
 
-interface ProjectsApiResponse {
+export interface ProjectsApiResponse {
   status: string;
   syncStatus?: 'idle' | 'syncing' | 'completed' | 'error';
   lastSyncedAt?: string | null;
@@ -13,15 +13,131 @@ export interface PortfolioProjectsState {
   allProjects: Project[];
   curatedProjects: Project[];
   importedProjects: Project[];
+  isLoading: boolean;
   isSyncing: boolean;
   lastSyncedAt: string | null;
 }
 
-const CACHE_KEY = 'az_portfolio_projects_v1';
-const CURATED_IDS = new Set(PORTFOLIO_DATA.projects.map((p) => p.id));
+const LEGACY_CACHE_KEY = 'az_portfolio_projects_v1';
+const CACHE_KEY = 'az_portfolio_projects_v2';
+const CURATED_IDS = new Set(PORTFOLIO_DATA.projects.map((p) => p.id.toLowerCase()));
+
+const normalizeRepoUrl = (url?: string): string => {
+  if (!url) return '';
+  return url.trim().toLowerCase().replace(/\/+$/, '').replace(/\.git$/, '');
+};
+
+const normalizeSlugKey = (val?: string): string => {
+  if (!val) return '';
+  return val.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+};
+
+function findMatchingCuratedProject(remote: Project): Project | undefined {
+  const slugCandidate = normalizeSlugKey(remote.slug || remote.id);
+  const remoteFullName = (remote.repoFullName || '').trim().toLowerCase();
+  const remoteRepoUrl = normalizeRepoUrl(remote.repoUrl);
+
+  for (const curated of PORTFOLIO_DATA.projects) {
+    if (
+      slugCandidate &&
+      (slugCandidate === curated.id.toLowerCase() ||
+        slugCandidate === normalizeSlugKey(curated.slug))
+    ) {
+      return curated;
+    }
+    if (
+      remoteFullName &&
+      curated.repoFullName &&
+      remoteFullName === curated.repoFullName.trim().toLowerCase()
+    ) {
+      return curated;
+    }
+    if (
+      remoteRepoUrl &&
+      curated.repoUrl &&
+      remoteRepoUrl === normalizeRepoUrl(curated.repoUrl)
+    ) {
+      return curated;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Merges dynamic backend/MongoDB projects with static curated portfolio entries:
+ * - Preserves curated project descriptions, media galleries, ordering, and manual thumbnail locks.
+ * - Deduplicates GitHub repositories that correspond to an existing curated project.
+ * - Appends all dynamically imported GitHub repositories after curated projects.
+ */
+export function mergeProjectsWithCurated(remoteProjects: Project[]): Project[] {
+  const curatedMergedById = new Map<string, Project>();
+  const imported: Project[] = [];
+  const seenImportedKeys = new Set<string>();
+
+  for (const remote of remoteProjects) {
+    const matchedCurated = findMatchingCuratedProject(remote);
+    if (matchedCurated) {
+      if (curatedMergedById.has(matchedCurated.id)) continue;
+
+      const remoteHasExplicitCustomManual =
+        Boolean(remote.thumbnail?.isManual || remote.thumbnail?.source === 'manual') &&
+        Boolean(remote.imageUrl);
+
+      curatedMergedById.set(matchedCurated.id, {
+        ...matchedCurated,
+        repoFullName: matchedCurated.repoFullName || remote.repoFullName,
+        repoUrl: matchedCurated.repoUrl || remote.repoUrl,
+        demoUrl: matchedCurated.demoUrl || remote.demoUrl,
+        githubMeta: remote.githubMeta ?? matchedCurated.githubMeta,
+        imageUrl: remoteHasExplicitCustomManual ? remote.imageUrl : matchedCurated.imageUrl,
+        thumbnail: remoteHasExplicitCustomManual
+          ? remote.thumbnail
+          : matchedCurated.thumbnail,
+        isCurated: true,
+        displayOrder: matchedCurated.displayOrder ?? 0,
+      });
+      continue;
+    }
+
+    const rawKey = (remote.slug || remote.id || '').trim();
+    if (!rawKey) continue;
+    const dedupeKey = rawKey.toLowerCase();
+    if (seenImportedKeys.has(dedupeKey)) continue;
+    seenImportedKeys.add(dedupeKey);
+
+    imported.push({
+      ...remote,
+      id: rawKey,
+      slug: remote.slug || rawKey,
+      isCurated: false,
+    });
+  }
+
+  // Keep curated projects in their authored order first, followed by imported GitHub repositories
+  const orderedCurated: Project[] = PORTFOLIO_DATA.projects.map(
+    (local) => curatedMergedById.get(local.id) || local
+  );
+
+  return [...orderedCurated, ...imported];
+}
+
+export function partitionPortfolioProjects(projects: Project[]): {
+  curatedProjects: Project[];
+  importedProjects: Project[];
+} {
+  const curatedProjects = projects.filter(
+    (p) => p.isCurated === true || CURATED_IDS.has(p.id.toLowerCase())
+  );
+  const importedProjects = projects.filter(
+    (p) => p.isCurated !== true && !CURATED_IDS.has(p.id.toLowerCase())
+  );
+  return { curatedProjects, importedProjects };
+}
 
 function readSessionCache(): Project[] | null {
   try {
+    if (typeof sessionStorage === 'undefined') return null;
+    sessionStorage.removeItem(LEGACY_CACHE_KEY);
     const raw = sessionStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
@@ -34,61 +150,33 @@ function readSessionCache(): Project[] | null {
   return null;
 }
 
-function mergeProjectsWithCurated(remoteProjects: Project[]): Project[] {
-  const curatedMap = new Map(PORTFOLIO_DATA.projects.map((p) => [p.id, p]));
-  const seen = new Set<string>();
-  const merged: Project[] = [];
+const PortfolioProjectsOverrideContext = createContext<PortfolioProjectsState | null>(null);
 
-  for (const remote of remoteProjects) {
-    const key = remote.slug || remote.id;
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-
-    const localCurated = curatedMap.get(key);
-    if (localCurated) {
-      merged.push({
-        ...localCurated,
-        ...remote,
-        id: localCurated.id,
-        // Preserve rich static case study media collections authored on client
-        hardwarePhotos: localCurated.hardwarePhotos,
-        appScreenshots: localCurated.appScreenshots,
-        awardPhotos: localCurated.awardPhotos,
-        architectureDetails: localCurated.architectureDetails ?? remote.architectureDetails,
-        isCurated: true,
-      });
-    } else {
-      merged.push({
-        ...remote,
-        id: key,
-        isCurated: Boolean(remote.isCurated),
-      });
-    }
-  }
-
-  for (const local of PORTFOLIO_DATA.projects) {
-    if (!seen.has(local.id)) {
-      merged.push(local);
-    }
-  }
-
-  return merged;
-}
+export const PortfolioProjectsOverrideProvider: React.FC<{
+  value: PortfolioProjectsState;
+  children: React.ReactNode;
+}> = ({ value, children }) =>
+  React.createElement(PortfolioProjectsOverrideContext.Provider, { value }, children);
 
 /**
  * Loads curated projects immediately (preserving instant LCP) and hydrates with
  * MongoDB/GitHub-synced repositories and automatic thumbnails from the backend API.
  */
 export function usePortfolioProjects(): PortfolioProjectsState {
+  const override = useContext(PortfolioProjectsOverrideContext);
+
   const [projects, setProjects] = useState<Project[]>(
-    () => readSessionCache() || PORTFOLIO_DATA.projects
+    () => override?.allProjects || readSessionCache() || PORTFOLIO_DATA.projects
   );
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(!override);
+  const [isSyncing, setIsSyncing] = useState<boolean>(override?.isSyncing ?? false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(override?.lastSyncedAt ?? null);
 
   useEffect(() => {
+    if (override) return;
+
     let cancelled = false;
-    let pollTimer: number | undefined;
+    let pollTimer: ReturnType<typeof setTimeout> | undefined;
     let pollCount = 0;
     const MAX_POLLS = 15;
 
@@ -97,18 +185,26 @@ export function usePortfolioProjects(): PortfolioProjectsState {
         const res = await fetch(`${API_URL}/api/projects`, {
           headers: { Accept: 'application/json' },
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (!cancelled) setIsLoading(false);
+          return;
+        }
 
         const data = (await res.json()) as ProjectsApiResponse;
         if (cancelled || !Array.isArray(data.projects) || data.projects.length === 0) {
+          if (!cancelled) setIsLoading(false);
           return;
         }
 
         const merged = mergeProjectsWithCurated(data.projects);
         setProjects(merged);
         setLastSyncedAt(data.lastSyncedAt || null);
+        setIsLoading(false);
+
         try {
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify(merged));
+          if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify(merged));
+          }
         } catch {
           // Ignore storage quota errors
         }
@@ -118,12 +214,13 @@ export function usePortfolioProjects(): PortfolioProjectsState {
 
         if (syncingNow && pollCount < MAX_POLLS) {
           pollCount += 1;
-          pollTimer = window.setTimeout(fetchProjects, 4000);
+          pollTimer = setTimeout(fetchProjects, 4000);
         }
       } catch {
         // Silent graceful fallback to static PORTFOLIO_DATA.projects when backend is offline
         if (!cancelled) {
           setIsSyncing(false);
+          setIsLoading(false);
         }
       }
     };
@@ -133,18 +230,22 @@ export function usePortfolioProjects(): PortfolioProjectsState {
     return () => {
       cancelled = true;
       if (pollTimer !== undefined) {
-        window.clearTimeout(pollTimer);
+        clearTimeout(pollTimer);
       }
     };
-  }, []);
+  }, [override]);
 
-  const curatedProjects = projects.filter((p) => p.isCurated || CURATED_IDS.has(p.id));
-  const importedProjects = projects.filter((p) => !p.isCurated && !CURATED_IDS.has(p.id));
+  if (override) {
+    return override;
+  }
+
+  const { curatedProjects, importedProjects } = partitionPortfolioProjects(projects);
 
   return {
     allProjects: projects,
     curatedProjects,
     importedProjects,
+    isLoading,
     isSyncing,
     lastSyncedAt,
   };

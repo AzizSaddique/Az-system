@@ -7,6 +7,9 @@ export const DEFAULT_PRODUCTION_ORIGIN = 'https://frontend-bay-chi-32.vercel.app
 // Allow Vercel preview deployments for this project
 export const VERCEL_PREVIEW_REGEX = /^https:\/\/frontend-[a-z0-9-]+-azizs-projects-5ec766b4\.vercel\.app$/;
 
+// Allow local development & preview origins (localhost / 127.0.0.1 on any port) outside production
+const LOCAL_DEV_ORIGIN_REGEX = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
 // Parse comma-separated list of origins (trim spaces, strip trailing slashes)
 const parseOrigins = (raw: string): string[] => {
   return raw
@@ -39,7 +42,8 @@ export const corsMiddleware = cors({
     if (
       allowedOrigins.includes(normalizedOrigin) ||
       allowedOrigins.includes('*') ||
-      VERCEL_PREVIEW_REGEX.test(normalizedOrigin)
+      VERCEL_PREVIEW_REGEX.test(normalizedOrigin) ||
+      (env.NODE_ENV !== 'production' && LOCAL_DEV_ORIGIN_REGEX.test(normalizedOrigin))
     ) {
       return callback(null, true);
     }

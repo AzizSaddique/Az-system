@@ -24,7 +24,7 @@ const CaseStudyModal = lazy(() =>
   }))
 );
 
-type RepoFilterKey = 'all' | 'web' | 'iot_robotics' | 'data_db' | 'mobile_desktop';
+export type RepoFilterKey = 'all' | 'web' | 'iot_robotics' | 'data_db' | 'mobile_desktop';
 
 const REPO_FILTERS: Array<{ id: RepoFilterKey; label: string }> = [
   { id: 'all', label: 'ALL REPOS' },
@@ -34,9 +34,9 @@ const REPO_FILTERS: Array<{ id: RepoFilterKey; label: string }> = [
   { id: 'mobile_desktop', label: 'MOBILE & DESKTOP' },
 ];
 
-const matchesFilter = (project: Project, filter: RepoFilterKey): boolean => {
+export const matchesFilter = (project: Project, filter: RepoFilterKey): boolean => {
   if (filter === 'all') return true;
-  const domain = project.domain || '';
+  const domain = project.domain || 'software_engineering';
   if (filter === 'web') return domain === 'fullstack_web' || domain === 'backend_api' || domain === 'software_engineering';
   if (filter === 'iot_robotics') return domain === 'iot_embedded' || domain === 'robotics';
   if (filter === 'data_db') return domain === 'database' || domain === 'data_science';
