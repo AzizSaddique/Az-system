@@ -1,5 +1,4 @@
-import React, { useRef } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
 
 export interface ScrollRevealProps {
   children: React.ReactNode;
@@ -16,85 +15,67 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   children,
   className = '',
   delay = 0,
-  duration = 0.52,
+  duration = 0.22,
   direction = 'up',
-  distance = 24,
-  amount = 0.15,
+  distance = 8,
   once = true,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
-
-  // Determine viewport threshold
-  const threshold =
-    typeof amount === 'number'
-      ? amount
-      : amount === 'all'
-      ? 0.5
-      : 0.12;
-
-  // Track viewport intersection directly to ensure bulletproof triggering
-  const isInView = useInView(ref, {
-    once,
-    amount: threshold,
+  const [isVisible, setIsVisible] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    if (typeof IntersectionObserver === 'undefined') return true;
+    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   });
 
-  if (shouldReduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
-  const getInitialOffset = () => {
-    switch (direction) {
-      case 'up':
-        return { y: distance, x: 0 };
-      case 'down':
-        return { y: -distance, x: 0 };
-      case 'left':
-        return { x: distance, y: 0 };
-      case 'right':
-        return { x: -distance, y: 0 };
-      case 'none':
-      default:
-        return { x: 0, y: 0 };
+  useEffect(() => {
+    if (isVisible && once) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
     }
-  };
 
-  const initialOffset = getInitialOffset();
-
-  const variants = {
-    hidden: {
-      opacity: 0,
-      x: initialOffset.x,
-      y: initialOffset.y,
-    },
-    visible: {
-      opacity: 1,
-      x: 0,
-      y: 0,
-      transition: {
-        duration,
-        delay,
-        ease: [0.22, 1, 0.36, 1],
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            if (once) observer.unobserve(entry.target);
+          } else if (!once) {
+            setIsVisible(false);
+          }
+        }
       },
-    },
-  };
+      {
+        threshold: 0.01,
+        rootMargin: '80px 0px 60px 0px',
+      }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isVisible, once]);
+
+  const yOffset =
+    direction === 'none' ? 0 : direction === 'down' ? -Math.min(distance, 10) : Math.min(distance, 10);
+  const clampedDurationMs = Math.round(Math.min(duration, 0.28) * 1000);
+  const clampedDelayMs = Math.round(Math.min(delay, 0.1) * 1000);
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      inherit={false}
-      initial="hidden"
-      animate={isInView ? 'visible' : 'hidden'}
-      whileInView="visible"
-      viewport={{
-        once,
-        amount: threshold,
+      style={{
+        opacity: isVisible ? 1 : 0,
+        transform: isVisible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${yOffset}px, 0)`,
+        transitionProperty: 'opacity, transform',
+        transitionDuration: `${clampedDurationMs}ms`,
+        transitionDelay: `${clampedDelayMs}ms`,
+        transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
       }}
-      variants={variants}
       className={className}
     >
       {children}
-    </motion.div>
+    </div>
   );
 };
 

@@ -16,6 +16,7 @@ export interface GitHubRepoInput {
   stargazers_count?: number;
   forks_count?: number;
   default_branch?: string;
+  private?: boolean;
   fork?: boolean;
   archived?: boolean;
   pushed_at?: string;

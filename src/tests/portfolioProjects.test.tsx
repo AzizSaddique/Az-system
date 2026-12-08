@@ -11,6 +11,12 @@ import {
 } from '../hooks/usePortfolioProjects';
 import { HomePage } from '../pages/HomePage';
 import { matchesFilter, ProjectsPage } from '../pages/ProjectsPage';
+import { AboutPage } from '../pages/AboutPage';
+import { JourneyPage } from '../pages/JourneyPage';
+import { ContactPage } from '../pages/ContactPage';
+import { Footer } from '../components/Footer';
+import { Navbar } from '../components/Navbar';
+import { ThemeProvider } from '../context/ThemeContext';
 
 declare const __SYNCED_SERVER_PROJECTS__: Project[];
 
@@ -252,6 +258,94 @@ function runFrontendTests(): void {
       homePageHtml.includes('Yexon Impex Platform') &&
       homePageHtml.includes('Autonomous Navigation Rover'),
     'HomePage preserves Flagship EcoPlugify and curated Ecosystem cards'
+  );
+  assert(
+    homePageHtml.includes('Muhammad Aziz Saddique') &&
+      homePageHtml.includes('View Projects') &&
+      homePageHtml.includes('Contact Me'),
+    'HomePage hero displays full name and clear View Projects / Contact Me primary actions'
+  );
+
+  // --------------------------------------------------------
+  // 4. Redesigned Footer, Navbar, & Page UX Verification
+  // --------------------------------------------------------
+  console.log('\n4. Footer, Navigation, & Streamlined Pages Verification:');
+
+  const footerHtml = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/']}>
+      <Footer />
+    </MemoryRouter>
+  );
+  const currentYear = String(new Date().getFullYear());
+
+  assert(
+    footerHtml.includes('Muhammad Aziz Saddique') &&
+      footerHtml.includes(`© ${currentYear} Muhammad Aziz Saddique`),
+    'Footer displays Muhammad Aziz Saddique, professional description, and dynamic current-year copyright'
+  );
+  assert(
+    footerHtml.includes('href="/"') &&
+      footerHtml.includes('href="/projects"') &&
+      footerHtml.includes('href="/about"') &&
+      footerHtml.includes('href="/journey"') &&
+      footerHtml.includes('href="/contact"'),
+    'Footer renders complete site navigation links'
+  );
+  assert(
+    footerHtml.includes(PORTFOLIO_DATA.personalInfo.github) &&
+      footerHtml.includes(PORTFOLIO_DATA.personalInfo.linkedin) &&
+      footerHtml.includes(`mailto:${PORTFOLIO_DATA.personalInfo.email}`) &&
+      footerHtml.includes('Back to top'),
+    'Footer includes GitHub, LinkedIn, direct email link, and Back to top control'
+  );
+
+  const navbarHtml = renderToStaticMarkup(
+    <ThemeProvider>
+      <MemoryRouter initialEntries={['/']}>
+        <Navbar />
+      </MemoryRouter>
+    </ThemeProvider>
+  );
+  assert(
+    navbarHtml.includes('Aziz Saddique') && !navbarHtml.includes('NODE // PK-09'),
+    'Navbar uses authentic personal identity branding without synthetic telemetry noise'
+  );
+
+  const aboutHtml = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/about']}>
+      <AboutPage />
+    </MemoryRouter>
+  );
+  assert(
+    aboutHtml.includes('University of Gujrat') &&
+      aboutHtml.includes('What I Work On') &&
+      !aboutHtml.includes('PARADIGM 01'),
+    'AboutPage presents concise storytelling without redundant matrices or sci-fi labels'
+  );
+
+  const journeyHtml = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/journey']}>
+      <JourneyPage />
+    </MemoryRouter>
+  );
+  assert(
+    journeyHtml.includes('Education &amp; Key Milestones') &&
+      journeyHtml.includes('Dr. Umer Shoaib') &&
+      !journeyHtml.includes('az_trajectory_diagnostics.sh'),
+    'JourneyPage renders clean chronological timeline and verified UOG award recognition'
+  );
+
+  const contactHtml = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/contact']}>
+      <ContactPage />
+    </MemoryRouter>
+  );
+  assert(
+    contactHtml.includes('Send a Message') &&
+      contactHtml.includes('turnstile-container') &&
+      contactHtml.includes(PORTFOLIO_DATA.personalInfo.email) &&
+      !contactHtml.includes('READY_FOR_PAYLOAD'),
+    'ContactPage preserves Turnstile security and form fields with clean human copy'
   );
 
   console.log('\n========================================================');

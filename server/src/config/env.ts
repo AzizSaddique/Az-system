@@ -124,6 +124,19 @@ const envSchema = z.object({
       const candidate = process.env.SYNC_API_SECRET || process.env.SYNC_API_KEY || val;
       return cleanString(candidate);
     }),
+  GITHUB_WEBHOOK_SECRET: z
+    .string()
+    .optional()
+    .transform((val) => cleanString(process.env.GITHUB_WEBHOOK_SECRET || val)),
+  GITHUB_SYNC_INTERVAL_MS: z
+    .string()
+    .optional()
+    .transform((val) => {
+      const cleaned = cleanString(process.env.GITHUB_SYNC_INTERVAL_MS || val);
+      if (!cleaned) return 60 * 60 * 1000; // 1 hour default
+      const parsed = parseInt(cleaned, 10);
+      return Number.isFinite(parsed) && parsed >= 10_000 ? parsed : 60 * 60 * 1000;
+    }),
   AUTO_SYNC_ON_STARTUP: z
     .string()
     .optional()

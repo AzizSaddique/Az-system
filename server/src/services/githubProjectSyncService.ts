@@ -17,9 +17,13 @@ import {
 } from './thumbnailGeneratorService.js';
 import { processToResponsiveThumbnails } from './thumbnailImageProcessor.js';
 
+export type SyncTriggerSource = 'manual' | 'startup' | 'scheduled' | 'webhook' | 'lazy';
+
 export interface SyncOptions {
   forceRegenerateAi?: boolean;
+  forceRefreshMetadata?: boolean;
   repos?: string[];
+  trigger?: SyncTriggerSource;
 }
 
 export interface SyncedRepoOutcome {
@@ -37,6 +41,8 @@ export interface SyncSummary {
   fallbackGenerated: number;
   reused: number;
   skippedManual: number;
+  skippedRateLimited?: boolean;
+  trigger?: SyncTriggerSource;
   errors: Array<{ repo: string; message: string }>;
   outcomes: SyncedRepoOutcome[];
   startedAt: string;
@@ -48,11 +54,32 @@ export interface SyncRuntimeState {
   lastSyncedAt?: string;
   lastError?: string;
   lastSummary?: SyncSummary;
+  schedulerActive?: boolean;
+  syncIntervalMs?: number | null;
+  rateLimitResetAt?: string;
+}
+
+export class GitHubRateLimitError extends Error {
+  public readonly isRateLimit = true;
+  public readonly resetAtMs?: number;
+
+  constructor(message: string, resetAtMs?: number) {
+    super(message);
+    this.name = 'GitHubRateLimitError';
+    this.resetAtMs = resetAtMs;
+  }
 }
 
 export interface GithubFetcher {
   listUserRepos: (username: string) => Promise<{
     repos: GitHubRepoInput[];
+    rateLimitRemaining: number;
+  }>;
+  fetchSingleRepo?: (
+    owner: string,
+    repo: string
+  ) => Promise<{
+    repo: GitHubRepoInput | null;
     rateLimitRemaining: number;
   }>;
   fetchReadme: (owner: string, repo: string, defaultBranch: string) => Promise<string>;
@@ -75,23 +102,51 @@ const buildGitHubHeaders = (accept = 'application/vnd.github+json'): Record<stri
   return headers;
 };
 
+const parseRateLimitHeaders = (headers: Headers): {
+  rateLimitRemaining: number;
+  resetAtMs?: number;
+} => {
+  const remainingHeader = headers.get('x-ratelimit-remaining');
+  const resetHeader = headers.get('x-ratelimit-reset');
+  const rateLimitRemaining = remainingHeader !== null ? Number(remainingHeader) : 60;
+  const parsedResetSec = resetHeader !== null ? Number(resetHeader) : NaN;
+  const resetAtMs =
+    Number.isFinite(parsedResetSec) && parsedResetSec > 0 ? parsedResetSec * 1000 : undefined;
+  return { rateLimitRemaining, resetAtMs };
+};
+
+const userReposEtagCache = new Map<string, { etag: string; repos: GitHubRepoInput[] }>();
+
 const defaultGithubFetcher: GithubFetcher = {
   listUserRepos: async (username: string) => {
+    const cacheKey = username.trim().toLowerCase();
+    const cached = userReposEtagCache.get(cacheKey);
+    const headers = buildGitHubHeaders();
+    if (cached?.etag) {
+      headers['If-None-Match'] = cached.etag;
+    }
+
     const res = await fetch(
       `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=updated`,
       {
-        headers: buildGitHubHeaders(),
+        headers,
         signal: AbortSignal.timeout(10000),
       }
     );
 
-    const remainingHeader = res.headers.get('x-ratelimit-remaining');
-    const rateLimitRemaining = remainingHeader !== null ? Number(remainingHeader) : 60;
+    const { rateLimitRemaining, resetAtMs } = parseRateLimitHeaders(res.headers);
+
+    if (res.status === 304 && cached) {
+      return { repos: cached.repos, rateLimitRemaining };
+    }
 
     if (!res.ok) {
-      if (res.status === 403 && remainingHeader === '0') {
-        throw new Error(
-          'GitHub API unauthenticated rate limit reached (HTTP 403). Configure GITHUB_TOKEN for 5,000 requests/hour.'
+      if ((res.status === 403 && rateLimitRemaining === 0) || res.status === 429) {
+        throw new GitHubRateLimitError(
+          env.GITHUB_TOKEN
+            ? `GitHub API rate limit reached (HTTP ${res.status}).`
+            : 'GitHub API unauthenticated rate limit reached (HTTP 403). Configure GITHUB_TOKEN for 5,000 requests/hour.',
+          resetAtMs
         );
       }
       throw new Error(`GitHub repos API returned HTTP ${res.status}`);
@@ -102,7 +157,42 @@ const defaultGithubFetcher: GithubFetcher = {
       throw new Error('Unexpected response format from GitHub repos API');
     }
 
-    return { repos: data as GitHubRepoInput[], rateLimitRemaining };
+    const repos = data as GitHubRepoInput[];
+    const etag = res.headers.get('etag');
+    if (etag) {
+      userReposEtagCache.set(cacheKey, { etag, repos });
+    }
+
+    return { repos, rateLimitRemaining };
+  },
+
+  fetchSingleRepo: async (owner: string, repo: string) => {
+    const res = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+      {
+        headers: buildGitHubHeaders(),
+        signal: AbortSignal.timeout(10000),
+      }
+    );
+
+    const { rateLimitRemaining, resetAtMs } = parseRateLimitHeaders(res.headers);
+
+    if (res.status === 404) {
+      return { repo: null, rateLimitRemaining };
+    }
+
+    if (!res.ok) {
+      if ((res.status === 403 && rateLimitRemaining === 0) || res.status === 429) {
+        throw new GitHubRateLimitError(
+          `GitHub API rate limit reached while fetching ${owner}/${repo} (HTTP ${res.status}).`,
+          resetAtMs
+        );
+      }
+      throw new Error(`GitHub repo detail API returned HTTP ${res.status}`);
+    }
+
+    const data = (await res.json()) as GitHubRepoInput;
+    return { repo: data, rateLimitRemaining };
   },
 
   fetchReadme: async (owner: string, repo: string, defaultBranch: string) => {
@@ -134,8 +224,7 @@ const defaultGithubFetcher: GithubFetcher = {
         signal: AbortSignal.timeout(8000),
       }
     );
-    const remainingHeader = res.headers.get('x-ratelimit-remaining');
-    const rateLimitRemaining = remainingHeader !== null ? Number(remainingHeader) : 60;
+    const { rateLimitRemaining } = parseRateLimitHeaders(res.headers);
 
     if (!res.ok) {
       return { paths: [], rateLimitRemaining };
@@ -165,12 +254,49 @@ const runWithConcurrency = async <T>(
   await Promise.all(runners);
 };
 
+const isRateLimitError = (err: unknown): { matched: boolean; resetAtMs?: number } => {
+  if (err instanceof GitHubRateLimitError) {
+    return { matched: true, resetAtMs: err.resetAtMs };
+  }
+  if (err && typeof err === 'object') {
+    const maybe = err as { isRateLimit?: boolean; resetAtMs?: number; message?: string };
+    if (maybe.isRateLimit) {
+      return { matched: true, resetAtMs: maybe.resetAtMs };
+    }
+    const msg = typeof maybe.message === 'string' ? maybe.message : '';
+    if (/rate limit|HTTP 429|\b403\b.*rate/i.test(msg)) {
+      return { matched: true, resetAtMs: maybe.resetAtMs };
+    }
+  }
+  return { matched: false };
+};
+
+interface PendingSyncBatch {
+  fullSync: boolean;
+  repos: Set<string>;
+  forceRegenerateAi: boolean;
+  forceRefreshMetadata: boolean;
+  trigger: SyncTriggerSource;
+  promise: Promise<SyncSummary>;
+  resolve: (summary: SyncSummary) => void;
+  reject: (err: unknown) => void;
+}
+
 export class GithubProjectSyncService {
   private store: ProjectStore;
   private generator: ThumbnailGeneratorService;
   private fetcher: GithubFetcher;
   private analyzer: RepoAiAnalyzerService;
+  private defaultRateLimitCooldownMs: number;
+
   private activeSyncPromise: Promise<SyncSummary> | null = null;
+  private activeRunOptions: SyncOptions | null = null;
+  private pendingBatch: PendingSyncBatch | null = null;
+
+  private schedulerTimer: ReturnType<typeof setInterval> | null = null;
+  private schedulerIntervalMs: number | null = null;
+  private rateLimitResetAtMs = 0;
+
   private state: SyncRuntimeState = { status: 'idle' };
 
   constructor(deps?: {
@@ -178,11 +304,13 @@ export class GithubProjectSyncService {
     generator?: ThumbnailGeneratorService;
     fetcher?: GithubFetcher;
     analyzer?: RepoAiAnalyzerService;
+    defaultRateLimitCooldownMs?: number;
   }) {
     this.store = deps?.store || projectStore;
     this.generator = deps?.generator || thumbnailGeneratorService;
     this.fetcher = deps?.fetcher || defaultGithubFetcher;
     this.analyzer = deps?.analyzer || repoAiAnalyzerService;
+    this.defaultRateLimitCooldownMs = deps?.defaultRateLimitCooldownMs ?? 15 * 60 * 1000;
   }
 
   public setDependencies(deps: {
@@ -197,12 +325,63 @@ export class GithubProjectSyncService {
     if (deps.analyzer) this.analyzer = deps.analyzer;
   }
 
+  public isRateLimited(): boolean {
+    return Date.now() < this.rateLimitResetAtMs;
+  }
+
+  public clearRateLimitCooldown(): void {
+    this.rateLimitResetAtMs = 0;
+  }
+
+  public isSchedulerRunning(): boolean {
+    return this.schedulerTimer !== null;
+  }
+
+  public startScheduler(options?: { intervalMs?: number; runOnStartup?: boolean }): void {
+    this.stopScheduler();
+
+    const rawInterval = options?.intervalMs ?? env.GITHUB_SYNC_INTERVAL_MS;
+    const intervalMs = Number.isFinite(rawInterval) && rawInterval > 0 ? rawInterval : 60 * 60 * 1000;
+    const runOnStartup = options?.runOnStartup !== false;
+
+    this.schedulerIntervalMs = intervalMs;
+
+    if (runOnStartup && !this.isRateLimited()) {
+      this.triggerBackgroundSync({ trigger: 'startup' });
+    }
+
+    this.schedulerTimer = setInterval(() => {
+      if (!this.isRateLimited()) {
+        this.triggerBackgroundSync({ trigger: 'scheduled' });
+      }
+    }, intervalMs);
+
+    // Ensure background timer never blocks graceful Node.js process exit
+    this.schedulerTimer.unref?.();
+  }
+
+  public stopScheduler(): void {
+    if (this.schedulerTimer) {
+      clearInterval(this.schedulerTimer);
+      this.schedulerTimer = null;
+    }
+    this.schedulerIntervalMs = null;
+  }
+
   public getStatus(): SyncRuntimeState {
-    return { ...this.state };
+    return {
+      ...this.state,
+      schedulerActive: this.isSchedulerRunning(),
+      syncIntervalMs: this.schedulerIntervalMs,
+      rateLimitResetAt: this.isRateLimited()
+        ? new Date(this.rateLimitResetAtMs).toISOString()
+        : undefined,
+    };
   }
 
   public shouldAutoSync(projects?: ProjectRecord[], maxAgeMs: number = 60 * 60 * 1000): boolean {
-    if (this.state.status === 'syncing') return false;
+    if (this.state.status === 'syncing' || this.activeSyncPromise !== null) return false;
+    if (this.isRateLimited()) return false;
     if (this.state.lastSyncedAt) {
       const elapsed = Date.now() - Date.parse(this.state.lastSyncedAt);
       return Number.isNaN(elapsed) || elapsed > maxAgeMs;
@@ -220,26 +399,144 @@ export class GithubProjectSyncService {
   }
 
   public triggerBackgroundSync(options: SyncOptions = {}): void {
-    if (this.activeSyncPromise) return;
-    void this.syncAllRepositories(options).catch((err: unknown) => {
+    const trigger = options.trigger || 'lazy';
+    if (
+      (trigger === 'scheduled' || trigger === 'startup' || trigger === 'lazy') &&
+      this.isRateLimited()
+    ) {
+      return;
+    }
+
+    void this.enqueueSync({ ...options, trigger }).catch((err: unknown) => {
       const msg = err instanceof Error ? err.message : String(err);
-      console.warn(`[GithubSync] Background sync finished with error: ${msg}`);
+      console.warn(`[GithubSync] Background sync (${trigger}) finished with error: ${msg}`);
     });
   }
 
-  public async syncAllRepositories(options: SyncOptions = {}): Promise<SyncSummary> {
-    if (this.activeSyncPromise) {
+  public async enqueueSync(options: SyncOptions = {}): Promise<SyncSummary> {
+    if (!this.activeSyncPromise) {
+      return this.startSingleFlightRun(options);
+    }
+
+    // If an identical or broader full sync is already running with matching flags,
+    // attach to the active promise instead of scheduling a redundant back-to-back full run.
+    const activeIsFullSync = !this.activeRunOptions?.repos || this.activeRunOptions.repos.length === 0;
+    const incomingIsFullSync = !options.repos || options.repos.length === 0;
+    const incomingNeedsStrongerFlags =
+      (Boolean(options.forceRegenerateAi) && !this.activeRunOptions?.forceRegenerateAi) ||
+      (Boolean(options.forceRefreshMetadata) && !this.activeRunOptions?.forceRefreshMetadata);
+
+    if (activeIsFullSync && incomingIsFullSync && !incomingNeedsStrongerFlags) {
       return this.activeSyncPromise;
     }
 
-    this.activeSyncPromise = this.executeSync(options).finally(() => {
-      this.activeSyncPromise = null;
+    // Coalesce incoming sync request into a single pending follow-up batch
+    if (!this.pendingBatch) {
+      let resolveFn!: (summary: SyncSummary) => void;
+      let rejectFn!: (err: unknown) => void;
+      const promise = new Promise<SyncSummary>((resolve, reject) => {
+        resolveFn = resolve;
+        rejectFn = reject;
+      });
+
+      this.pendingBatch = {
+        fullSync: incomingIsFullSync,
+        repos: new Set(
+          (options.repos || []).map((r) => r.trim()).filter(Boolean)
+        ),
+        forceRegenerateAi: Boolean(options.forceRegenerateAi),
+        forceRefreshMetadata: Boolean(options.forceRefreshMetadata),
+        trigger: options.trigger || 'manual',
+        promise,
+        resolve: resolveFn,
+        reject: rejectFn,
+      };
+    } else {
+      if (incomingIsFullSync) {
+        this.pendingBatch.fullSync = true;
+      } else if (options.repos) {
+        for (const r of options.repos) {
+          const trimmed = r.trim();
+          if (trimmed) this.pendingBatch.repos.add(trimmed);
+        }
+      }
+      this.pendingBatch.forceRegenerateAi =
+        this.pendingBatch.forceRegenerateAi || Boolean(options.forceRegenerateAi);
+      this.pendingBatch.forceRefreshMetadata =
+        this.pendingBatch.forceRefreshMetadata || Boolean(options.forceRefreshMetadata);
+      if (options.trigger === 'webhook' || options.trigger === 'manual') {
+        this.pendingBatch.trigger = options.trigger;
+      }
+    }
+
+    return this.pendingBatch.promise;
+  }
+
+  public async syncAllRepositories(options: SyncOptions = {}): Promise<SyncSummary> {
+    return this.enqueueSync({
+      ...options,
+      trigger: options.trigger || 'manual',
     });
-    return this.activeSyncPromise;
+  }
+
+  private startSingleFlightRun(options: SyncOptions): Promise<SyncSummary> {
+    this.activeRunOptions = options;
+    const runPromise = this.executeSync(options).finally(() => {
+      if (this.pendingBatch) {
+        const nextBatch = this.pendingBatch;
+        this.pendingBatch = null;
+        const nextOptions: SyncOptions = {
+          repos: nextBatch.fullSync ? undefined : Array.from(nextBatch.repos),
+          forceRegenerateAi: nextBatch.forceRegenerateAi,
+          forceRefreshMetadata: nextBatch.forceRefreshMetadata,
+          trigger: nextBatch.trigger,
+        };
+        this.startSingleFlightRun(nextOptions).then(nextBatch.resolve, nextBatch.reject);
+      } else {
+        this.activeSyncPromise = null;
+        this.activeRunOptions = null;
+      }
+    });
+
+    this.activeSyncPromise = runPromise;
+    return runPromise;
+  }
+
+  private recordRateLimitBackoff(resetAtMs?: number): void {
+    const now = Date.now();
+    const maxCapMs = now + 65 * 60 * 1000;
+    if (resetAtMs && Number.isFinite(resetAtMs) && resetAtMs > now) {
+      this.rateLimitResetAtMs = Math.min(resetAtMs, maxCapMs);
+    } else {
+      this.rateLimitResetAtMs = Math.min(now + this.defaultRateLimitCooldownMs, maxCapMs);
+    }
   }
 
   private async executeSync(options: SyncOptions): Promise<SyncSummary> {
     const startedAt = new Date().toISOString();
+    const trigger = options.trigger || 'manual';
+
+    if (
+      (trigger === 'scheduled' || trigger === 'startup' || trigger === 'lazy') &&
+      this.isRateLimited()
+    ) {
+      return {
+        totalDiscovered: 0,
+        processed: 0,
+        repoVisuals: 0,
+        aiGenerated: 0,
+        fallbackGenerated: 0,
+        reused: 0,
+        skippedManual: 0,
+        skippedRateLimited: true,
+        trigger,
+        errors: [],
+        outcomes: [],
+        startedAt,
+        finishedAt: startedAt,
+      };
+    }
+
     this.state = {
       ...this.state,
       status: 'syncing',
@@ -254,6 +551,7 @@ export class GithubProjectSyncService {
       fallbackGenerated: 0,
       reused: 0,
       skippedManual: 0,
+      trigger,
       errors: [],
       outcomes: [],
       startedAt,
@@ -272,15 +570,44 @@ export class GithubProjectSyncService {
       );
       excludedSet.add(username.toLowerCase());
 
-      const { repos: rawRepos, rateLimitRemaining: initialRemaining } =
-        await this.fetcher.listUserRepos(username);
+      let rawRepos: GitHubRepoInput[] = [];
+      let rateLimitRemaining = 60;
 
-      let rateLimitRemaining = initialRemaining;
+      // Optimization for targeted single-repo webhook syncs: query /repos/:owner/:repo directly
+      // when supported by the fetcher, falling back to listUserRepos if unavailable or not found.
+      if (
+        options.repos &&
+        options.repos.length === 1 &&
+        this.fetcher.fetchSingleRepo &&
+        !options.repos[0].includes('/')
+      ) {
+        const singleName = options.repos[0].trim();
+        if (!excludedSet.has(singleName.toLowerCase())) {
+          const singleRes = await this.fetcher.fetchSingleRepo(username, singleName);
+          rateLimitRemaining = singleRes.rateLimitRemaining;
+          if (singleRes.repo) {
+            rawRepos = [singleRes.repo];
+          }
+        }
+      }
+
+      if (rawRepos.length === 0) {
+        const listRes = await this.fetcher.listUserRepos(username);
+        rawRepos = listRes.repos;
+        rateLimitRemaining = listRes.rateLimitRemaining;
+      }
+
+      if (rateLimitRemaining <= 0) {
+        this.recordRateLimitBackoff();
+      }
+
       const targetFilter = options.repos
         ? new Set(options.repos.map((r) => r.trim().toLowerCase()))
         : null;
 
       const eligibleRepos = rawRepos.filter((repo) => {
+        // Never import private repositories onto the public portfolio
+        if (repo.private) return false;
         if (!env.GITHUB_INCLUDE_FORKS && repo.fork) return false;
         if (repo.archived) return false;
         if (excludedSet.has(repo.name.toLowerCase())) return false;
@@ -321,8 +648,8 @@ export class GithubProjectSyncService {
             lastSyncedAt: nowIso,
           };
 
-          // 1. Strict manual thumbnail lock enforcement
-          if (existing && (existing.thumbnail.isManual || existing.thumbnail.source === 'manual')) {
+          // 1. Preserve curated projects intact (never overwrite curated copy or locked thumbnails)
+          if (existing?.isCurated && (existing.thumbnail.isManual || existing.thumbnail.source === 'manual')) {
             await this.store.upsertSyncedProject({
               ...existing,
               githubId: repo.id,
@@ -341,12 +668,88 @@ export class GithubProjectSyncService {
             return;
           }
 
-          // 2. Check whether stored thumbnail can be reused with zero re-inspection / AI calls
+          // Determine whether repository commits or metadata timestamps changed since last sync
           const repoPushedMs = repo.pushed_at ? Date.parse(repo.pushed_at) : 0;
           const prevPushedMs = existing?.githubMeta?.pushedAt
             ? Date.parse(existing.githubMeta.pushedAt)
             : 0;
-          const repoUnchanged = Boolean(existing && repoPushedMs > 0 && repoPushedMs === prevPushedMs);
+          const pushedSame = Boolean(existing && repoPushedMs > 0 && repoPushedMs === prevPushedMs);
+
+          const repoUpdatedMs = repo.updated_at ? Date.parse(repo.updated_at) : 0;
+          const prevUpdatedMs = existing?.githubMeta?.updatedAt
+            ? Date.parse(existing.githubMeta.updatedAt)
+            : 0;
+          const updatedSame =
+            repoUpdatedMs > 0 && prevUpdatedMs > 0 ? repoUpdatedMs === prevUpdatedMs : true;
+
+          const repoUnchanged = pushedSame && updatedSame && !options.forceRefreshMetadata;
+          const isManualLocked = Boolean(
+            existing && (existing.thumbnail.isManual || existing.thumbnail.source === 'manual')
+          );
+
+          // 2. Non-curated project with a manually locked thumbnail:
+          //    - Fast-path skip when repository has not changed.
+          //    - If repository changed (e.g. README / description edit), re-analyze metadata
+          //      while strictly preserving the manually locked thumbnail.
+          if (isManualLocked && existing) {
+            if (repoUnchanged) {
+              await this.store.upsertSyncedProject({
+                ...existing,
+                githubId: repo.id,
+                repoFullName: repo.full_name,
+                repoUrl: existing.repoUrl || repo.html_url,
+                githubMeta,
+              });
+              summary.processed++;
+              summary.skippedManual++;
+              summary.outcomes.push({
+                slug,
+                repoFullName: repo.full_name,
+                source: 'manual',
+                action: 'manual_locked',
+              });
+              return;
+            }
+
+            const readmeText = await this.fetcher.fetchReadme(owner, repo.name, defaultBranch);
+            let treePaths: string[] = [];
+            if (rateLimitRemaining > 3 || Boolean(env.GITHUB_TOKEN)) {
+              const treeResult = await this.fetcher.fetchTreePaths(owner, repo.name, defaultBranch);
+              treePaths = treeResult.paths;
+              rateLimitRemaining = treeResult.rateLimitRemaining;
+            }
+            const context = await this.analyzer.analyze(repo, readmeText, treePaths);
+
+            await this.store.upsertSyncedProject({
+              ...existing,
+              githubId: repo.id,
+              repoFullName: repo.full_name,
+              title: context.title,
+              subtitle: context.subtitle,
+              category: context.category,
+              domain: context.domain,
+              period: context.period,
+              summary: context.summary,
+              fullDescription: context.fullDescription,
+              tags: context.tags,
+              metrics: context.metrics,
+              highlights: context.highlights,
+              demoUrl: context.demoUrl,
+              repoUrl: existing.repoUrl || context.repoUrl,
+              githubMeta,
+            });
+            summary.processed++;
+            summary.skippedManual++;
+            summary.outcomes.push({
+              slug,
+              repoFullName: repo.full_name,
+              source: 'manual',
+              action: 'manual_locked',
+            });
+            return;
+          }
+
+          // 3. Check whether stored thumbnail & metadata can be reused with zero re-inspection / AI calls
           const hasStoredBinary = existing
             ? await this.store.hasStoredThumbnailBinary(slug)
             : false;
@@ -375,7 +778,7 @@ export class GithubProjectSyncService {
             return;
           }
 
-          // 3. Fetch README & repository file tree
+          // 4. Repository is new or changed -> Fetch README & repository file tree and re-analyze
           const readmeText = await this.fetcher.fetchReadme(owner, repo.name, defaultBranch);
           let treePaths: string[] = [];
           if (rateLimitRemaining > 3 || Boolean(env.GITHUB_TOKEN)) {
@@ -421,11 +824,11 @@ export class GithubProjectSyncService {
             action = 'repo_visual';
           } else if (
             existing &&
-            existing.thumbnail.source === 'ai_generated' &&
+            ['ai_generated', 'fallback'].includes(existing.thumbnail.source) &&
             hasStoredBinary &&
             !options.forceRegenerateAi
           ) {
-            // Reuse previously generated AI thumbnail even if repo commits changed
+            // Reuse previously generated AI/fallback thumbnail while saving newly re-analyzed README metadata
             finalThumbnail = {
               ...existing.thumbnail,
               lastVerifiedAt: nowIso,
@@ -463,29 +866,40 @@ export class GithubProjectSyncService {
             }
           }
 
-          const record: ProjectRecord = {
-            id: slug,
-            slug,
-            githubId: repo.id,
-            repoFullName: repo.full_name,
-            title: context.title,
-            subtitle: context.subtitle,
-            category: context.category,
-            domain: context.domain,
-            period: context.period,
-            summary: context.summary,
-            fullDescription: context.fullDescription,
-            imageUrl: finalThumbnail.url,
-            thumbnail: finalThumbnail,
-            tags: context.tags,
-            metrics: context.metrics,
-            highlights: context.highlights,
-            demoUrl: context.demoUrl,
-            repoUrl: context.repoUrl,
-            isCurated: existing?.isCurated ?? false,
-            displayOrder: existing?.displayOrder ?? 100,
-            githubMeta,
-          };
+          // Preserve curated text fields if a curated project ever unlocked its thumbnail
+          const record: ProjectRecord = existing?.isCurated
+            ? {
+                ...existing,
+                githubId: repo.id,
+                repoFullName: repo.full_name,
+                repoUrl: existing.repoUrl || context.repoUrl,
+                imageUrl: finalThumbnail.url,
+                thumbnail: finalThumbnail,
+                githubMeta,
+              }
+            : {
+                id: slug,
+                slug,
+                githubId: repo.id,
+                repoFullName: repo.full_name,
+                title: context.title,
+                subtitle: context.subtitle,
+                category: context.category,
+                domain: context.domain,
+                period: context.period,
+                summary: context.summary,
+                fullDescription: context.fullDescription,
+                imageUrl: finalThumbnail.url,
+                thumbnail: finalThumbnail,
+                tags: context.tags,
+                metrics: context.metrics,
+                highlights: context.highlights,
+                demoUrl: context.demoUrl,
+                repoUrl: context.repoUrl,
+                isCurated: false,
+                displayOrder: existing?.displayOrder ?? 100,
+                githubMeta,
+              };
 
           await this.store.upsertSyncedProject(record);
           summary.processed++;
@@ -496,6 +910,10 @@ export class GithubProjectSyncService {
             action,
           });
         } catch (err: unknown) {
+          const rateCheck = isRateLimitError(err);
+          if (rateCheck.matched) {
+            this.recordRateLimitBackoff(rateCheck.resetAtMs);
+          }
           const msg = err instanceof Error ? err.message : String(err);
           summary.errors.push({ repo: repo.full_name, message: msg });
         }
@@ -509,11 +927,16 @@ export class GithubProjectSyncService {
       };
       return summary;
     } catch (err: unknown) {
+      const rateCheck = isRateLimitError(err);
+      if (rateCheck.matched) {
+        this.recordRateLimitBackoff(rateCheck.resetAtMs);
+      }
       const msg = err instanceof Error ? err.message : String(err);
       summary.finishedAt = new Date().toISOString();
       summary.errors.push({ repo: '*', message: msg });
       this.state = {
         status: 'error',
+        lastSyncedAt: this.state.lastSyncedAt,
         lastError: msg,
         lastSummary: summary,
       };

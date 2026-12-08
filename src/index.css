@@ -6,9 +6,9 @@
   :root, html.light {
     color-scheme: light;
 
-    --color-background: 247 249 252;
+    --color-background: 248 250 252;
     --color-surface: 255 255 255;
-    --color-surface-dim: 240 244 248;
+    --color-surface-dim: 241 245 249;
     --color-surface-bright: 255 255 255;
     --color-surface-container-lowest: 255 255 255;
     --color-surface-container-low: 241 245 249;
@@ -16,55 +16,55 @@
     --color-surface-container-high: 226 232 240;
     --color-surface-container-highest: 203 213 225;
 
-    --color-on-surface: 17 24 39;
-    --color-on-surface-variant: 75 85 99;
-    --color-on-background: 17 24 39;
+    --color-on-surface: 15 23 42;
+    --color-on-surface-variant: 71 85 105;
+    --color-on-background: 15 23 42;
 
-    --color-outline: 75 85 99;
-    --color-outline-variant: 226 232 240;
+    --color-outline: 100 116 139;
+    --color-outline-variant: 203 213 225;
 
     --color-secondary: 63 98 18;
     --color-secondary-fixed: 77 124 15;
     --color-on-secondary: 255 255 255;
     --color-secondary-container: 236 253 245;
 
-    --color-primary: 31 41 55;
+    --color-primary: 30 41 59;
     --color-on-primary: 255 255 255;
-    --color-tertiary: 75 85 99;
+    --color-tertiary: 71 85 105;
     --color-on-tertiary: 255 255 255;
-    --color-error: 239 68 68;
+    --color-error: 220 38 38;
   }
 
   html.dark {
     color-scheme: dark;
 
-    --color-background: 11 20 28;
-    --color-surface: 11 20 28;
-    --color-surface-dim: 11 20 28;
-    --color-surface-bright: 49 58 67;
-    --color-surface-container-lowest: 6 15 23;
-    --color-surface-container-low: 19 29 37;
-    --color-surface-container: 23 33 41;
-    --color-surface-container-high: 33 43 52;
-    --color-surface-container-highest: 44 54 63;
+    --color-background: 10 17 24;
+    --color-surface: 13 21 30;
+    --color-surface-dim: 10 17 24;
+    --color-surface-bright: 38 49 60;
+    --color-surface-container-lowest: 7 13 19;
+    --color-surface-container-low: 15 24 33;
+    --color-surface-container: 19 29 39;
+    --color-surface-container-high: 27 38 49;
+    --color-surface-container-highest: 37 49 61;
 
-    --color-on-surface: 218 228 239;
-    --color-on-surface-variant: 197 198 202;
-    --color-on-background: 218 228 239;
+    --color-on-surface: 236 242 248;
+    --color-on-surface-variant: 158 171 186;
+    --color-on-background: 236 242 248;
 
-    --color-outline: 156 163 175;
-    --color-outline-variant: 69 71 74;
+    --color-outline: 122 136 152;
+    --color-outline-variant: 54 67 80;
 
     --color-secondary: 170 224 46;
     --color-secondary-fixed: 188 245 67;
-    --color-on-secondary: 37 54 0;
+    --color-on-secondary: 24 38 0;
     --color-secondary-container: 143 196 0;
 
-    --color-primary: 198 198 201;
-    --color-on-primary: 47 48 51;
-    --color-tertiary: 194 199 206;
-    --color-on-tertiary: 44 49 54;
-    --color-error: 255 180 171;
+    --color-primary: 210 216 224;
+    --color-on-primary: 30 35 42;
+    --color-tertiary: 186 196 208;
+    --color-on-tertiary: 32 38 44;
+    --color-error: 248 113 113;
   }
 
   html, body {
@@ -72,28 +72,37 @@
     padding: 0;
     background-color: rgb(var(--color-background));
     color: rgb(var(--color-on-surface));
-    font-family: 'Geist', sans-serif;
-    transition: background-color 0.25s ease, color 0.25s ease;
-    /* Use clip to prevent horizontal overflow without creating a nested vertical scroll container */
+    font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    transition: background-color 0.2s ease, color 0.2s ease;
     overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
-/* Hide scrollbar according to original Stitch design specs */
-::-webkit-scrollbar {
-  display: none;
-}
-* {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+/* Subtle custom scrollbar on desktop without hiding scroll affordance */
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(122, 136, 152, 0.28);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(170, 224, 46, 0.45);
+  }
 }
 
-/* Background Technical Grid */
+/* Subtle Architectural Grid */
 .bg-tech-grid {
-  background-size: 32px 32px;
-  background-image: 
-    linear-gradient(to right, rgba(143, 145, 148, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(143, 145, 148, 0.08) 1px, transparent 1px);
+  background-size: 36px 36px;
+  background-image:
+    linear-gradient(to right, rgba(143, 145, 148, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(143, 145, 148, 0.05) 1px, transparent 1px);
 }
 
 /* High-contrast focus visibility for keyboard accessibility */
@@ -102,88 +111,51 @@
   outline-offset: 2px;
 }
 
-/* Polished Staggered Hero Section Transitions (180-450ms) */
+/* Fast, Restrained Hero & Route Transitions */
 @keyframes heroFadeSlideUp {
   0% {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translate3d(0, 8px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .animate-hero-1 {
-  animation: heroFadeSlideUp 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: heroFadeSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .animate-hero-2 {
-  animation: heroFadeSlideUp 340ms cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+  animation: heroFadeSlideUp 260ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 .animate-hero-3 {
-  animation: heroFadeSlideUp 340ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+  animation: heroFadeSlideUp 260ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
 }
 .animate-hero-4 {
-  animation: heroFadeSlideUp 360ms cubic-bezier(0.16, 1, 0.3, 1) 210ms both;
-}
-.animate-hero-5 {
-  animation: heroFadeSlideUp 360ms cubic-bezier(0.16, 1, 0.3, 1) 280ms both;
+  animation: heroFadeSlideUp 280ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
 .animate-hero-portrait {
-  animation: heroFadeSlideUp 420ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+  animation: heroFadeSlideUp 300ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
 }
 
-/* Page Route Transitions (Subtle 300ms fade up) */
 @keyframes pageEnter {
   0% {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translate3d(0, 5px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .animate-page-enter {
-  animation: pageEnter 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pageEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Ambient Background Glow Movement */
-@keyframes ambientGlowSlow {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.10;
-  }
-  50% {
-    transform: translate3d(14px, -12px, 0) scale(1.08);
-    opacity: 0.18;
-  }
-}
-
-@keyframes ambientGlowSlowAlt {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.08;
-  }
-  50% {
-    transform: translate3d(-14px, 10px, 0) scale(1.06);
-    opacity: 0.15;
-  }
-}
-
-.animate-ambient-glow-1 {
-  animation: ambientGlowSlow 14s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-.animate-ambient-glow-2 {
-  animation: ambientGlowSlowAlt 18s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-/* Shimmer Progress Effect */
-@keyframes cyberShimmer {
+/* Skeleton Shimmer */
+@keyframes shimmer {
   0% {
     transform: translateX(-100%);
   }
@@ -193,7 +165,7 @@
 }
 
 .animate-shimmer {
-  animation: cyberShimmer 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: shimmer 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 /* Modal Transitions */
@@ -205,60 +177,46 @@
 @keyframes modalPanelSlide {
   from {
     opacity: 0;
-    transform: scale(0.97) translateY(10px);
+    transform: scale(0.98) translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: scale(1) translate3d(0, 0, 0);
   }
 }
 
 .animate-modal-backdrop {
-  animation: modalBackdropFade 220ms ease-out both;
+  animation: modalBackdropFade 180ms ease-out both;
 }
 
 .animate-modal-panel {
-  animation: modalPanelSlide 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: modalPanelSlide 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Skeleton & Progress Shimmer Animation */
-@keyframes shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-.animate-shimmer {
-  animation: shimmer 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-/* Interactive Card Hover Transition */
+/* Restrained Card Hover Interaction */
 .card-interactive {
-  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1), border-color 250ms ease, background-color 200ms ease;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, background-color 200ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .card-interactive:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.35), 0 0 20px -3px rgba(170, 224, 46, 0.14);
-    border-color: rgba(170, 224, 46, 0.4);
+    transform: translate3d(0, -2px, 0);
+    box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.4);
+    border-color: rgba(170, 224, 46, 0.32);
   }
 
   html.light .card-interactive:hover {
-    box-shadow: 0 14px 30px -8px rgba(17, 24, 39, 0.09), 0 0 16px -2px rgba(63, 98, 18, 0.12);
-    border-color: rgba(63, 98, 18, 0.35);
+    box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.1);
+    border-color: rgba(63, 98, 18, 0.3);
   }
 }
 
-/* Micro-interaction Button Pop */
+/* Button Micro-Interaction */
 .btn-micro {
-  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 .btn-micro:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 /* Respect user accessibility motion preferences */
@@ -267,26 +225,18 @@
   .animate-hero-2,
   .animate-hero-3,
   .animate-hero-4,
-  .animate-hero-5,
   .animate-hero-portrait,
   .animate-page-enter,
   .animate-modal-backdrop,
   .animate-modal-panel,
-  .animate-ambient-glow-1,
-  .animate-ambient-glow-2,
   .animate-shimmer {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
 
-  .card-interactive:hover {
-    transform: none !important;
-  }
-
+  .card-interactive:hover,
   .btn-micro:active {
     transform: none !important;
   }
 }
-
-

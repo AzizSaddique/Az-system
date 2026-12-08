@@ -76,5 +76,17 @@ export const syncRateLimiter = rateLimit({
   },
 });
 
+// Dedicated rate limiter for incoming GitHub webhook deliveries.
+export const webhookRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isProduction ? 60 : 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    status: 'error',
+    message: 'Too many webhook deliveries from this IP. Please retry later.',
+  },
+});
+
 
 

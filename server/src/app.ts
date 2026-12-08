@@ -1,11 +1,13 @@
 import express, { Express } from 'express';
 import helmet from 'helmet';
+import { GithubWebhookHandlerOptions } from './controllers/githubWebhookController.js';
 import { corsMiddleware } from './middleware/cors.js';
 import {
   globalRateLimiter,
   contactRateLimiter,
   chatRateLimiter,
   thumbnailRateLimiter,
+  webhookRateLimiter,
 } from './middleware/rateLimit.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { healthRouter } from './routes/health.js';
@@ -17,12 +19,14 @@ import {
   projectsRouter,
   thumbnailRouter,
 } from './routes/projects.js';
+import { createWebhooksRouter, webhooksRouter } from './routes/webhooks.js';
 import { GithubProjectSyncService } from './services/githubProjectSyncService.js';
 import { ProjectStore } from './services/projectStore.js';
 
 export interface CreateAppOptions {
   projectStore?: ProjectStore;
   syncService?: GithubProjectSyncService;
+  webhookOptions?: GithubWebhookHandlerOptions;
 }
 
 export const createApp = (options?: CreateAppOptions): Express => {
@@ -45,13 +49,29 @@ export const createApp = (options?: CreateAppOptions): Express => {
       : thumbnailRouter;
   app.use('/api/projects/thumbnails', thumbnailRateLimiter, activeThumbRouter);
 
-  // 4. Global Rate Limiter
+  // 4. GitHub Webhooks mounted BEFORE express.json({ limit: '10kb' }) so X-Hub-Signature-256
+  //    is verified over exact raw payload bytes and realistic GitHub push payloads (up to 256 KB) succeed.
+  const activeWebhooksRouter =
+    options?.syncService || options?.webhookOptions
+      ? createWebhooksRouter(options?.syncService, options?.webhookOptions)
+      : webhooksRouter;
+  app.use(
+    '/api/webhooks',
+    webhookRateLimiter,
+    express.raw({
+      type: ['application/json', 'application/x-www-form-urlencoded'],
+      limit: '256kb',
+    }),
+    activeWebhooksRouter
+  );
+
+  // 5. Global Rate Limiter
   app.use(globalRateLimiter);
 
-  // 5. Body Parser with 10 KB limit
+  // 6. Body Parser with 10 KB limit for standard JSON API routes
   app.use(express.json({ limit: '10kb' }));
 
-  // 6. API Routes
+  // 7. API Routes
   app.get('/', (_req, res) => {
     res.json({ status: 'ok' });
   });
@@ -65,10 +85,10 @@ export const createApp = (options?: CreateAppOptions): Express => {
       : projectsRouter;
   app.use('/api/projects', activeProjectsRouter);
 
-  // 7. 404 Handler for Unmatched Routes
+  // 8. 404 Handler for Unmatched Routes
   app.use(notFoundHandler);
 
-  // 8. Centralized Error Handler
+  // 9. Centralized Error Handler
   app.use(errorHandler);
 
   return app;

@@ -7,13 +7,14 @@ import { githubProjectSyncService } from './services/githubProjectSyncService.js
 import { projectStore } from './services/projectStore.js';
 
 // Start standalone HTTP server when executed directly (Render / local dev)
-const port = Number(process.env.PORT) || 3000;
+const port = Number(process.env.PORT) || env.PORT || 5000;
 
 async function bootstrap() {
   await connectDatabase();
   await projectStore.ensureSeeded();
 
   if (!process.env.VERCEL) {
+    const intervalMinutes = Math.round(env.GITHUB_SYNC_INTERVAL_MS / 60000);
     const server = app.listen(port, () => {
       console.log('----------------------------------------------------');
       console.log(`🚀 Portfolio Backend running in [${env.NODE_ENV}] mode`);
@@ -22,16 +23,22 @@ async function bootstrap() {
       console.log(`🔒 Allowed CORS:  ${allowedOrigins.join(', ')} (+ Vercel preview regex)`);
       console.log(`🤖 Gemini Key:    ${aiService.isConfigured()}`);
       console.log(`🗄️ MongoDB Ready: ${isDatabaseConnected()}`);
+      console.log(`🔄 Auto-Sync:     ${env.AUTO_SYNC_ON_STARTUP} (interval: ${intervalMinutes}m)`);
+      console.log(`🪝 Webhook Auth:  ${Boolean(env.GITHUB_WEBHOOK_SECRET)}`);
       console.log('----------------------------------------------------');
 
       if (env.AUTO_SYNC_ON_STARTUP) {
-        githubProjectSyncService.triggerBackgroundSync();
+        githubProjectSyncService.startScheduler({
+          intervalMs: env.GITHUB_SYNC_INTERVAL_MS,
+          runOnStartup: true,
+        });
       }
     });
 
     // Graceful shutdown handling
     const handleShutdown = (signal: string) => {
       console.log(`\nReceived ${signal}. Gracefully terminating server...`);
+      githubProjectSyncService.stopScheduler();
       server.close(async () => {
         await disconnectDatabase().catch(() => undefined);
         console.log('HTTP server closed cleanly.');
