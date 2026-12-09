@@ -36,7 +36,7 @@ export const dismissBootLoader = (): void => {
       if (loader.parentNode) {
         loader.parentNode.removeChild(loader);
       }
-    }, 400);
+    }, 240);
   }
 };
 
@@ -44,9 +44,15 @@ export const dismissBootLoader = (): void => {
  * Hook to automatically dismiss the initial boot loader once the React component tree mounts.
  * Includes a micro-buffer so the initial route has completed its first paint without visual flicker.
  */
-export const useInitialBootLoader = (delayMs: number = 100): void => {
+export const useInitialBootLoader = (delayMs: number = 0): void => {
   useEffect(() => {
-    // Only run on the initial client-side boot
+    if (delayMs <= 0) {
+      const rafId = requestAnimationFrame(() => {
+        dismissBootLoader();
+      });
+      return () => cancelAnimationFrame(rafId);
+    }
+
     const timer = setTimeout(() => {
       dismissBootLoader();
     }, delayMs);
@@ -59,7 +65,7 @@ export const useInitialBootLoader = (delayMs: number = 100): void => {
  * Component version to place near the root of the app.
  */
 export const InitialBootLoaderManager: React.FC = () => {
-  useInitialBootLoader(120);
+  useInitialBootLoader(0);
   return null;
 };
 

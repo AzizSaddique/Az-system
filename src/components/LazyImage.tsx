@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   aspectRatioClass?: string;
@@ -19,15 +19,30 @@ export const LazyImage: React.FC<LazyImageProps> = ({
   skeletonLabel,
   ...props
 }) => {
-  const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [isLoaded, setIsLoaded] = useState(priority);
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+    if (priority) {
+      setIsLoaded(true);
+      return;
+    }
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setIsLoaded(true);
+    }
+  }, [src, priority]);
+
+  const showImageImmediately = priority || isLoaded;
 
   return (
     <div
       className={`relative overflow-hidden bg-surface-container-low ${aspectRatioClass} ${wrapperClassName}`}
     >
       {/* Cyber Skeleton Placeholder */}
-      {!isLoaded && !hasError && (
+      {!showImageImmediately && !hasError && (
         <div
           className="absolute inset-0 bg-surface-container-high/30 flex flex-col items-center justify-center pointer-events-none p-2"
           aria-hidden="true"
@@ -57,6 +72,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
         </div>
       ) : (
         <img
+          ref={imgRef}
           src={src}
           alt={alt}
           width={width}
@@ -67,8 +83,8 @@ export const LazyImage: React.FC<LazyImageProps> = ({
           fetchpriority={priority ? 'high' : 'auto'}
           onLoad={() => setIsLoaded(true)}
           onError={() => setHasError(true)}
-          className={`transition-opacity duration-300 ease-out ${
-            isLoaded ? 'opacity-100' : 'opacity-0'
+          className={`${priority ? '' : 'transition-opacity duration-300 ease-out'} ${
+            showImageImmediately ? 'opacity-100' : 'opacity-0'
           } ${className}`}
           {...props}
         />

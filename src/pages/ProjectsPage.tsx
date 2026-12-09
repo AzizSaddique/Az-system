@@ -116,9 +116,10 @@ export const ProjectsPage: React.FC = () => {
                 <div className="relative w-full rounded-xl overflow-hidden bg-surface-container-lowest aspect-[9/16] flex items-center justify-center">
                   <video
                     src={ecoVideo}
+                    poster="/images/ecoplugify/ecovideo-poster.webp"
                     controls
                     playsInline
-                    preload="metadata"
+                    preload="none"
                     className="w-full h-full object-contain rounded-xl"
                     aria-label="EcoPlugify Smart AI Energy Monitoring Live Demo Video"
                   />

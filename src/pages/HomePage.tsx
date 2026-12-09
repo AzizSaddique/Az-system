@@ -30,46 +30,134 @@ import { usePortfolioProjects } from '../hooks/usePortfolioProjects';
 const CaseStudyModal = React.lazy(() => import('../components/CaseStudyModal').then(m => ({ default: m.CaseStudyModal })));
 
 const TelemetryWaveform: React.FC = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
-  const [dotPos, setDotPos] = useState<{ x: number; y: number }>({ x: 0, y: 25 });
+  const pingRef = useRef<SVGCircleElement>(null);
+  const coreRef = useRef<SVGCircleElement>(null);
 
   useEffect(() => {
+    const container = containerRef.current;
     const path = pathRef.current;
-    if (!path) return;
+    if (!container || !path) return;
 
-    let animationFrameId: number;
+    const reducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return;
+
+    let disposed = false;
+    let animationFrameId: number | null = null;
+    let idleCallbackId: number | null = null;
+    let fallbackTimerId: number | null = null;
+    let observer: IntersectionObserver | null = null;
     let startTime: number | null = null;
+    let isVisible = true;
     const duration = 3500; // Smooth 3.5s loop along the telemetry wave
+    const points: Array<{ x: string; y: string }> = [];
 
     const animate = (timestamp: number) => {
+      if (disposed || !isVisible || document.hidden || points.length === 0) {
+        animationFrameId = null;
+        return;
+      }
       if (startTime === null) startTime = timestamp;
       const elapsed = timestamp - startTime;
       const progress = (elapsed % duration) / duration;
+      const idx = Math.floor(progress * points.length) % points.length;
+      const pt = points[idx];
 
-      try {
-        const totalLength = path.getTotalLength();
-        if (totalLength > 0) {
-          const pt = path.getPointAtLength(progress * totalLength);
-          setDotPos({ x: pt.x, y: pt.y });
-        }
-      } catch (err) {
-        // Fallback for browsers before path length calculation
+      if (pingRef.current) {
+        pingRef.current.setAttribute('cx', pt.x);
+        pingRef.current.setAttribute('cy', pt.y);
+      }
+      if (coreRef.current) {
+        coreRef.current.setAttribute('cx', pt.x);
+        coreRef.current.setAttribute('cy', pt.y);
       }
 
       animationFrameId = requestAnimationFrame(animate);
     };
 
-    animationFrameId = requestAnimationFrame(animate);
+    const start = () => {
+      if (!disposed && points.length > 0 && animationFrameId === null && isVisible && !document.hidden) {
+        animationFrameId = requestAnimationFrame(animate);
+      }
+    };
+
+    const stop = () => {
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+
+    const initializeWaveformAnimation = () => {
+      if (disposed || !pathRef.current || !containerRef.current) return;
+
+      // Pre-sample the static SVG path once during idle time to avoid initial mount TBT spikes
+      const SAMPLES = 120;
+      try {
+        const totalLength = pathRef.current.getTotalLength();
+        if (totalLength > 0) {
+          for (let i = 0; i < SAMPLES; i++) {
+            const pt = pathRef.current.getPointAtLength((i / SAMPLES) * totalLength);
+            points.push({ x: pt.x.toFixed(2), y: pt.y.toFixed(2) });
+          }
+        }
+      } catch {
+        return;
+      }
+      if (disposed || points.length === 0) return;
+
+      observer =
+        typeof IntersectionObserver !== 'undefined'
+          ? new IntersectionObserver(
+              ([entry]) => {
+                isVisible = entry.isIntersecting;
+                if (isVisible) start();
+                else stop();
+              },
+              { threshold: 0.05 }
+            )
+          : null;
+
+      observer?.observe(containerRef.current);
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      start();
+    };
+
+    const winWithIdle = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof winWithIdle.requestIdleCallback === 'function') {
+      idleCallbackId = winWithIdle.requestIdleCallback(initializeWaveformAnimation, { timeout: 600 });
+    } else {
+      fallbackTimerId = window.setTimeout(initializeWaveformAnimation, 150);
+    }
 
     return () => {
-      if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId);
+      disposed = true;
+      if (idleCallbackId !== null && typeof winWithIdle.cancelIdleCallback === 'function') {
+        winWithIdle.cancelIdleCallback(idleCallbackId);
       }
+      if (fallbackTimerId !== null) {
+        window.clearTimeout(fallbackTimerId);
+      }
+      stop();
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);
 
   return (
-    <div className="w-full h-8 pt-1">
+    <div ref={containerRef} className="w-full h-8 pt-1">
       <svg className="w-full h-full text-secondary opacity-90 overflow-visible" fill="none" preserveAspectRatio="none" viewBox="0 0 300 40">
         <path
           ref={pathRef}
@@ -79,8 +167,8 @@ const TelemetryWaveform: React.FC = () => {
           strokeWidth="2"
           strokeLinecap="round"
         />
-        <circle className="fill-secondary/40 animate-ping" cx={dotPos.x} cy={dotPos.y} r="5" />
-        <circle className="fill-secondary" cx={dotPos.x} cy={dotPos.y} r="3" />
+        <circle ref={pingRef} className="fill-secondary/40 animate-ping" cx="0" cy="25" r="5" />
+        <circle ref={coreRef} className="fill-secondary" cx="0" cy="25" r="3" />
       </svg>
     </div>
   );

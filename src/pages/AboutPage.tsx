@@ -86,6 +86,7 @@ export const AboutPage: React.FC = () => {
                 wrapperClassName="w-full h-full"
                 src={PORTFOLIO_DATA.personalInfo.heroPortrait}
                 skeletonLabel="AZIZ_PORTRAIT"
+                priority
                 width={400}
                 height={500}
               />

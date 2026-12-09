@@ -11,7 +11,7 @@ import { HomePage } from './pages/HomePage';
 import { PageTransition } from './components/PageTransition';
 import { InitialBootLoaderManager } from './components/InitialBootLoader';
 
-// Route-level code-splitting: keep HomePage immediate for instant LCP, defer other routes
+// Route-level code-splitting: keep HomePage immediate for instant 1-hop LCP, defer other routes
 const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage').then(m => ({ default: m.ProjectsPage })));
 const JourneyPage = lazy(() => import('./pages/JourneyPage').then(m => ({ default: m.JourneyPage })));

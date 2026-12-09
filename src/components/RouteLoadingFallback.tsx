@@ -11,7 +11,7 @@ export const RouteLoadingFallback: React.FC<RouteLoadingFallbackProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className="w-full min-h-[55vh] flex flex-col justify-start items-center py-space-xl px-2 sm:px-space-md relative overflow-hidden"
+      className="w-full min-h-[100vh] flex flex-col justify-start items-center py-space-xl px-2 sm:px-space-md relative overflow-hidden"
     >
       {/* Background Technical Watermark Grid */}
       <div
