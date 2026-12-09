@@ -63,6 +63,12 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
     const node = ref.current;
     if (!node) return;
 
+    const rect = node.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.98 && rect.bottom > 0) {
+      setIsVisible(true);
+      if (once) return;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {

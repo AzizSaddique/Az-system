@@ -522,13 +522,13 @@ export const AboutPage: React.FC = () => {
                   </div>
                 </div>
                 <div className="pt-space-sm">
-                  <a
-                    href="/projects"
+                  <Link
+                    to="/projects"
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-space-xs px-space-md py-2.5 rounded-full bg-surface-container-high hover:bg-secondary hover:text-on-secondary font-mono-code text-xs sm:text-mono-code text-on-surface transition-all min-h-[44px] btn-micro group/btn"
                   >
                     <span>Inspect Case Study &amp; Gallery</span>
                     <ArrowForward className="text-sm transition-transform duration-200 group-hover/btn:translate-x-1" />
-                  </a>
+                  </Link>
                 </div>
               </div>
             </ScrollReveal>

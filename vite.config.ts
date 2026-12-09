@@ -33,10 +33,30 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-motion': ['framer-motion'],
-          'vendor-icons': ['lucide-react'],
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, '/');
+          if (
+            normalized.includes('/node_modules/react/') ||
+            normalized.includes('/node_modules/react-dom/') ||
+            normalized.includes('/node_modules/react-router/') ||
+            normalized.includes('/node_modules/react-router-dom/') ||
+            normalized.includes('/node_modules/@remix-run/router/') ||
+            normalized.includes('/node_modules/scheduler/') ||
+            normalized.includes('commonjsHelpers')
+          ) {
+            return 'vendor-react';
+          }
+          if (
+            normalized.includes('/node_modules/framer-motion/') ||
+            normalized.includes('/node_modules/motion-dom/') ||
+            normalized.includes('/node_modules/motion-utils/')
+          ) {
+            return 'vendor-motion';
+          }
+          if (normalized.includes('/node_modules/lucide-react/')) {
+            return 'vendor-icons';
+          }
+          return undefined;
         },
         assetFileNames: (assetInfo) => {
           if (assetInfo.name && /\.(woff|woff2)$/.test(assetInfo.name)) {

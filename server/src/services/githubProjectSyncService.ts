@@ -36,6 +36,10 @@ export interface SyncedRepoOutcome {
 export interface SyncSummary {
   totalDiscovered: number;
   processed: number;
+  added: number;
+  updated: number;
+  skipped: number;
+  removed: number;
   repoVisuals: number;
   aiGenerated: number;
   fallbackGenerated: number;
@@ -512,6 +516,19 @@ export class GithubProjectSyncService {
     }
   }
 
+  public async handleRepositoryRemoval(
+    identifier: { githubId?: number; repoFullName?: string; slug?: string },
+    trigger: SyncTriggerSource = 'webhook'
+  ): Promise<boolean> {
+    const removed = await this.store.removeNonCuratedProject(identifier);
+    if (removed && env.NODE_ENV !== 'test') {
+      console.info(
+        `[GithubSync] Trigger=${trigger} removed non-curated project "${removed.slug}" (${removed.repoFullName || 'unknown'})`
+      );
+    }
+    return Boolean(removed);
+  }
+
   private async executeSync(options: SyncOptions): Promise<SyncSummary> {
     const startedAt = new Date().toISOString();
     const trigger = options.trigger || 'manual';
@@ -523,6 +540,10 @@ export class GithubProjectSyncService {
       return {
         totalDiscovered: 0,
         processed: 0,
+        added: 0,
+        updated: 0,
+        skipped: 0,
+        removed: 0,
         repoVisuals: 0,
         aiGenerated: 0,
         fallbackGenerated: 0,
@@ -546,6 +567,10 @@ export class GithubProjectSyncService {
     const summary: SyncSummary = {
       totalDiscovered: 0,
       processed: 0,
+      added: 0,
+      updated: 0,
+      skipped: 0,
+      removed: 0,
       repoVisuals: 0,
       aiGenerated: 0,
       fallbackGenerated: 0,
@@ -630,9 +655,19 @@ export class GithubProjectSyncService {
           const defaultBranch = repo.default_branch || 'main';
           const candidateSlug = toProjectSlug(repo.name);
 
-          const existingByRepo = await this.store.getProjectByRepoFullName(repo.full_name);
-          const existing = existingByRepo || (await this.store.getProjectBySlug(candidateSlug));
-          const slug = existing?.slug || candidateSlug;
+          const existingById =
+            typeof repo.id === 'number'
+              ? await this.store.getProjectByGithubId(repo.id)
+              : null;
+          const existingByRepo =
+            existingById || (await this.store.getProjectByRepoFullName(repo.full_name));
+          const existing =
+            existingByRepo || (await this.store.getProjectBySlug(candidateSlug));
+          const slug = existing?.isCurated ? existing.slug : candidateSlug;
+          const existingThumbSlug = existing?.slug || slug;
+          const wasRenamed = Boolean(
+            existing && !existing.isCurated && existing.slug !== candidateSlug
+          );
           const nowIso = new Date().toISOString();
 
           const githubMeta = {
@@ -659,6 +694,7 @@ export class GithubProjectSyncService {
             });
             summary.processed++;
             summary.skippedManual++;
+            summary.skipped++;
             summary.outcomes.push({
               slug,
               repoFullName: repo.full_name,
@@ -682,7 +718,8 @@ export class GithubProjectSyncService {
           const updatedSame =
             repoUpdatedMs > 0 && prevUpdatedMs > 0 ? repoUpdatedMs === prevUpdatedMs : true;
 
-          const repoUnchanged = pushedSame && updatedSame && !options.forceRefreshMetadata;
+          const repoUnchanged =
+            pushedSame && updatedSame && !wasRenamed && !options.forceRefreshMetadata;
           const isManualLocked = Boolean(
             existing && (existing.thumbnail.isManual || existing.thumbnail.source === 'manual')
           );
@@ -702,6 +739,7 @@ export class GithubProjectSyncService {
               });
               summary.processed++;
               summary.skippedManual++;
+              summary.skipped++;
               summary.outcomes.push({
                 slug,
                 repoFullName: repo.full_name,
@@ -735,11 +773,12 @@ export class GithubProjectSyncService {
               metrics: context.metrics,
               highlights: context.highlights,
               demoUrl: context.demoUrl,
-              repoUrl: existing.repoUrl || context.repoUrl,
+              repoUrl: context.repoUrl || existing.repoUrl,
               githubMeta,
             });
             summary.processed++;
             summary.skippedManual++;
+            summary.updated++;
             summary.outcomes.push({
               slug,
               repoFullName: repo.full_name,
@@ -751,7 +790,7 @@ export class GithubProjectSyncService {
 
           // 3. Check whether stored thumbnail & metadata can be reused with zero re-inspection / AI calls
           const hasStoredBinary = existing
-            ? await this.store.hasStoredThumbnailBinary(slug)
+            ? await this.store.hasStoredThumbnailBinary(existingThumbSlug)
             : false;
           const isStoredReusableSource = Boolean(
             existing &&
@@ -769,6 +808,7 @@ export class GithubProjectSyncService {
             });
             summary.processed++;
             summary.reused++;
+            summary.skipped++;
             summary.outcomes.push({
               slug,
               repoFullName: repo.full_name,
@@ -829,8 +869,17 @@ export class GithubProjectSyncService {
             !options.forceRegenerateAi
           ) {
             // Reuse previously generated AI/fallback thumbnail while saving newly re-analyzed README metadata
+            const vTag = existing.thumbnail.sha256 ? existing.thumbnail.sha256.slice(0, 8) : '';
             finalThumbnail = {
               ...existing.thumbnail,
+              url: vTag
+                ? `/api/projects/thumbnails/${slug}?w=640&v=${vTag}`
+                : `/api/projects/thumbnails/${slug}?w=640`,
+              urlLarge: vTag
+                ? `/api/projects/thumbnails/${slug}?w=1280&v=${vTag}`
+                : `/api/projects/thumbnails/${slug}?w=1280`,
+              fallbackStaticUrl: `/images/projects/${slug}-640.webp`,
+              storageKey: `${slug}:640w`,
               lastVerifiedAt: nowIso,
             };
             summary.reused++;
@@ -903,6 +952,11 @@ export class GithubProjectSyncService {
 
           await this.store.upsertSyncedProject(record);
           summary.processed++;
+          if (existing) {
+            summary.updated++;
+          } else {
+            summary.added++;
+          }
           summary.outcomes.push({
             slug,
             repoFullName: repo.full_name,
@@ -919,12 +973,52 @@ export class GithubProjectSyncService {
         }
       });
 
+      // Safe reconciliation of archived, deleted, or privatized non-curated repositories.
+      // Runs ONLY after an unfiltered full sync with >0 upstream repos and zero errors.
+      if (!options.repos && rawRepos.length > 0 && summary.errors.length === 0) {
+        const eligibleIds = new Set<number>(
+          eligibleRepos.map((r) => r.id).filter((id): id is number => typeof id === 'number')
+        );
+        const eligibleFullNames = new Set<string>(
+          eligibleRepos.map((r) => r.full_name.toLowerCase())
+        );
+        const eligibleSlugs = new Set<string>(eligibleRepos.map((r) => toProjectSlug(r.name)));
+
+        const currentProjects = await this.store.listProjects();
+        for (const proj of currentProjects) {
+          if (proj.isCurated) continue;
+          const isGithubImported = Boolean(proj.githubId || proj.repoFullName);
+          if (!isGithubImported) continue;
+
+          const stillEligible =
+            (typeof proj.githubId === 'number' && eligibleIds.has(proj.githubId)) ||
+            (proj.repoFullName ? eligibleFullNames.has(proj.repoFullName.toLowerCase()) : false) ||
+            eligibleSlugs.has(proj.slug);
+
+          if (!stillEligible) {
+            const removed = await this.store.removeNonCuratedProject({
+              githubId: proj.githubId,
+              repoFullName: proj.repoFullName,
+              slug: proj.slug,
+            });
+            if (removed) {
+              summary.removed++;
+            }
+          }
+        }
+      }
+
       summary.finishedAt = new Date().toISOString();
       this.state = {
         status: 'completed',
         lastSyncedAt: summary.finishedAt,
         lastSummary: summary,
       };
+      if (env.NODE_ENV !== 'test') {
+        console.info(
+          `[GithubSync] Completed trigger=${trigger} at=${summary.finishedAt} fetched=${summary.totalDiscovered} added=${summary.added} updated=${summary.updated} skipped=${summary.skipped} removed=${summary.removed} errors=${summary.errors.length}`
+        );
+      }
       return summary;
     } catch (err: unknown) {
       const rateCheck = isRateLimitError(err);
@@ -940,6 +1034,11 @@ export class GithubProjectSyncService {
         lastError: msg,
         lastSummary: summary,
       };
+      if (env.NODE_ENV !== 'test') {
+        console.warn(
+          `[GithubSync] Failed trigger=${trigger} at=${summary.finishedAt} errors=${summary.errors.length} message="${msg}"`
+        );
+      }
       return summary;
     }
   }

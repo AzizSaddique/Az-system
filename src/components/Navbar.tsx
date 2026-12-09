@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Sun, Moon, ExternalLink, Download, User, Mail, ChevronDown } from 'lucide-react';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 import { useTheme } from '../context/ThemeContext';
+import { prefetchRoute } from '../routes/prefetch';
 import resumePdf from '../assets/M.AZIZ SADDQIUE CV.pdf';
 
 const NAV_ITEMS = [
@@ -93,14 +93,12 @@ export const Navbar: React.FC = () => {
               <Link
                 key={item.to}
                 to={item.to}
+                onMouseEnter={() => prefetchRoute(item.to)}
+                onFocus={() => prefetchRoute(item.to)}
                 className="relative px-space-md py-1.5 rounded-full text-xs sm:text-body-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
               >
                 {isActive && (
-                  <motion.span
-                    layoutId="activeDesktopNav"
-                    className="absolute inset-0 rounded-full bg-surface-container-highest border border-secondary/40 shadow-sm"
-                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                  />
+                  <span className="absolute inset-0 rounded-full bg-surface-container-highest border border-secondary/40 shadow-sm transition-all duration-200" />
                 )}
                 <span className={`relative z-10 transition-colors ${isActive ? 'text-on-surface font-semibold' : 'text-on-surface-variant hover:text-on-surface'}`}>
                   {item.label}
@@ -127,18 +125,13 @@ export const Navbar: React.FC = () => {
             title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
             className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container-high/80 hover:bg-surface-container-highest border border-outline-variant/40 hover:border-secondary/60 text-on-surface hover:text-secondary flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary shrink-0 btn-micro active:scale-95"
           >
-            <motion.div
-              key={theme}
-              initial={{ rotate: -30, opacity: 0, scale: 0.8 }}
-              animate={{ rotate: 0, opacity: 1, scale: 1 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            >
+            <div key={theme} className="animate-theme-icon-pop">
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-secondary" />
               ) : (
                 <Moon className="w-4 h-4 text-secondary" />
               )}
-            </motion.div>
+            </div>
           </button>
 
           {/* Primary Resume Preview Button (Desktop/Tablet) */}
@@ -194,18 +187,13 @@ export const Navbar: React.FC = () => {
             </button>
 
             {/* Profile Popover / Dropdown Menu */}
-            <AnimatePresence>
-              {isProfileOpen && (
-                <motion.div
-                  ref={profileMenuRef}
-                  role="menu"
-                  aria-label="Profile actions"
-                  initial={{ opacity: 0, scale: 0.95, y: -4 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: -4 }}
-                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute right-0 top-full mt-3 w-[290px] sm:w-[320px] rounded-2xl bg-surface-container-lowest/95 backdrop-blur-2xl border border-outline-variant/40 shadow-2xl p-space-md z-50 flex flex-col gap-space-sm origin-top-right"
-                >
+            {isProfileOpen && (
+              <div
+                ref={profileMenuRef}
+                role="menu"
+                aria-label="Profile actions"
+                className="absolute right-0 top-full mt-3 w-[290px] sm:w-[320px] rounded-2xl bg-surface-container-lowest/95 backdrop-blur-2xl border border-outline-variant/40 shadow-2xl p-space-md z-50 flex flex-col gap-space-sm origin-top-right animate-dropdown-in"
+              >
                   {/* Profile Identity Card */}
                   <div className="flex items-center gap-space-sm pb-space-sm border-b border-outline-variant/20">
                     <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 border border-secondary/40 shadow-sm">
@@ -271,6 +259,8 @@ export const Navbar: React.FC = () => {
 
                     <Link
                       to="/about"
+                      onMouseEnter={() => prefetchRoute('/about')}
+                      onFocus={() => prefetchRoute('/about')}
                       onClick={() => setIsProfileOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-body-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors btn-micro active:scale-98"
                     >
@@ -280,6 +270,8 @@ export const Navbar: React.FC = () => {
 
                     <Link
                       to="/contact"
+                      onMouseEnter={() => prefetchRoute('/contact')}
+                      onFocus={() => prefetchRoute('/contact')}
                       onClick={() => setIsProfileOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-body-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors btn-micro active:scale-98"
                     >
@@ -293,9 +285,8 @@ export const Navbar: React.FC = () => {
                     <span>LOC: Narowal, Punjab, PK</span>
                     <span>UTC+5 (PKT)</span>
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                </div>
+            )}
           </div>
 
         </div>

@@ -123,12 +123,11 @@ export const EcoplugifyAppAnnouncement: React.FC = () => {
                 <div className="relative rounded-[1.8rem] overflow-hidden bg-surface-container-low shadow-inner">
                   <LazyImage
                     src="/images/ecoplugify/app-dashboard.webp"
-                    srcSet="/images/ecoplugify/app-dashboard.webp, /images/ecoplugify/app-dashboard.png 1x"
                     alt="Ecoplugify Mobile Application Dashboard Screenshot - Live device telemetry and appliance controls"
                     width={502}
                     height={1059}
                     className="w-full h-auto object-contain rounded-[1.8rem] transition-transform duration-500 group-hover/phone:scale-[1.02]"
-                    wrapperClassName="w-full"
+                    wrapperClassName="w-full aspect-[502/1059]"
                     skeletonLabel="ECOPLUGIFY_APP"
                   />
                 </div>

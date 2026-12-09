@@ -278,6 +278,19 @@ export class ProjectStore {
     return found || null;
   }
 
+  public async getProjectByGithubId(githubId: number): Promise<ProjectRecord | null> {
+    await this.ensureSeeded();
+    if (!Number.isFinite(githubId)) return null;
+
+    if (isDatabaseConnected()) {
+      const doc = await ProjectModel.findOne({ githubId }).lean();
+      if (doc) return normalizeRecord(doc);
+    }
+
+    const found = this.readDiskProjects().find((p) => p.githubId === githubId);
+    return found || null;
+  }
+
   public async getProjectByRepoFullName(fullName: string): Promise<ProjectRecord | null> {
     await this.ensureSeeded();
     const target = fullName.trim().toLowerCase();
@@ -300,7 +313,7 @@ export class ProjectStore {
 
   /**
    * Upserts a repository imported from GitHub while strictly honoring manual
-   * thumbnail locks and curated project copy.
+   * thumbnail locks, curated project copy, and githubId-based rename continuity.
    */
   public async upsertSyncedProject(incomingRaw: ProjectRecord): Promise<ProjectRecord> {
     await this.ensureSeeded();
@@ -308,26 +321,41 @@ export class ProjectStore {
 
     return this.enqueueWrite(async () => {
       const diskProjects = this.readDiskProjects();
-      const existingIndex = diskProjects.findIndex(
-        (p) =>
-          p.slug === incoming.slug ||
-          (incoming.repoFullName &&
+      const matchProject = (p: ProjectRecord): boolean =>
+        (typeof incoming.githubId === 'number' &&
+          typeof p.githubId === 'number' &&
+          p.githubId === incoming.githubId) ||
+        p.slug === incoming.slug ||
+        Boolean(
+          incoming.repoFullName &&
             p.repoFullName &&
-            p.repoFullName.toLowerCase() === incoming.repoFullName.toLowerCase())
-      );
+            p.repoFullName.toLowerCase() === incoming.repoFullName.toLowerCase()
+        );
+
+      const existingIndex = diskProjects.findIndex(matchProject);
 
       let existing: ProjectRecord | null = existingIndex >= 0 ? diskProjects[existingIndex] : null;
       if (!existing && isDatabaseConnected()) {
-        const dbDoc = await ProjectModel.findOne({
-          $or: [
-            { slug: incoming.slug },
-            ...(incoming.repoFullName
-              ? [{ repoFullName: new RegExp(`^${incoming.repoFullName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }]
-              : []),
-          ],
-        }).lean();
+        const dbOr: Array<Record<string, unknown>> = [{ slug: incoming.slug }];
+        if (typeof incoming.githubId === 'number') {
+          dbOr.unshift({ githubId: incoming.githubId });
+        }
+        if (incoming.repoFullName) {
+          dbOr.push({
+            repoFullName: new RegExp(
+              `^${incoming.repoFullName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
+              'i'
+            ),
+          });
+        }
+        const dbDoc = await ProjectModel.findOne({ $or: dbOr }).lean();
         if (dbDoc) existing = normalizeRecord(dbDoc);
       }
+
+      const previousNonCuratedSlug =
+        existing && !existing.isCurated && existing.slug !== incoming.slug
+          ? existing.slug
+          : null;
 
       let merged: ProjectRecord;
       if (existing) {
@@ -337,11 +365,15 @@ export class ProjectStore {
           ...existing,
           githubId: incoming.githubId ?? existing.githubId,
           repoFullName: incoming.repoFullName ?? existing.repoFullName,
-          repoUrl: existing.repoUrl || incoming.repoUrl,
+          repoUrl: existing.isCurated
+            ? existing.repoUrl || incoming.repoUrl
+            : incoming.repoUrl || existing.repoUrl,
           githubMeta: incoming.githubMeta ?? existing.githubMeta,
         };
 
         if (!existing.isCurated) {
+          merged.id = incoming.slug;
+          merged.slug = incoming.slug;
           merged.title = incoming.title;
           merged.subtitle = incoming.subtitle;
           merged.category = incoming.category;
@@ -369,6 +401,29 @@ export class ProjectStore {
 
       merged = normalizeRecord(merged);
 
+      // Preserve disk thumbnails cleanly across repository renames before removing old files
+      if (previousNonCuratedSlug) {
+        for (const variant of ['640w', '1280w'] as ThumbnailVariant[]) {
+          const oldPath = this.getThumbnailFilePath(previousNonCuratedSlug, variant);
+          const newPath = this.getThumbnailFilePath(merged.slug, variant);
+          if (fs.existsSync(oldPath) && !fs.existsSync(newPath)) {
+            try {
+              fs.mkdirSync(this.thumbnailsDir, { recursive: true });
+              fs.copyFileSync(oldPath, newPath);
+            } catch {
+              // Non-fatal
+            }
+          }
+          if (fs.existsSync(oldPath)) {
+            try {
+              fs.unlinkSync(oldPath);
+            } catch {
+              // Non-fatal
+            }
+          }
+        }
+      }
+
       if (existingIndex >= 0) {
         diskProjects[existingIndex] = merged;
       } else {
@@ -382,9 +437,102 @@ export class ProjectStore {
           { $set: merged },
           { upsert: true, new: true }
         );
+        if (previousNonCuratedSlug) {
+          await ProjectModel.deleteOne({
+            slug: previousNonCuratedSlug,
+            isCurated: { $ne: true },
+          });
+        }
       }
 
       return merged;
+    });
+  }
+
+  /**
+   * Safely removes a non-curated GitHub-imported project (e.g. archived, deleted,
+   * or privatized repo). Strictly refuses to delete any curated project.
+   */
+  public async removeNonCuratedProject(identifier: {
+    githubId?: number;
+    repoFullName?: string;
+    slug?: string;
+  }): Promise<ProjectRecord | null> {
+    await this.ensureSeeded();
+    const targetSlug = identifier.slug?.trim().toLowerCase();
+    const targetRepo = identifier.repoFullName?.trim().toLowerCase();
+    const targetGithubId =
+      typeof identifier.githubId === 'number' ? identifier.githubId : undefined;
+
+    if (!targetSlug && !targetRepo && targetGithubId === undefined) {
+      return null;
+    }
+
+    return this.enqueueWrite(async () => {
+      const diskProjects = this.readDiskProjects();
+      const idx = diskProjects.findIndex((p) => {
+        if (targetGithubId !== undefined && p.githubId === targetGithubId) return true;
+        if (targetRepo && p.repoFullName && p.repoFullName.toLowerCase() === targetRepo) return true;
+        if (targetSlug && p.slug === targetSlug) return true;
+        return false;
+      });
+
+      let target: ProjectRecord | null = idx >= 0 ? diskProjects[idx] : null;
+      if (!target && isDatabaseConnected()) {
+        const dbOr: Array<Record<string, unknown>> = [];
+        if (targetGithubId !== undefined) dbOr.push({ githubId: targetGithubId });
+        if (targetSlug) dbOr.push({ slug: targetSlug });
+        if (targetRepo) {
+          dbOr.push({
+            repoFullName: new RegExp(
+              `^${targetRepo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
+              'i'
+            ),
+          });
+        }
+        if (dbOr.length > 0) {
+          const doc = await ProjectModel.findOne({ $or: dbOr }).lean();
+          if (doc) target = normalizeRecord(doc);
+        }
+      }
+
+      // Hard safety guard: never delete curated portfolio projects
+      if (!target || target.isCurated === true) {
+        return null;
+      }
+
+      if (idx >= 0) {
+        diskProjects.splice(idx, 1);
+        this.writeDiskProjects(diskProjects);
+      }
+
+      if (isDatabaseConnected()) {
+        await ProjectModel.deleteOne({ slug: target.slug, isCurated: { $ne: true } });
+        await ProjectThumbnailModel.deleteMany({ slug: target.slug });
+      }
+
+      for (const suffix of ['640', '1280']) {
+        const diskThumb = path.join(this.thumbnailsDir, `${target.slug}-${suffix}.webp`);
+        if (fs.existsSync(diskThumb)) {
+          try {
+            fs.unlinkSync(diskThumb);
+          } catch {
+            // Non-fatal
+          }
+        }
+        if (this.publicMirrorDir) {
+          const mirrorThumb = path.join(this.publicMirrorDir, `${target.slug}-${suffix}.webp`);
+          if (fs.existsSync(mirrorThumb)) {
+            try {
+              fs.unlinkSync(mirrorThumb);
+            } catch {
+              // Non-fatal
+            }
+          }
+        }
+      }
+
+      return target;
     });
   }
 

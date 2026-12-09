@@ -821,6 +821,241 @@ async function runTests() {
         'Sync recovers cleanly once rate-limit backoff clears and imports previously failed repo'
       );
     }
+
+    // ----------------------------------------------------
+    // 5. Renamed, Archived, Deleted & Privatized Repository Safety + Counters
+    // ----------------------------------------------------
+    console.log('\n5. Renamed, Archived, Deleted & Privatized Repository Safety + Summary Counters:');
+    {
+      const lifecycleDir = path.join(tmpDir, 'lifecycle');
+      const store = new ProjectStore({ storageDir: lifecycleDir, publicMirrorDir: null });
+      const generator = createMockThumbnailGenerator(mockAiPng);
+
+      let currentRepos: GitHubRepoInput[] = [
+        {
+          id: 5001,
+          name: 'OldRoboticsTool',
+          full_name: 'AzizSaddique/OldRoboticsTool',
+          html_url: 'https://github.com/AzizSaddique/OldRoboticsTool',
+          description: 'Autonomous navigation visualizer in Python and ROS 2.',
+          language: 'Python',
+          topics: ['ros2', 'robotics'],
+          default_branch: 'main',
+          pushed_at: '2026-11-15T10:00:00Z',
+          updated_at: '2026-11-15T10:00:00Z',
+          owner: { login: 'AzizSaddique' },
+        },
+        {
+          id: 5002,
+          name: 'ArchiveCandidateRepo',
+          full_name: 'AzizSaddique/ArchiveCandidateRepo',
+          html_url: 'https://github.com/AzizSaddique/ArchiveCandidateRepo',
+          description: 'Temporary telemetry sandbox repository.',
+          language: 'TypeScript',
+          default_branch: 'main',
+          pushed_at: '2026-11-15T10:00:00Z',
+          updated_at: '2026-11-15T10:00:00Z',
+          owner: { login: 'AzizSaddique' },
+        },
+        {
+          id: 5003,
+          name: 'WebhookDeleteTarget',
+          full_name: 'AzizSaddique/WebhookDeleteTarget',
+          html_url: 'https://github.com/AzizSaddique/WebhookDeleteTarget',
+          description: 'Repository later deleted/privatized via GitHub webhook.',
+          language: 'Go',
+          default_branch: 'main',
+          pushed_at: '2026-11-15T10:00:00Z',
+          updated_at: '2026-11-15T10:00:00Z',
+          owner: { login: 'AzizSaddique' },
+        },
+      ];
+      let failFetch = false;
+
+      const fetcher: GithubFetcher = {
+        listUserRepos: async () => {
+          if (failFetch) {
+            throw new Error('Transient GitHub outage');
+          }
+          return { repos: currentRepos, rateLimitRemaining: 4900 };
+        },
+        fetchReadme: async (_owner, repoName) => `# ${repoName}\nVerified project README for ${repoName}.`,
+        fetchTreePaths: async () => ({ paths: ['README.md'], rateLimitRemaining: 4899 }),
+      };
+
+      const syncService = new GithubProjectSyncService({
+        store,
+        generator,
+        fetcher,
+        analyzer: heuristicOnlyAnalyzer,
+      });
+
+      const firstRun = await syncService.syncAllRepositories();
+      assert(
+        firstRun.added === 3 &&
+          firstRun.updated === 0 &&
+          firstRun.skipped === 0 &&
+          firstRun.removed === 0,
+        'Initial sync reports added=3, updated=0, skipped=0, removed=0'
+      );
+
+      // Repeat unchanged sync -> skipped=3, added=0, updated=0, removed=0
+      const repeatRun = await syncService.syncAllRepositories();
+      assert(
+        repeatRun.added === 0 &&
+          repeatRun.updated === 0 &&
+          repeatRun.skipped === 3 &&
+          repeatRun.removed === 0,
+        'Unchanged repeat sync reports skipped=3 with 0 additions or re-generations'
+      );
+
+      // Rename repo 5001 (OldRoboticsTool -> NewRoboticsTool) + archive repo 5002
+      const countBeforeRename = (await store.listProjects()).length;
+      currentRepos = [
+        {
+          id: 5001,
+          name: 'NewRoboticsTool',
+          full_name: 'AzizSaddique/NewRoboticsTool',
+          html_url: 'https://github.com/AzizSaddique/NewRoboticsTool',
+          description: 'Renamed autonomous navigation visualizer in Python and ROS 2.',
+          language: 'Python',
+          topics: ['ros2', 'robotics'],
+          default_branch: 'main',
+          pushed_at: '2026-12-07T12:00:00Z',
+          updated_at: '2026-12-07T12:00:00Z',
+          owner: { login: 'AzizSaddique' },
+        },
+        {
+          id: 5002,
+          name: 'ArchiveCandidateRepo',
+          full_name: 'AzizSaddique/ArchiveCandidateRepo',
+          html_url: 'https://github.com/AzizSaddique/ArchiveCandidateRepo',
+          description: 'Temporary telemetry sandbox repository.',
+          language: 'TypeScript',
+          archived: true,
+          default_branch: 'main',
+          pushed_at: '2026-11-15T10:00:00Z',
+          updated_at: '2026-11-15T10:00:00Z',
+          owner: { login: 'AzizSaddique' },
+        },
+        {
+          id: 5003,
+          name: 'WebhookDeleteTarget',
+          full_name: 'AzizSaddique/WebhookDeleteTarget',
+          html_url: 'https://github.com/AzizSaddique/WebhookDeleteTarget',
+          description: 'Repository later deleted/privatized via GitHub webhook.',
+          language: 'Go',
+          default_branch: 'main',
+          pushed_at: '2026-11-15T10:00:00Z',
+          updated_at: '2026-11-15T10:00:00Z',
+          owner: { login: 'AzizSaddique' },
+        },
+      ];
+
+      const renameAndArchiveRun = await syncService.syncAllRepositories();
+      const afterRenameProjects = await store.listProjects();
+      assert(
+        renameAndArchiveRun.updated === 1 &&
+          renameAndArchiveRun.skipped === 1 &&
+          renameAndArchiveRun.removed === 1 &&
+          renameAndArchiveRun.added === 0,
+        'Rename + archive run reports updated=1, skipped=1, removed=1, added=0'
+      );
+      assert(
+        !(await store.getProjectBySlug('oldroboticstool')) &&
+          Boolean(await store.getProjectBySlug('newroboticstool')) &&
+          !(await store.getProjectBySlug('archivecandidaterepo')) &&
+          afterRenameProjects.length === countBeforeRename - 1,
+        'Renamed repo replaces old slug with zero duplicates and archived repo is safely removed'
+      );
+      assert(
+        afterRenameProjects.filter((p) => p.isCurated).length === 3,
+        'All 3 curated projects remain intact even when not present in upstream listUserRepos'
+      );
+
+      // Upstream error must never remove existing projects
+      failFetch = true;
+      const errRun = await syncService.syncAllRepositories();
+      failFetch = false;
+      assert(
+        errRun.errors.length === 1 &&
+          errRun.removed === 0 &&
+          (await store.listProjects()).length === afterRenameProjects.length,
+        'GitHub API failure aborts reconciliation safely with removed=0 and preserves existing projects'
+      );
+
+      // Webhook privatized / deleted / archived event safely removes non-curated repo while protecting curated repos
+      const webhookSecret = 'whsec_lifecycle_1234567890abcdef1234567890abcdef';
+      const app = createApp({
+        projectStore: store,
+        syncService,
+        webhookOptions: { webhookSecret, githubUsername: 'AzizSaddique' },
+      });
+      const server = http.createServer(app);
+      await new Promise<void>((resolve) => server.listen(0, () => resolve()));
+      const port = (server.address() as { port: number }).port;
+      const hookUrl = `http://127.0.0.1:${port}/api/webhooks/github`;
+
+      try {
+        const privatizedBody = JSON.stringify({
+          action: 'privatized',
+          repository: {
+            id: 5003,
+            name: 'WebhookDeleteTarget',
+            full_name: 'AzizSaddique/WebhookDeleteTarget',
+            private: true,
+            owner: { login: 'AzizSaddique' },
+          },
+        });
+        const privRes = await fetch(hookUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-GitHub-Event': 'repository',
+            'X-GitHub-Delivery': 'delivery-privatize-5003',
+            'X-Hub-Signature-256': signWebhookBody(privatizedBody, webhookSecret),
+          },
+          body: privatizedBody,
+        });
+        const privJson = await privRes.json();
+        const removedOk = await waitUntil(
+          async () => !(await store.getProjectBySlug('webhookdeletetarget'))
+        );
+        assert(
+          privRes.status === 202 && privJson.action === 'removal_queued' && removedOk,
+          'Webhook repository.privatized queues removal and deletes non-curated project'
+        );
+
+        // Curated project must NEVER be removed by a repository.deleted webhook
+        const curatedDeleteBody = JSON.stringify({
+          action: 'deleted',
+          repository: {
+            name: 'Yexon_impex',
+            full_name: 'AzizSaddique/Yexon_impex',
+            private: false,
+            owner: { login: 'AzizSaddique' },
+          },
+        });
+        await fetch(hookUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-GitHub-Event': 'repository',
+            'X-GitHub-Delivery': 'delivery-curated-delete-guard',
+            'X-Hub-Signature-256': signWebhookBody(curatedDeleteBody, webhookSecret),
+          },
+          body: curatedDeleteBody,
+        });
+        await sleep(50);
+        const curatedStillPresent = await store.getProjectBySlug('yexon-impex');
+        assert(
+          Boolean(curatedStillPresent && curatedStillPresent.isCurated === true),
+          'Curated project is strictly protected from webhook deletion'
+        );
+      } finally {
+        server.close();
+      }
+    }
   } finally {
     setDatabaseMockDisconnected(false);
     fs.rmSync(tmpDir, { recursive: true, force: true });

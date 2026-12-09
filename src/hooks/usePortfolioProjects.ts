@@ -134,20 +134,56 @@ export function partitionPortfolioProjects(projects: Project[]): {
   return { curatedProjects, importedProjects };
 }
 
-function readSessionCache(): Project[] | null {
+function readCachedProjects(): Project[] | null {
   try {
-    if (typeof sessionStorage === 'undefined') return null;
-    sessionStorage.removeItem(LEGACY_CACHE_KEY);
-    const raw = sessionStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return mergeProjectsWithCurated(parsed as Project[]);
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem(LEGACY_CACHE_KEY);
+      const raw = sessionStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return mergeProjectsWithCurated(parsed as Project[]);
+        }
+      }
     }
   } catch {
-    // Ignore storage access errors
+    // Ignore sessionStorage access errors
   }
+
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(LEGACY_CACHE_KEY);
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return mergeProjectsWithCurated(parsed as Project[]);
+        }
+      }
+    }
+  } catch {
+    // Ignore localStorage access errors
+  }
+
   return null;
+}
+
+function writeCachedProjects(merged: Project[]): void {
+  const serialized = JSON.stringify(merged);
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.setItem(CACHE_KEY, serialized);
+    }
+  } catch {
+    // Ignore sessionStorage quota errors
+  }
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(CACHE_KEY, serialized);
+    }
+  } catch {
+    // Ignore localStorage quota errors
+  }
 }
 
 const PortfolioProjectsOverrideContext = createContext<PortfolioProjectsState | null>(null);
@@ -166,7 +202,7 @@ export function usePortfolioProjects(): PortfolioProjectsState {
   const override = useContext(PortfolioProjectsOverrideContext);
 
   const [projects, setProjects] = useState<Project[]>(
-    () => override?.allProjects || readSessionCache() || PORTFOLIO_DATA.projects
+    () => override?.allProjects || readCachedProjects() || PORTFOLIO_DATA.projects
   );
   const [isLoading, setIsLoading] = useState<boolean>(!override);
   const [isSyncing, setIsSyncing] = useState<boolean>(override?.isSyncing ?? false);
@@ -201,13 +237,7 @@ export function usePortfolioProjects(): PortfolioProjectsState {
         setLastSyncedAt(data.lastSyncedAt || null);
         setIsLoading(false);
 
-        try {
-          if (typeof sessionStorage !== 'undefined') {
-            sessionStorage.setItem(CACHE_KEY, JSON.stringify(merged));
-          }
-        } catch {
-          // Ignore storage quota errors
-        }
+        writeCachedProjects(merged);
 
         const syncingNow = data.syncStatus === 'syncing';
         setIsSyncing(syncingNow);

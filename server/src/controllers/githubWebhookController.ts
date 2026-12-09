@@ -5,6 +5,7 @@ import {
   GithubProjectSyncService,
   githubProjectSyncService,
 } from '../services/githubProjectSyncService.js';
+import { toProjectSlug } from '../services/repoAnalyzer.js';
 
 const SIGNATURE_FORMAT_REGEX = /^sha256=[0-9a-f]{64}$/i;
 
@@ -98,6 +99,7 @@ export interface GithubWebhookHandlerOptions {
 }
 
 interface GitHubWebhookRepoPayload {
+  id?: number;
   name?: string;
   full_name?: string;
   private?: boolean;
@@ -136,6 +138,12 @@ const REPOSITORY_SYNC_ACTIONS = new Set([
   'publicized',
   'renamed',
   'unarchived',
+]);
+
+const REPOSITORY_REMOVAL_ACTIONS = new Set([
+  'deleted',
+  'archived',
+  'privatized',
 ]);
 
 export const createGithubWebhookHandler = (
@@ -263,6 +271,30 @@ export const createGithubWebhookHandler = (
       res.status(200).json({
         status: 'ok',
         action: 'ignored_excluded',
+        repo: repoName,
+      });
+      return;
+    }
+
+    if (
+      event === 'repository' &&
+      REPOSITORY_REMOVAL_ACTIONS.has((payload.action || '').toLowerCase())
+    ) {
+      const action = (payload.action || '').toLowerCase();
+      void syncService.handleRepositoryRemoval(
+        {
+          githubId: typeof repo.id === 'number' ? repo.id : undefined,
+          repoFullName: repo.full_name,
+          slug: toProjectSlug(repoName),
+        },
+        'webhook'
+      );
+
+      res.status(202).json({
+        status: 'accepted',
+        action: 'removal_queued',
+        event: 'repository',
+        repositoryAction: action,
         repo: repoName,
       });
       return;

@@ -28,9 +28,10 @@
       })();
     </script>
 
-    <!-- Preload critical self-hosted fonts used above the fold -->
+    <!-- Preload critical self-hosted fonts & hero LCP image used above the fold -->
     <link rel="preload" href="/assets/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/geist-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" type="image/webp" imagesrcset="/images/heroPortrait-360.webp 360w, /images/heroPortrait-448.webp 448w, /images/heroPortrait.webp 512w" imagesizes="(max-width: 640px) 360px, 448px" fetchpriority="high" />
 
     <!-- Session Boot Check: Avoid re-showing full-screen boot screen on page refreshes within the same session -->
     <script>

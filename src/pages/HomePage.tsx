@@ -370,6 +370,8 @@ export const HomePage: React.FC = () => {
                   src="/images/heroPortrait-448.webp"
                   loading="eager"
                   decoding="async"
+                  // @ts-expect-error fetchpriority is supported in modern browsers
+                  fetchpriority="high"
                   width={448}
                   height={560}
                 />
