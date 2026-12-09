@@ -1,4 +1,5 @@
 import { createApp } from '../app.js';
+import { allowedOrigins } from '../middleware/cors.js';
 import { contactSchema } from '../validators/contactValidator.js';
 import { EmailService, escapeHtml } from '../services/emailService.js';
 import { TurnstileService } from '../services/turnstileService.js';
@@ -299,6 +300,13 @@ async function runTests() {
         remA2 === remA1 - 1 &&
         remB1 === globalLimit - 1,
       'Rate limiter isolates buckets cleanly by proxied client X-Forwarded-For IP under trust proxy = 1'
+    );
+
+    assert(
+      allowedOrigins.includes('https://azizsaddique.site') &&
+        allowedOrigins.includes('https://www.azizsaddique.site') &&
+        allowedOrigins.includes('https://frontend-bay-chi-32.vercel.app'),
+      'CORS allowedOrigins permits primary custom domain azizsaddique.site, www, and Vercel fallback origin'
     );
 
     // Clean up test mocks

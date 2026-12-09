@@ -10,6 +10,7 @@ import { HomePage } from './pages/HomePage';
 
 import { PageTransition } from './components/PageTransition';
 import { InitialBootLoaderManager } from './components/InitialBootLoader';
+import { RouteSeoManager } from './components/RouteSeoManager';
 
 // Route-level code-splitting: keep HomePage immediate for instant 1-hop LCP, defer other routes
 const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
@@ -51,11 +52,21 @@ export const App: React.FC = () => {
     <ThemeProvider>
       <InitialBootLoaderManager />
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <RouteSeoManager />
         <ScrollToTop />
         <CustomCursor />
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-secondary focus:text-on-secondary focus:font-mono-code focus:text-xs focus:font-bold focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <div className="bg-background font-body-regular text-body-regular text-on-surface min-h-screen selection:bg-secondary selection:text-on-secondary flex flex-col justify-between overflow-x-clip">
           <Navbar />
-          <main className="w-full max-w-[1200px] mx-auto pt-20 sm:pt-24 pb-24 lg:pb-12 px-3 sm:px-space-md lg:px-space-xl bg-background flex-grow">
+          <main
+            id="main-content"
+            className="w-full max-w-[1200px] mx-auto pt-20 sm:pt-24 pb-24 lg:pb-12 px-3 sm:px-space-md lg:px-space-xl bg-background flex-grow"
+          >
             <Suspense fallback={<RouteLoadingFallback />}>
               <Routes>
                 <Route path="/" element={<PageTransition><HomePage /></PageTransition>} />

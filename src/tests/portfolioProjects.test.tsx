@@ -11,6 +11,11 @@ import {
 } from '../hooks/usePortfolioProjects';
 import { HomePage } from '../pages/HomePage';
 import { matchesFilter, ProjectsPage } from '../pages/ProjectsPage';
+import { buildRouteStructuredData, resolveRouteSeo, ROUTE_SEO, SITE_URL } from '../config/site';
+import { PORTFOLIO_FAQ_ITEMS } from '../data/faqData';
+import { PortfolioFaq } from '../components/PortfolioFaq';
+import { VERIFIED_TESTIMONIALS } from '../data/testimonialsData';
+import { TestimonialsSection } from '../components/TestimonialsSection';
 
 declare const __SYNCED_SERVER_PROJECTS__: Project[];
 
@@ -252,6 +257,97 @@ function runFrontendTests(): void {
       homePageHtml.includes('Yexon Impex Platform') &&
       homePageHtml.includes('Autonomous Navigation Rover'),
     'HomePage preserves Flagship EcoPlugify and curated Ecosystem cards'
+  );
+
+  // --------------------------------------------------------
+  // 4. Phase 3 SEO, Domain Migration, FAQ (AEO) & Testimonials Guard Tests
+  // --------------------------------------------------------
+  console.log('\n4. SEO Route Config, FAQ (AEO), & Verified Testimonials Tests:');
+
+  const indexablePaths = ['/', '/about', '/projects', '/journey', '/contact'];
+  const routeTitles = new Set(indexablePaths.map((p) => ROUTE_SEO[p]?.title));
+  const routeDescriptions = new Set(indexablePaths.map((p) => ROUTE_SEO[p]?.description));
+  const allCanonicalPrimary = indexablePaths.every(
+    (p) => ROUTE_SEO[p]?.canonicalUrl.startsWith(SITE_URL) && ROUTE_SEO[p]?.robots === 'index, follow'
+  );
+  const notFoundSeo = resolveRouteSeo('/unknown-missing-route');
+
+  assert(
+    SITE_URL === 'https://azizsaddique.site' &&
+      routeTitles.size === indexablePaths.length &&
+      routeDescriptions.size === indexablePaths.length &&
+      allCanonicalPrimary,
+    'ROUTE_SEO defines unique titles, descriptions, and https://azizsaddique.site canonicals for all 5 routes'
+  );
+  assert(
+    notFoundSeo.robots === 'noindex, follow',
+    'Unknown/404 routes enforce robots="noindex, follow"'
+  );
+
+  const homeSchema = buildRouteStructuredData(ROUTE_SEO['/']) as { '@graph': Array<{ '@type': string }> };
+  assert(
+    homeSchema['@graph'].some((node) => node['@type'] === 'FAQPage') &&
+      homeSchema['@graph'].some((node) => node['@type'] === 'ProfilePage'),
+    'Home route structured data includes ProfilePage and FAQPage JSON-LD nodes'
+  );
+
+  assert(
+    PORTFOLIO_FAQ_ITEMS.length === 8 &&
+      PORTFOLIO_FAQ_ITEMS.some((i) => i.question.includes('Who is Muhammad Aziz Saddique')) &&
+      PORTFOLIO_FAQ_ITEMS.some((i) => i.question.includes('EcoPlugify')) &&
+      PORTFOLIO_FAQ_ITEMS.some((i) => i.question.includes('ROS 2 and ESP32')),
+    'PORTFOLIO_FAQ_ITEMS includes all 8 verified technical and collaboration questions'
+  );
+
+  const faqHtml = renderToStaticMarkup(
+    <MemoryRouter>
+      <PortfolioFaq />
+    </MemoryRouter>
+  );
+  assert(
+    homePageHtml.includes('id="faq"') &&
+      faqHtml.includes('Frequently Asked Questions') &&
+      faqHtml.includes('University of Gujrat Final Year Project Competition 2026'),
+    'HomePage renders factual PortfolioFaq section with semantic disclosure markup'
+  );
+
+  const emptyTestimonialsHtml = renderToStaticMarkup(
+    <TestimonialsSection testimonials={VERIFIED_TESTIMONIALS} />
+  );
+  const unconfirmedTestimonialsHtml = renderToStaticMarkup(
+    <TestimonialsSection
+      testimonials={[
+        {
+          id: 'unconfirmed',
+          quote: 'Should not render without consent.',
+          authorName: 'Test Name',
+          authorRole: 'Role',
+          organization: 'Org',
+          consentConfirmed: false as unknown as true,
+        },
+      ]}
+    />
+  );
+  const confirmedTestimonialsHtml = renderToStaticMarkup(
+    <TestimonialsSection
+      testimonials={[
+        {
+          id: 'verified-1',
+          quote: 'Verified project collaboration note.',
+          authorName: 'A. Reviewer',
+          authorRole: 'Engineering Lead',
+          organization: 'Sample Org',
+          consentConfirmed: true,
+        },
+      ]}
+    />
+  );
+  assert(
+    emptyTestimonialsHtml === '' &&
+      unconfirmedTestimonialsHtml === '' &&
+      confirmedTestimonialsHtml.includes('Verified project collaboration note.') &&
+      !confirmedTestimonialsHtml.includes('AggregateRating'),
+    'TestimonialsSection renders nothing when empty/unconfirmed and emits no fake review/rating schema'
   );
 
   console.log('\n========================================================');

@@ -3,28 +3,32 @@
   "specVersion": "1.0",
   "host": {
     "displayName": "Muhammad Aziz Saddique Portfolio",
-    "identifier": "did:web:frontend-bay-chi-32.vercel.app",
-    "documentationUrl": "https://frontend-bay-chi-32.vercel.app/about"
+    "identifier": "did:web:azizsaddique.site",
+    "documentationUrl": "https://azizsaddique.site/about"
   },
   "entries": [
     {
-      "identifier": "urn:air:frontend-bay-chi-32.vercel.app:api:chat",
+      "identifier": "urn:air:azizsaddique.site:api:chat",
       "displayName": "Aziz Portfolio AI Assistant",
       "type": "application/json",
-      "url": "https://frontend-bay-chi-32.vercel.app/api/chat",
+      "url": "https://azizsaddique.site/api/chat",
       "description": "Interactive AI assistant grounded in Muhammad Aziz Saddique's verified portfolio, hardware specifications, and engineering projects.",
       "representativeQueries": [
-        "What are the hardware specifications of EcoPlugify?",
-        "What are Muhammad Aziz's core technical skills?",
-        "How can I contact Muhammad Aziz Saddique?",
-        "Tell me about the Autonomous Navigation Rover project"
+        "Who is Muhammad Aziz Saddique and what does he specialize in?",
+        "What are the hardware specifications and achievements of EcoPlugify?",
+        "What robotics and IoT projects has Muhammad Aziz Saddique built?",
+        "How can clients collaborate with Muhammad Aziz Saddique?"
       ],
       "tags": [
         "portfolio",
-        "robotics",
+        "full-stack",
+        "react-native",
+        "nodejs",
+        "python",
+        "esp32",
         "iot",
-        "embedded-systems",
-        "full-stack"
+        "robotics",
+        "ros2"
       ]
     }
   ]

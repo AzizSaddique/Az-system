@@ -24,6 +24,9 @@ import { EcoplugifyAppAnnouncement } from '../components/EcoplugifyAppAnnounceme
 import { ScrollReveal } from '../components/ScrollReveal';
 import { LazyImage } from '../components/LazyImage';
 import { ProjectCard } from '../components/ProjectCard';
+import { PortfolioFaq } from '../components/PortfolioFaq';
+import { TestimonialsSection } from '../components/TestimonialsSection';
+import { VERIFIED_TESTIMONIALS } from '../data/testimonialsData';
 import { usePortfolioProjects } from '../hooks/usePortfolioProjects';
 
 // Code-split heavy modal dialog on demand
@@ -694,6 +697,14 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* 6B. VERIFIED TESTIMONIALS (Rendered only when permission-verified entries exist) */}
+      <TestimonialsSection testimonials={VERIFIED_TESTIMONIALS} />
+
+      {/* 6C. FREQUENTLY ASKED QUESTIONS (AEO / Technical Overview) */}
+      <ScrollReveal>
+        <PortfolioFaq />
+      </ScrollReveal>
 
       {/* 7. CONTACT & INVITATION CALL TO ACTION */}
       <ScrollReveal>

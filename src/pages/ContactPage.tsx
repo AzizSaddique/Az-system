@@ -282,7 +282,7 @@ export const ContactPage: React.FC = () => {
                   <div>
                     <span className="block font-mono-label text-mono-label text-outline uppercase">Direct Mail</span>
                     <span className="font-mono-code text-mono-code text-on-surface group-hover:text-secondary truncate block">
-                      {channelCopied ? 'Copied to Clipboard!' : 'azizsaddique.dev'}
+                      {channelCopied ? 'Copied to Clipboard!' : 'azizsaddique.site'}
                     </span>
                   </div>
                 </div>
@@ -399,7 +399,7 @@ export const ContactPage: React.FC = () => {
                   <span>READY_FOR_PAYLOAD</span>
                   <span className="w-2 h-4 bg-secondary inline-block animate-pulse" />
                 </div>
-                <span className="font-mono-label text-[10px] sm:text-mono-label text-outline">ENDPOINT: azizsaddique.dev</span>
+                <span className="font-mono-label text-[10px] sm:text-mono-label text-outline">ENDPOINT: azizsaddique.site</span>
               </div>
 
               {/* Form */}

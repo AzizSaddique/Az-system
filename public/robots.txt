@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
-Sitemap: https://frontend-bay-chi-32.vercel.app/sitemap.xml
+Sitemap: https://azizsaddique.site/sitemap.xml

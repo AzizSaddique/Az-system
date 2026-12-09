@@ -1,7 +1,9 @@
 import cors from 'cors';
 import { env } from '../config/env.js';
 
-// Always allow the production domain as a built-in default
+// Primary custom domain and existing Vercel deployment origin
+export const PRIMARY_PRODUCTION_ORIGIN = 'https://azizsaddique.site';
+export const WWW_PRODUCTION_ORIGIN = 'https://www.azizsaddique.site';
 export const DEFAULT_PRODUCTION_ORIGIN = 'https://frontend-bay-chi-32.vercel.app';
 
 // Allow Vercel preview deployments for this project
@@ -24,6 +26,8 @@ const configuredOrigins = parseOrigins(rawConfiguredOrigins);
 // Comprehensive list of allowed static origins
 export const allowedOrigins = Array.from(
   new Set([
+    PRIMARY_PRODUCTION_ORIGIN,
+    WWW_PRODUCTION_ORIGIN,
     DEFAULT_PRODUCTION_ORIGIN,
     'http://localhost:3000',
     ...configuredOrigins,

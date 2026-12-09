@@ -1,26 +1,29 @@
-# Muhammad Aziz Saddique — Systems & AI Hardware Engineer
+# Muhammad Aziz Saddique — Full-Stack & Embedded Systems Engineer
 
-> Systems & AI Hardware Engineer specializing in IoT hardware, embedded firmware, robotics (ROS 2), and full-stack software development. BS Computer Science graduate from University of Gujrat.
+> Full-Stack & Embedded Systems Engineer building mobile applications, cloud backends, ESP32 IoT hardware telemetry, and ROS 2 autonomous robotics systems. BS Computer Science graduate from the University of Gujrat.
 
-## Core Expertise
-- **Hardware & IoT**: ESP32, ESP8266, C++ Firmware, BLE Provisioning, MQTT (TLS), AC Electrical Telemetry (HLW8012, PZEM-004T).
-- **Robotics**: ROS 2 Humble, Python, LiDAR SLAM, Kinematics, Autonomous Ground Rovers, Gazebo.
-- **Full-Stack & Mobile**: React Native (CLI), React, Next.js, Node.js, Express, MongoDB, PostgreSQL, Tailwind CSS, TypeScript.
-
-## Key Projects
-- [EcoPlugify - Smart Energy Monitoring & Control System](https://frontend-bay-chi-32.vercel.app/projects): 2nd Position Winner at University of Gujrat FYP Competition 2026. ESP32 microcontroller with high-voltage AC relay switching, electrical telemetry, MQTT bridge, and React Native mobile application.
-- [Yexon Impex Platform](https://yexonimpex.store/): Enterprise logistics telemetry portal built with Next.js 14, TypeScript, PostgreSQL, and Docker.
-- [Autonomous Navigation Rover](https://frontend-bay-chi-32.vercel.app/projects): Differential drive mobile robotics platform utilizing ROS 2 nodes, 2D LiDAR point-cloud mapping, and SLAM algorithms.
-
-## Portfolio Navigation
-- [Home](https://frontend-bay-chi-32.vercel.app/): Overview and flagship project showcase.
-- [About](https://frontend-bay-chi-32.vercel.app/about): Engineering background, academic qualifications, and design philosophy.
-- [Projects](https://frontend-bay-chi-32.vercel.app/projects): Technical deep dives and architecture diagrams.
-- [Journey](https://frontend-bay-chi-32.vercel.app/journey): Timeline of education, competitions, and milestone engineering projects.
-- [Contact](https://frontend-bay-chi-32.vercel.app/contact): Secure transmission form and direct communication channels.
-
-## Contact Information
-- Email: azizsaddiquesaddique@gmail.com
+- Primary Website: https://azizsaddique.site/
+- Current Vercel Deployment: https://frontend-bay-chi-32.vercel.app/
+- Location: Narowal / Gujrat, Punjab, Pakistan
 - GitHub: https://github.com/AzizSaddique
 - LinkedIn: https://linkedin.com/in/muhammad-aziz-saddique-5a8626298
-- Location: Narowal / Gujrat, Punjab, Pakistan
+- Direct Email: azizsaddiquesaddique@gmail.com
+
+## Core Technical Stack
+- **Mobile & Frontend**: React Native (CLI / Expo), React, TypeScript, Next.js, Tailwind CSS, Socket.IO Real-Time Feeds.
+- **Backend & Databases**: Node.js, Express.js, Python, MongoDB, PostgreSQL, Firebase, JWT & REST APIs.
+- **IoT & Embedded Hardware**: ESP32 / ESP8266 Microcontrollers, Embedded C++, BLE Provisioning, MQTT (TLS), AC Electrical Telemetry (HLW8012 / PZEM-004T), Relay Switching.
+- **Robotics & Research (Active)**: ROS 2, Python for Robotics, 2D/3D LiDAR Mapping, SLAM, Nav2 Navigation, Mobile Rover Kinematics, Gazebo Simulation.
+
+## Verified Key Projects & Honors
+- [EcoPlugify — Smart Energy Monitoring & Control System Using IoT](https://azizsaddique.site/projects#flagship): **2nd Position Award Winner, University of Gujrat Final Year Project Competition 2026** (cash prize & certificate, supervised by Dr. Umer Shoaib). Physical ESP32 smart plug prototype with AC relay control, electrical telemetry, BLE onboarding, Node.js/Express + MongoDB backend, MQTT bridge, and React Native mobile client.
+- [Yexon Impex Platform](https://yexonimpex.store/): Full-stack international logistics and shipment management portal built with Next.js 14, TypeScript, PostgreSQL, and Docker ([Repository](https://github.com/AzizSaddique/Yexon_impex)).
+- [Autonomous Navigation Rover](https://azizsaddique.site/projects): Differential-drive ROS 2 mobile robotics prototype featuring LiDAR point-cloud mapping, wheel encoder kinematics, and autonomous path planning.
+- [Synced Open-Source Repositories](https://azizsaddique.site/projects#github-repositories): Live GitHub engineering archive automatically synchronized from `AzizSaddique` (including `MultiAgentDesk`, `ROS2`, `python-for-robotics`, `EcoPlugify-Backend`, and full-stack/database tooling).
+
+## Canonical Portfolio Pages
+- [Home](https://azizsaddique.site/): Overview, EcoPlugify announcement & showcase, verified achievements, skills, and FAQ.
+- [Projects](https://azizsaddique.site/projects): Flagship hardware case studies, live demo video, and automatically synced GitHub repository index.
+- [About](https://azizsaddique.site/about): Engineering philosophy, BS Computer Science education at University of Gujrat, and technical toolkit.
+- [Journey](https://azizsaddique.site/journey): Chronological academic and hardware execution milestones from 2022 to present.
+- [Contact](https://azizsaddique.site/contact): Collaboration scopes (full-stack/mobile, IoT/embedded prototyping, ROS 2 robotics) and Turnstile-protected direct contact form.
