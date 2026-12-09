@@ -22,12 +22,12 @@ const resolveImageUrl = (url?: string): string => {
 };
 
 const SOURCE_BADGE_LABELS: Record<ThumbnailSource, string> = {
-  manual: 'Project Photo',
-  repo_screenshot: 'Screenshot',
-  repo_diagram: 'System Diagram',
-  repo_asset: 'Project Visual',
-  ai_generated: 'Conceptual Art',
-  fallback: 'System Schematic',
+  manual: 'VERIFIED VISUAL',
+  repo_screenshot: 'LIVE SCREENSHOT',
+  repo_diagram: 'SYSTEM DIAGRAM',
+  repo_asset: 'PROJECT VISUAL',
+  ai_generated: 'CONCEPTUAL // AI',
+  fallback: 'SYSTEM SCHEMATIC',
 };
 
 const DomainInlineGraphic: React.FC<{ domain?: ProjectDomain }> = ({ domain }) => {
@@ -132,9 +132,9 @@ export const ProjectThumbnail: React.FC<ProjectThumbnailProps> = ({
   };
 
   const source: ThumbnailSource = thumb?.source || 'manual';
-  const resolvedBadge = badgeText || SOURCE_BADGE_LABELS[source] || 'Project Visual';
-  const isConceptual = source === 'ai_generated' || source === 'fallback';
-  const altText = thumb?.alt || `${project.title} preview`;
+  const resolvedBadge = badgeText || SOURCE_BADGE_LABELS[source] || 'PROJECT VISUAL';
+  const isAiGenerated = source === 'ai_generated';
+  const altText = thumb?.alt || `${project.title} visual`;
 
   const canUseSrcSet =
     !triedStaticFallback &&
@@ -146,17 +146,25 @@ export const ProjectThumbnail: React.FC<ProjectThumbnailProps> = ({
     <div
       className={`relative w-full aspect-[16/9] overflow-hidden rounded-xl bg-surface-container-lowest border border-outline-variant/25 ${wrapperClassName}`}
     >
-      {/* Clean Loading Shimmer */}
+      {/* Cyber-Industrial Loading Skeleton */}
       {!isLoaded && !hasError && (
         <div
-          className="absolute inset-0 bg-surface-container-high/35 pointer-events-none"
+          className="absolute inset-0 bg-surface-container-high/40 flex flex-col items-center justify-center pointer-events-none p-3"
           aria-hidden="true"
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-surface-container-highest/40 to-transparent animate-shimmer" />
+          <div className="absolute inset-0 bg-tech-grid opacity-20 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-surface-container-highest/50 to-transparent animate-shimmer" />
+          <div className="relative z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest/85 border border-outline-variant/30 text-[10px] font-mono-label text-outline">
+            <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
+            <span className="uppercase tracking-wider truncate max-w-[160px]">
+              SYNCING VISUAL
+            </span>
+          </div>
         </div>
       )}
 
       {hasError ? (
+        /* Graceful Inline Domain-Aware Schematic Fallback */
         <div className="absolute inset-0 w-full h-full flex flex-col items-center justify-center bg-[#060f17] text-on-surface select-none">
           <svg
             viewBox="0 0 640 360"
@@ -166,13 +174,24 @@ export const ProjectThumbnail: React.FC<ProjectThumbnailProps> = ({
           >
             <defs>
               <pattern id={`grid-${project.id}`} width="24" height="24" patternUnits="userSpaceOnUse">
-                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#2c363f" strokeOpacity="0.35" strokeWidth="1" />
+                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#2c363f" strokeOpacity="0.4" strokeWidth="1" />
               </pattern>
             </defs>
             <rect width="640" height="360" fill="#060f17" />
             <rect width="640" height="360" fill={`url(#grid-${project.id})`} />
+            <path
+              d="M24,48 V24 H48 M592,24 H616 V48 M24,312 V336 H48 M592,336 H616 V312"
+              fill="none"
+              stroke="rgb(var(--color-secondary))"
+              strokeOpacity="0.55"
+              strokeWidth="2"
+            />
             <DomainInlineGraphic domain={project.domain} />
           </svg>
+          <div className="absolute inset-x-0 bottom-0 px-3 py-2 bg-gradient-to-t from-[#060f17] via-[#060f17]/85 to-transparent flex items-center justify-between font-mono-label text-[10px]">
+            <span className="text-secondary font-bold truncate max-w-[65%]">{project.title}</span>
+            <span className="text-outline uppercase">SCHEMATIC</span>
+          </div>
         </div>
       ) : (
         <img
@@ -186,22 +205,22 @@ export const ProjectThumbnail: React.FC<ProjectThumbnailProps> = ({
           decoding={priority ? 'sync' : 'async'}
           onLoad={() => setIsLoaded(true)}
           onError={handleImageError}
-          className={`w-full h-full object-cover transition-opacity duration-200 ease-out ${
+          className={`w-full h-full object-cover transition-opacity duration-300 ease-out ${
             isLoaded ? 'opacity-100' : 'opacity-0'
           } ${className}`}
         />
       )}
 
       {/* Subtle Bottom Vignette */}
-      <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
+      <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-surface-container-lowest/70 to-transparent pointer-events-none" />
 
       {/* Honest Visual Source Badge */}
       {showBadge && (
         <div
-          className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium backdrop-blur-md border max-w-[calc(100%-1.25rem)] truncate pointer-events-none ${
-            isConceptual
-              ? 'bg-[#070d13]/80 border-white/15 text-slate-300'
-              : 'bg-[#070d13]/80 border-secondary/35 text-secondary'
+          className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded font-mono-label text-[10px] backdrop-blur-md border max-w-[calc(100%-1.25rem)] truncate pointer-events-none ${
+            isAiGenerated
+              ? 'bg-surface-container-lowest/85 border-outline-variant/40 text-outline'
+              : 'bg-surface-container-lowest/85 border-secondary/30 text-secondary'
           }`}
         >
           {resolvedBadge}

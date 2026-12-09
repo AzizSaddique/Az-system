@@ -134,26 +134,15 @@ export function partitionPortfolioProjects(projects: Project[]): {
   return { curatedProjects, importedProjects };
 }
 
-function readCachedProjects(): Project[] | null {
+function readSessionCache(): Project[] | null {
   try {
-    if (typeof sessionStorage !== 'undefined') {
-      sessionStorage.removeItem(LEGACY_CACHE_KEY);
-      const sessionRaw = sessionStorage.getItem(CACHE_KEY);
-      if (sessionRaw) {
-        const parsed = JSON.parse(sessionRaw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return mergeProjectsWithCurated(parsed as Project[]);
-        }
-      }
-    }
-    if (typeof localStorage !== 'undefined') {
-      const localRaw = localStorage.getItem(CACHE_KEY);
-      if (localRaw) {
-        const parsed = JSON.parse(localRaw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return mergeProjectsWithCurated(parsed as Project[]);
-        }
-      }
+    if (typeof sessionStorage === 'undefined') return null;
+    sessionStorage.removeItem(LEGACY_CACHE_KEY);
+    const raw = sessionStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return mergeProjectsWithCurated(parsed as Project[]);
     }
   } catch {
     // Ignore storage access errors
@@ -177,7 +166,7 @@ export function usePortfolioProjects(): PortfolioProjectsState {
   const override = useContext(PortfolioProjectsOverrideContext);
 
   const [projects, setProjects] = useState<Project[]>(
-    () => override?.allProjects || readCachedProjects() || PORTFOLIO_DATA.projects
+    () => override?.allProjects || readSessionCache() || PORTFOLIO_DATA.projects
   );
   const [isLoading, setIsLoading] = useState<boolean>(!override);
   const [isSyncing, setIsSyncing] = useState<boolean>(override?.isSyncing ?? false);
@@ -213,12 +202,8 @@ export function usePortfolioProjects(): PortfolioProjectsState {
         setIsLoading(false);
 
         try {
-          const serialized = JSON.stringify(merged);
           if (typeof sessionStorage !== 'undefined') {
-            sessionStorage.setItem(CACHE_KEY, serialized);
-          }
-          if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(CACHE_KEY, serialized);
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify(merged));
           }
         } catch {
           // Ignore storage quota errors

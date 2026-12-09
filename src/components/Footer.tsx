@@ -1,142 +1,73 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowUp, ExternalLink, FileText, Mail } from 'lucide-react';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
-import resumePdf from '../assets/M.AZIZ SADDQIUE CV.pdf';
-
-const FOOTER_NAV = [
-  { label: 'Home', to: '/' },
-  { label: 'Projects', to: '/projects' },
-  { label: 'About', to: '/about' },
-  { label: 'Journey', to: '/journey' },
-  { label: 'Contact', to: '/contact' },
-];
 
 export const Footer: React.FC = () => {
-  const currentYear = new Date().getFullYear();
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
-    <footer className="w-full border-t border-outline-variant/30 bg-surface-container-lowest/90">
-      <div className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-24 lg:pb-10">
-        {/* Main Balanced Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 pb-8 border-b border-outline-variant/25">
-          {/* Column 1: Identity & Availability */}
-          <div className="md:col-span-5 flex flex-col gap-3">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2.5 w-fit group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-lg"
-            >
-              <div className="w-8 h-8 rounded-lg bg-surface-container-high border border-outline-variant/45 group-hover:border-secondary/60 flex items-center justify-center transition-colors">
-                <span className="font-mono-code font-bold text-xs text-secondary">AZ</span>
-              </div>
-              <span className="font-heading-md text-base font-semibold text-on-surface">
-                {PORTFOLIO_DATA.personalInfo.name}
+    <footer className="w-full mt-space-xl border-t border-outline-variant/20 bg-surface-container-lowest/80 backdrop-blur-xl">
+      <div className="max-w-[1200px] mx-auto px-space-md lg:px-space-xl py-space-xl flex flex-col gap-space-xl">
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-space-lg pb-space-lg border-b border-outline-variant/20">
+          <div className="space-y-space-xs">
+            <div className="flex items-center gap-space-sm">
+              <span className="font-mono-label text-mono-label text-secondary tracking-widest font-bold">
+                AZ // ENGINEERING
               </span>
-            </Link>
-
-            <p className="text-sm text-on-surface-variant leading-relaxed max-w-md">
-              Full-Stack Developer and Embedded IoT &amp; Robotics Engineer building reliable web
-              applications, mobile software, and connected hardware systems.
+              <span className="px-space-xs py-0.5 rounded-full bg-surface-container-high text-outline font-mono-label text-mono-label">
+                V4.2
+              </span>
+            </div>
+            <h2 className="font-heading-lg text-heading-lg text-on-surface">
+              Beyond Code. Into the Real World.
+            </h2>
+            <p className="font-body-regular text-body-regular text-on-surface-variant max-w-xl">
+              Software Developer • IoT &amp; Embedded Systems • Robotics Enthusiast
             </p>
-
-            <div className="inline-flex items-center gap-2 text-xs text-on-surface-variant pt-1">
-              <span className="w-2 h-2 rounded-full bg-secondary shrink-0" />
-              <span>Available for software, IoT, and robotics engineering roles</span>
-            </div>
           </div>
-
-          {/* Column 2: Navigation */}
-          <div className="md:col-span-3 flex flex-col gap-2.5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-on-surface">
-              Navigation
-            </h2>
-            <nav aria-label="Footer navigation" className="flex flex-col gap-2">
-              {FOOTER_NAV.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className="text-sm text-on-surface-variant hover:text-secondary transition-colors w-fit"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-space-md font-mono-code text-xs sm:text-mono-code">
+            <a
+              className="px-space-sm sm:px-space-md py-space-xs rounded-lg bg-surface-container-low border border-outline-variant/40 text-on-surface hover:text-secondary hover:border-secondary/40 transition-colors btn-micro"
+              href={PORTFOLIO_DATA.personalInfo.github}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              github.com/AzizSaddique
+            </a>
+            <a
+              className="px-space-sm sm:px-space-md py-space-xs rounded-lg bg-surface-container-low border border-outline-variant/40 text-on-surface hover:text-secondary hover:border-secondary/40 transition-colors btn-micro"
+              href={PORTFOLIO_DATA.personalInfo.linkedin}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              LinkedIn
+            </a>
+            <a
+              className="px-space-sm sm:px-space-md py-space-xs rounded-lg bg-surface-container-low border border-outline-variant/40 text-on-surface hover:text-secondary hover:border-secondary/40 transition-colors btn-micro"
+              href={`mailto:${PORTFOLIO_DATA.personalInfo.email}`}
+            >
+              Email // Direct
+            </a>
           </div>
-
-          {/* Column 3: Social & Direct Contact */}
-          <div className="md:col-span-4 flex flex-col gap-2.5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-on-surface">
-              Connect
-            </h2>
-            <div className="flex flex-col gap-2 text-sm">
-              <a
-                href={PORTFOLIO_DATA.personalInfo.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-secondary transition-colors w-fit"
-              >
-                <span>GitHub (@AzizSaddique)</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-70" />
-              </a>
-
-              <a
-                href={PORTFOLIO_DATA.personalInfo.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-secondary transition-colors w-fit"
-              >
-                <span>LinkedIn</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-70" />
-              </a>
-
-              <a
-                href={resumePdf}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-secondary transition-colors w-fit"
-              >
-                <FileText className="w-3.5 h-3.5 opacity-80" />
-                <span>Resume (PDF)</span>
-              </a>
-
-              <a
-                href={`mailto:${PORTFOLIO_DATA.personalInfo.email}`}
-                className="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-secondary transition-colors w-fit break-all"
-              >
-                <Mail className="w-3.5 h-3.5 opacity-80 shrink-0" />
-                <span>{PORTFOLIO_DATA.personalInfo.email}</span>
-              </a>
-            </div>
+        </div>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-space-md font-mono-label text-[10px] sm:text-mono-label text-outline pb-space-md border-b border-outline-variant/20">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-space-md">
+            <span>LOC: NAROWAL, PUNJAB, PAKISTAN</span>
+            <span className="hidden sm:inline">•</span>
+            <span>SYS_STATUS: ALL SYSTEMS NOMINAL</span>
+          </div>
+          <div className="flex items-center gap-space-md">
+            <span className="flex items-center gap-space-xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
+              TELEMETRY ACTIVE
+            </span>
+            <span>AZ-SYS // 2026</span>
           </div>
         </div>
 
-        {/* Bottom Copyright & Back-to-Top Row */}
-        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-outline">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>
-              © {currentYear} {PORTFOLIO_DATA.personalInfo.name}. All rights reserved.
-            </span>
-            <span className="hidden sm:inline text-outline-variant">•</span>
-            <span>{PORTFOLIO_DATA.personalInfo.location}</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={scrollToTop}
-            aria-label="Scroll back to top"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/35 hover:border-secondary/45 text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer btn-micro"
-          >
-            <span>Back to top</span>
-            <ArrowUp className="w-3.5 h-3.5 text-secondary" />
-          </button>
+        {/* Professional Copyright Notice */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-space-xs font-mono-label text-mono-label text-on-surface-variant text-[12px]">
+          <span className='text-[11px]'>© 2026 AZ / SYSTEMS. All rights reserved.</span>
+          <span className="text-outline uppercase tracking-wider text-[11px]">ENGINEERED IN NAROWAL, PK</span>
         </div>
       </div>
     </footer>
   );
 };
-
-export default Footer;

@@ -16,7 +16,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
   priority = false,
   width,
   height,
-  skeletonLabel: _skeletonLabel,
+  skeletonLabel,
   ...props
 }) => {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -26,23 +26,34 @@ export const LazyImage: React.FC<LazyImageProps> = ({
     <div
       className={`relative overflow-hidden bg-surface-container-low ${aspectRatioClass} ${wrapperClassName}`}
     >
+      {/* Cyber Skeleton Placeholder */}
       {!isLoaded && !hasError && (
         <div
-          className="absolute inset-0 bg-surface-container-high/35 pointer-events-none"
+          className="absolute inset-0 bg-surface-container-high/30 flex flex-col items-center justify-center pointer-events-none p-2"
           aria-hidden="true"
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-surface-container-highest/35 to-transparent animate-shimmer" />
+          {/* Subtle tech grid background */}
+          <div className="absolute inset-0 bg-tech-grid opacity-10 pointer-events-none" />
+          
+          {/* Scanning Shimmer Beam */}
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-surface-container-highest/40 to-transparent animate-shimmer" />
+
+          {/* Micro Telemetry Pill */}
+          <div className="relative z-10 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/80 border border-outline-variant/30 text-[10px] font-mono-label text-outline">
+            <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
+            <span className="truncate max-w-[140px] uppercase tracking-wider">
+              {skeletonLabel || 'SYNCING ASSET'}
+            </span>
+          </div>
         </div>
       )}
 
       {hasError ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center bg-surface-container-low text-outline text-xs border border-outline-variant/20">
-          <span className="text-on-surface-variant font-medium">Image unavailable</span>
-          {alt && (
-            <span className="text-[11px] opacity-75 mt-1 line-clamp-2 max-w-full">
-              {alt}
-            </span>
-          )}
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-3 text-center bg-surface-container-low text-outline font-mono-code text-[11px] border border-outline-variant/20">
+          <span className="text-secondary font-bold">ASSET // OFFLINE</span>
+          <span className="text-[10px] opacity-75 mt-0.5 truncate max-w-full">
+            {alt || 'Media stream unavailable'}
+          </span>
         </div>
       ) : (
         <img
@@ -56,7 +67,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
           fetchpriority={priority ? 'high' : 'auto'}
           onLoad={() => setIsLoaded(true)}
           onError={() => setHasError(true)}
-          className={`transition-opacity duration-200 ease-out ${
+          className={`transition-opacity duration-300 ease-out ${
             isLoaded ? 'opacity-100' : 'opacity-0'
           } ${className}`}
           {...props}
@@ -67,3 +78,4 @@ export const LazyImage: React.FC<LazyImageProps> = ({
 };
 
 export default LazyImage;
+

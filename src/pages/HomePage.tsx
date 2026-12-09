@@ -1,410 +1,653 @@
-import React, { useState, Suspense } from 'react';
+import React, { useState, useRef, useEffect, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight,
-  ArrowUpRight,
-  Award,
-  Code2,
-  Cpu,
-  Database,
-  Bot,
+  ArrowDownward,
+  NorthEast,
+  Code,
+  Sensors,
+  Stars,
+  EmojiEvents,
+  Bolt,
+  SyncAlt,
+  ShieldWithHeart,
+  ArrowForward,
+  PhoneAndroid,
+  Dns,
+  Memory,
+  SmartToy,
+  MilitaryTech,
   Mail,
-  Smartphone,
-} from 'lucide-react';
+  Terminal
+} from '../components/Icons';
 import { PORTFOLIO_DATA, Project } from '../data/portfolioData';
+import { EcoplugifyAppAnnouncement } from '../components/EcoplugifyAppAnnouncement';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { LazyImage } from '../components/LazyImage';
 import { ProjectCard } from '../components/ProjectCard';
 import { usePortfolioProjects } from '../hooks/usePortfolioProjects';
 
-const CaseStudyModal = React.lazy(() =>
-  import('../components/CaseStudyModal').then((m) => ({ default: m.CaseStudyModal }))
-);
+// Code-split heavy modal dialog on demand
+const CaseStudyModal = React.lazy(() => import('../components/CaseStudyModal').then(m => ({ default: m.CaseStudyModal })));
 
-const SKILL_GROUPS = [
-  {
-    title: 'Frontend & Mobile',
-    icon: Smartphone,
-    skills: ['React', 'Next.js', 'React Native', 'TypeScript', 'Tailwind CSS'],
-  },
-  {
-    title: 'Backend & Data',
-    icon: Database,
-    skills: ['Node.js', 'Express', 'PostgreSQL', 'MongoDB', 'REST & WebSockets'],
-  },
-  {
-    title: 'IoT & Embedded',
-    icon: Cpu,
-    skills: ['ESP32', 'Embedded C++', 'MQTT', 'BLE Provisioning', 'Sensor Telemetry'],
-  },
-  {
-    title: 'Robotics & Linux',
-    icon: Bot,
-    skills: ['ROS 2', 'Python', 'LiDAR & SLAM', 'Gazebo Simulation', 'Linux CLI'],
-  },
+const TelemetryWaveform: React.FC = () => {
+  const pathRef = useRef<SVGPathElement>(null);
+  const [dotPos, setDotPos] = useState<{ x: number; y: number }>({ x: 0, y: 25 });
+
+  useEffect(() => {
+    const path = pathRef.current;
+    if (!path) return;
+
+    let animationFrameId: number;
+    let startTime: number | null = null;
+    const duration = 3500; // Smooth 3.5s loop along the telemetry wave
+
+    const animate = (timestamp: number) => {
+      if (startTime === null) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+      const progress = (elapsed % duration) / duration;
+
+      try {
+        const totalLength = path.getTotalLength();
+        if (totalLength > 0) {
+          const pt = path.getPointAtLength(progress * totalLength);
+          setDotPos({ x: pt.x, y: pt.y });
+        }
+      } catch (err) {
+        // Fallback for browsers before path length calculation
+      }
+
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
+    animationFrameId = requestAnimationFrame(animate);
+
+    return () => {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+    };
+  }, []);
+
+  return (
+    <div className="w-full h-8 pt-1">
+      <svg className="w-full h-full text-secondary opacity-90 overflow-visible" fill="none" preserveAspectRatio="none" viewBox="0 0 300 40">
+        <path
+          ref={pathRef}
+          d="M0,25 Q30,10 60,25 T120,20 T180,30 T240,12 T300,22"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <circle className="fill-secondary/40 animate-ping" cx={dotPos.x} cy={dotPos.y} r="5" />
+        <circle className="fill-secondary" cx={dotPos.x} cy={dotPos.y} r="3" />
+      </svg>
+    </div>
+  );
+};
+
+const TITLES = [
+  { text: 'Software Developer', article: 'a' },
+  { text: 'IoT Developer', article: 'an' },
+  { text: 'Embedded Systems Developer', article: 'an' },
+  { text: 'React Native Developer', article: 'a' },
+  { text: 'Robotics Enthusiast', article: 'a' }
 ];
+
+const TypewriterHeroHeading: React.FC = () => {
+  const [displayedText, setDisplayedText] = useState(TITLES[0].text);
+  const [index, setIndex] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motionQuery.matches) {
+      setIsReducedMotion(true);
+      return;
+    }
+
+    const currentObj = TITLES[index];
+    const currentTitle = currentObj.text;
+    let speed = isDeleting ? 40 : 70;
+
+    if (!isDeleting && displayedText === currentTitle) {
+      speed = 2000;
+    }
+
+    const timer = setTimeout(() => {
+      if (!isDeleting && displayedText === currentTitle) {
+        setIsDeleting(true);
+      } else if (isDeleting && displayedText === '') {
+        setIsDeleting(false);
+        setIndex((prev) => (prev + 1) % TITLES.length);
+      } else {
+        const nextText = isDeleting
+          ? currentTitle.substring(0, displayedText.length - 1)
+          : currentTitle.substring(0, displayedText.length + 1);
+        setDisplayedText(nextText);
+      }
+    }, speed);
+
+    return () => clearTimeout(timer);
+  }, [displayedText, isDeleting, index]);
+
+  const currentArticle = TITLES[index].article;
+
+  if (isReducedMotion) {
+    return (
+      <div className="flex flex-col justify-center min-h-[110px] sm:min-h-[130px] w-full">
+        <h1 className="font-display-2xl text-2xl sm:text-3xl md:text-4xl lg:text-[42px] xl:text-[48px] 2xl:text-display-2xl tracking-tight leading-tight">
+          <span className="text-on-surface lg:whitespace-nowrap block">
+            I am {currentArticle} <span className="text-secondary font-bold">Software Developer</span>
+          </span>
+          <span className="text-[#111827] dark:text-[#F3F5F7] block mt-1">
+            That Connects to the Real World.
+          </span>
+        </h1>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col justify-center min-h-[110px] sm:min-h-[130px] w-full">
+      <h1 className="font-display-2xl text-2xl sm:text-3xl md:text-4xl lg:text-[42px] xl:text-[48px] 2xl:text-display-2xl tracking-tight leading-tight">
+        <span className="text-on-surface lg:whitespace-nowrap inline-flex items-center flex-wrap max-w-full">
+          <span>I am {currentArticle}&nbsp;</span>
+          <span className="inline-flex items-center text-secondary font-bold">
+            <span>{displayedText}</span>
+            <span className="inline-block w-[3px] h-[0.85em] bg-secondary animate-pulse ml-1 shrink-0" />
+          </span>
+        </span>
+        <span className="text-[#111827] dark:text-[#F3F5F7] block mt-1">
+          That Connects to the Real World.
+        </span>
+      </h1>
+    </div>
+  );
+};
 
 export const HomePage: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const { allProjects, curatedProjects, importedProjects } = usePortfolioProjects();
-  const flagshipProject =
-    allProjects.find((p) => p.id === 'ecoplugify') || PORTFOLIO_DATA.projects[0];
+  const flagshipProject = allProjects.find((p) => p.id === 'ecoplugify') || PORTFOLIO_DATA.projects[0];
   const featuredSecondaryProjects = curatedProjects.filter((p) => p.id !== 'ecoplugify');
 
   return (
-    <div className="flex flex-col w-full gap-16 sm:gap-24 pb-6 relative">
-      {/* Subtle Ambient Accent */}
-      <div
-        className="absolute top-6 left-1/4 w-80 h-80 rounded-full bg-secondary/8 blur-[120px] pointer-events-none -z-10"
-        aria-hidden="true"
-      />
+    <div className="flex flex-col w-full relative">
+      {/* Subtle Ambient Glow */}
+      <div className="absolute top-12 left-1/4 w-96 h-96 rounded-full bg-secondary/10 blur-[120px] pointer-events-none -z-10 animate-ambient-glow-1" />
+      <div className="absolute top-96 right-10 w-80 h-80 rounded-full bg-tertiary-fixed-dim/10 blur-[140px] pointer-events-none -z-10 animate-ambient-glow-2" />
+      <div className="absolute top-[1800px] left-10 w-96 h-96 rounded-full bg-secondary/5 blur-[160px] pointer-events-none -z-10 animate-ambient-glow-1" />
 
       {/* 1. HERO SECTION */}
-      <section className="pt-4 sm:pt-8 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left Column: Identity, Value Proposition, and Two Clear Actions */}
-          <div className="lg:col-span-7 flex flex-col gap-5 min-w-0">
-            <div className="animate-hero-1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high border border-outline-variant/35 w-fit">
-              <span className="w-2 h-2 rounded-full bg-secondary shrink-0" />
-              <span className="text-xs font-medium text-on-surface">
-                Available for Engineering Roles
+      <section className="relative pt-6 pb-20 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg lg:gap-space-xl items-center">
+
+          {/* Left Column: Copy & CTAs */}
+          <div className="lg:col-span-7 flex flex-col gap-space-md min-w-0">
+            {/* Identity Badge */}
+            <div className="animate-hero-1 inline-flex items-center gap-space-xs px-2.5 sm:px-space-sm py-1 rounded-full bg-surface-container-high w-fit max-w-full shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-secondary animate-pulse shrink-0" />
+              <span className="font-mono-label text-[10px] sm:text-mono-label text-secondary font-semibold uppercase tracking-wider truncate">
+                SOFTWARE / EMBEDDED / ROBOTICS // NAROWAL, PK
               </span>
             </div>
 
-            <div className="animate-hero-2 space-y-2.5">
-              <p className="text-sm sm:text-base font-medium text-secondary tracking-wide">
-                {PORTFOLIO_DATA.personalInfo.name}
-              </p>
-              <h1 className="font-display-2xl text-3xl sm:text-4xl md:text-5xl lg:text-[50px] font-bold tracking-tight text-on-surface leading-[1.12]">
-                Full-Stack Developer &amp;{' '}
-                <span className="text-secondary">IoT / Robotics</span> Engineer.
-              </h1>
+            {/* Hero Headline */}
+            <div className="animate-hero-2">
+              <TypewriterHeroHeading />
             </div>
 
-            <p className="animate-hero-3 text-base sm:text-lg text-on-surface-variant leading-relaxed max-w-xl">
-              I build reliable web platforms, mobile apps, and connected hardware — bridging
-              React, Node.js, and ESP32 firmware with real-world sensing and ROS 2 robotics.
+            {/* Subtitle */}
+            <p className="animate-hero-3 font-body-lg text-sm sm:text-body-lg text-on-surface-variant max-w-xl">
+              Building high resilience mobile applications, scalable backend systems, and edge telemetry hardware engineered with a core focus on embedded systems and autonomous robotics.
             </p>
 
-            {/* Primary Actions: View Projects & Contact Me */}
-            <div className="animate-hero-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-              <Link
-                to="/projects"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-secondary hover:bg-secondary-fixed text-on-secondary font-semibold text-sm sm:text-base shadow-md transition-colors min-h-[46px] btn-micro"
+            {/* CTA Hub */}
+            <div className="animate-hero-4 flex flex-wrap items-center gap-2 sm:gap-space-md pt-space-xs">
+              <a
+                href="#featured-project"
+                className="w-full sm:w-auto justify-center px-space-lg py-space-sm rounded-lg bg-secondary text-on-secondary font-mono-code text-mono-code font-bold shadow-md hover:bg-secondary-fixed transition-all flex items-center gap-space-xs min-h-[44px] btn-micro group"
               >
-                <span>View Projects</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-
+                <span>Explore My Work</span>
+                <ArrowDownward className="text-[18px] transition-transform duration-200 group-hover:translate-y-0.5" />
+              </a>
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/40 text-on-surface font-medium text-sm sm:text-base transition-colors min-h-[46px] btn-micro"
+                className="w-full sm:w-auto justify-center px-space-lg py-space-sm rounded-lg bg-surface-container-high text-on-surface hover:text-secondary font-mono-code text-mono-code transition-colors flex items-center gap-space-xs min-h-[44px] btn-micro group"
               >
-                <span>Contact Me</span>
+                <span>Let's Connect</span>
+                <NorthEast className="text-[18px] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
-            </div>
-
-            {/* Compact Verified Links & Education */}
-            <div className="animate-hero-4 flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs sm:text-sm text-on-surface-variant">
               <a
                 href={PORTFOLIO_DATA.personalInfo.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:text-secondary transition-colors font-medium"
+                className="w-full sm:w-auto justify-center px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface-variant hover:text-secondary font-mono-label text-mono-label flex items-center gap-space-xs transition-colors min-h-[44px] btn-micro group"
               >
-                <Code2 className="w-4 h-4 text-secondary" />
-                <span>GitHub</span>
-                <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
+                <Code className="text-[16px] transition-transform duration-200 group-hover:scale-110" />
+                <span>github.com/AzizSaddique</span>
               </a>
-              <a
-                href={PORTFOLIO_DATA.personalInfo.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:text-secondary transition-colors font-medium"
-              >
-                <span>LinkedIn</span>
-                <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
-              </a>
-              <span className="text-outline hidden sm:inline">•</span>
-              <span className="text-outline">
-                BS Computer Science, University of Gujrat
-              </span>
+            </div>
+
+            {/* Micro Telemetry Ticker */}
+            <div className="animate-hero-5 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-space-sm pt-space-md max-w-lg">
+              <div className="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-0.5">
+                <span className="font-mono-label text-[10px] sm:text-mono-label text-outline">NODE STATUS</span>
+                <span className="font-mono-code text-xs sm:text-mono-code font-bold text-on-surface flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-secondary" /> 100% ONLINE
+                </span>
+              </div>
+              <div className="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-0.5">
+                <span className="font-mono-label text-[10px] sm:text-mono-label text-outline">HARDWARE STACK</span>
+                <span className="font-mono-code text-xs sm:text-mono-code font-bold text-on-surface truncate">ESP32 / HLW8012</span>
+              </div>
+              <div className="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-0.5">
+                <span className="font-mono-label text-[10px] sm:text-mono-label text-outline">RESEARCH FOCUS</span>
+                <span className="font-mono-code text-xs sm:text-mono-code font-bold text-secondary truncate">ROS 2 • AUTONOMY</span>
+              </div>
             </div>
           </div>
 
-          {/* Right Column: Clean Personal Portrait */}
-          <div className="animate-hero-portrait lg:col-span-5 flex justify-center lg:justify-end">
-            <div className="relative w-full max-w-[340px] sm:max-w-[380px] rounded-2xl overflow-hidden bg-surface-container-low border border-outline-variant/35 shadow-2xl aspect-[4/5]">
+          {/* Right Column: Portrait Frame & Glass HUD Telemetry */}
+          <div className="animate-hero-portrait lg:col-span-5 relative flex flex-col items-center mt-6 lg:mt-0">
+            {/* Floating HUD Telemetry Pill */}
+            <div className="w-full max-w-md bg-surface-container-highest/90 backdrop-blur-xl p-3 sm:p-space-md rounded-xl shadow-xl flex flex-col gap-space-sm relative z-20 -mb-4 sm:-mb-8">
+              <div className="flex items-center justify-between pb-space-xs text-[11px] sm:text-mono-label">
+                <div className="flex items-center gap-space-xs font-mono-label text-secondary">
+                  <Sensors className="text-[14px]" />
+                  <span>LIVE TELEMETRY FEED</span>
+                </div>
+                <span className="font-mono-label text-outline">LATENCY: 12.4ms</span>
+              </div>
+              <div className="flex items-center justify-between bg-surface-container-lowest/80 p-space-xs rounded-lg px-2 sm:px-space-sm font-mono-code text-[11px] sm:text-mono-code gap-2">
+                <span className="text-on-surface-variant truncate">ESP32_SOCKET_PK09</span>
+                <span className="text-secondary font-bold whitespace-nowrap">ACTIVE (238V/4.1A)</span>
+              </div>
+              <TelemetryWaveform />
+            </div>
+
+            {/* Verified Portrait Image Container */}
+            <div className="relative w-full max-w-md rounded-2xl overflow-hidden bg-surface-container-low border border-outline-variant/30 shadow-2xl aspect-[4/5] flex items-center justify-center group">
               <picture>
                 <source
                   type="image/webp"
                   srcSet="/images/heroPortrait-360.webp 360w, /images/heroPortrait-448.webp 448w, /images/heroPortrait.webp 512w"
-                  sizes="(max-width: 640px) 340px, 380px"
+                  sizes="(max-width: 640px) 360px, (max-width: 1024px) 448px, 448px"
                 />
                 <img
-                  alt="Muhammad Aziz Saddique"
-                  className="w-full h-full object-cover object-top"
+                  alt="Muhammad Aziz Saddique portrait"
+                  className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                   src="/images/heroPortrait-448.webp"
                   loading="eager"
                   decoding="async"
-                  width={380}
-                  height={475}
+                  width={448}
+                  height={560}
                 />
               </picture>
-              <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#070d13] via-[#070d13]/85 to-transparent">
-                <p className="text-sm font-semibold text-white">
-                  {PORTFOLIO_DATA.personalInfo.name}
-                </p>
-                <p className="text-xs text-secondary font-medium mt-0.5 flex items-center gap-1.5">
-                  <Award className="w-3.5 h-3.5 shrink-0" />
-                  <span>2nd Position — UOG FYP Competition 2026</span>
-                </p>
+              <div className="absolute inset-x-0 bottom-0 p-space-md bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/80 to-transparent flex justify-between items-end backdrop-blur-[2px]">
+                <div>
+                  <p className="font-heading-md text-heading-md text-on-surface font-bold">Muhammad Aziz Saddique</p>
+                  <p className="font-mono-label text-mono-label text-secondary">CS GRADUATE // UNIVERSITY OF GUJRAT</p>
+                </div>
+                <span className="font-mono-label text-mono-label text-outline px-space-xs py-0.5 rounded bg-surface-container-high border border-outline-variant/20">
+                  PK-2026
+                </span>
               </div>
             </div>
           </div>
+
         </div>
       </section>
 
-      {/* 2. SELECTED PROJECTS */}
-      <section className="w-full space-y-6" id="featured-project">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
-              Selected Work
-            </p>
-            <h2 className="font-heading-xl text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">
-              Featured Projects
-            </h2>
-          </div>
+      {/* ECOPLUGIFY MOBILE APP COMING SOON ANNOUNCEMENT */}
+      <ScrollReveal>
+        <EcoplugifyAppAnnouncement />
+      </ScrollReveal>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium">
-            {importedProjects.length > 0 ? (
-              <Link
-                to="/projects#github-repositories"
-                className="inline-flex items-center gap-1.5 text-secondary hover:underline"
-              >
-                <span>Explore All GitHub Repositories ({importedProjects.length})</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            ) : (
-              <Link
-                to="/projects"
-                className="inline-flex items-center gap-1.5 text-secondary hover:underline"
-              >
-                <span>View All Projects</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            )}
-          </div>
-        </div>
-
-        {/* Flagship Card: EcoPlugify */}
+      {/* 2. FLAGSHIP PROJECT: ECOPLUGIFY */}
+      <section className="py-space-xl w-full" id="featured-project">
         <ScrollReveal>
-          <article className="bg-surface-container rounded-2xl p-4 sm:p-6 lg:p-7 border border-outline-variant/30 card-interactive grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-            <div className="lg:col-span-6">
-              <div
-                onClick={() => setSelectedProject(flagshipProject)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setSelectedProject(flagshipProject);
-                  }
-                }}
-                aria-label="Open EcoPlugify case study"
-                className="rounded-xl overflow-hidden bg-surface-container-lowest border border-outline-variant/25 relative cursor-pointer group"
-              >
+          <div className="flex flex-col gap-space-md mb-space-lg">
+            <div className="flex flex-wrap items-center justify-between gap-space-sm">
+              <div className="flex items-center gap-space-xs font-mono-label text-mono-label text-secondary uppercase tracking-widest">
+                <Stars className="text-[16px]" />
+                <span>FLAGSHIP ENGINEERING SHOWCASE</span>
+              </div>
+              <div className="px-space-md py-1 rounded-full bg-secondary/10 text-secondary font-mono-label text-mono-label font-bold flex items-center gap-space-xs shadow-sm">
+                <EmojiEvents className="text-[16px]" />
+                <span>2nd Position — University of Gujrat FYP Competition 2026</span>
+              </div>
+            </div>
+            <h2 className="font-heading-xl text-heading-xl text-on-surface">
+              EcoPlugify — Smart Energy Monitoring &amp; Control System
+            </h2>
+            <p className="font-body-regular text-body-regular text-on-surface-variant max-w-2xl">
+              An IoT smart plug engineering prototype paired with a React Native mobile application and Node.js backend. Features remote appliance switching, AC electrical telemetry, BLE onboarding, and tariff-based cost calculation.
+            </p>
+          </div>
+        </ScrollReveal>
+
+        {/* Main Flagship Showcase Card */}
+        <ScrollReveal delay={0.1}>
+          <div className="bg-surface-container rounded-2xl overflow-hidden p-4 sm:p-space-lg shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center card-interactive border border-outline-variant/20 hover:border-secondary/30">
+            <div className="lg:col-span-6 flex flex-col gap-space-md">
+              <div className="rounded-xl overflow-hidden bg-surface-container-lowest shadow-inner relative group border border-outline-variant/20">
                 <LazyImage
-                  alt="EcoPlugify physical hardware prototype"
-                  className="w-full h-56 sm:h-72 object-contain p-3 group-hover:scale-[1.02] transition-transform duration-300"
-                  wrapperClassName="w-full h-56 sm:h-72"
+                  alt="EcoPlugify Physical Hardware Prototype Bench"
+                  className="w-full h-64 sm:h-80 object-contain p-space-sm group-hover:scale-105 transition-transform duration-500"
+                  wrapperClassName="w-full h-64 sm:h-80"
                   src="/images/ecoplugify/hardware-prototype-640.webp"
+                  skeletonLabel="ECOPLUGIFY_BENCH"
                   width={640}
                   height={480}
                 />
-                <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-md bg-[#070d13]/85 border border-secondary/35 text-secondary text-[11px] font-medium">
-                  Hardware Prototype
-                </span>
+                <div className="absolute top-space-sm left-space-sm bg-surface-container-highest/90 px-space-xs py-0.5 rounded font-mono-label text-[10px] sm:text-mono-label text-secondary max-w-[calc(100%-2rem)] truncate">
+                  HARDWARE PROTOTYPE // UOG FYP 2026
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-1 sm:gap-space-xs text-center font-mono-code text-mono-code">
+                <div className="bg-surface-container-low p-space-xs rounded-lg">
+                  <div className="text-on-surface-variant text-[10px] sm:text-[11px]">CONTROLLER</div>
+                  <div className="text-on-surface font-bold text-xs sm:text-mono-code">ESP32 Wi-Fi</div>
+                </div>
+                <div className="bg-surface-container-low p-space-xs rounded-lg">
+                  <div className="text-on-surface-variant text-[10px] sm:text-[11px]">ACTUATION</div>
+                  <div className="text-secondary font-bold text-xs sm:text-mono-code">Relay Switch</div>
+                </div>
+                <div className="bg-surface-container-low p-space-xs rounded-lg">
+                  <div className="text-on-surface-variant text-[10px] sm:text-[11px]">PROTOCOL</div>
+                  <div className="text-on-surface font-bold text-xs sm:text-mono-code">MQTT / TLS</div>
+                </div>
               </div>
             </div>
 
-            <div className="lg:col-span-6 flex flex-col gap-4">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/12 text-secondary text-xs font-medium w-fit">
-                <Award className="w-3.5 h-3.5 shrink-0" />
-                <span>2nd Position — University of Gujrat FYP 2026</span>
+            <div className="lg:col-span-6 flex flex-col gap-space-md">
+              <div className="space-y-space-xs">
+                <span className="font-mono-label text-mono-label text-outline uppercase">CORE ARCHITECTURAL STACK</span>
+                <div className="flex flex-wrap gap-1.5 sm:gap-space-xs">
+                  <span className="px-space-sm py-1 rounded bg-surface-container-highest font-mono-code text-xs sm:text-mono-code text-secondary">ESP32 MCU</span>
+                  <span className="px-space-sm py-1 rounded bg-surface-container-highest font-mono-code text-xs sm:text-mono-code text-on-surface">C++ Firmware</span>
+                  <span className="px-space-sm py-1 rounded bg-surface-container-highest font-mono-code text-xs sm:text-mono-code text-on-surface">React Native CLI</span>
+                  <span className="px-space-sm py-1 rounded bg-surface-container-highest font-mono-code text-xs sm:text-mono-code text-on-surface">MQTT Broker</span>
+                  <span className="px-space-sm py-1 rounded bg-surface-container-highest font-mono-code text-xs sm:text-mono-code text-on-surface">Node.js / Express</span>
+                  <span className="px-space-sm py-1 rounded bg-surface-container-highest font-mono-code text-xs sm:text-mono-code text-on-surface">MongoDB</span>
+                  <span className="px-space-sm py-1 rounded bg-surface-container-highest font-mono-code text-xs sm:text-mono-code text-on-surface">BLE Provisioning</span>
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <h3 className="font-heading-lg text-xl sm:text-2xl font-bold text-on-surface leading-snug">
-                  EcoPlugify — Smart Energy Monitoring &amp; Control
-                </h3>
-                <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed">
-                  An ESP32 smart plug prototype paired with a React Native mobile app and Node.js
-                  backend for remote appliance switching, live AC power telemetry over MQTT, BLE
-                  Wi-Fi onboarding, and PKR tariff estimation.
-                </p>
+              <div className="flex flex-col gap-space-sm text-sm sm:text-body-regular text-on-surface-variant">
+                <div className="flex items-start gap-space-sm">
+                  <Bolt className="text-secondary text-[20px] shrink-0 mt-0.5" />
+                  <span><strong className="text-on-surface">AC Electrical Telemetry:</strong> Real-time voltage, current, and active power measurement research on connected loads.</span>
+                </div>
+                <div className="flex items-start gap-space-sm">
+                  <SyncAlt className="text-secondary text-[20px] shrink-0 mt-0.5" />
+                  <span><strong className="text-on-surface">MQTT Telemetry Pipeline:</strong> Standardized pub/sub message pipeline (data, relay, schedule, status) over local Wi-Fi.</span>
+                </div>
+                <div className="flex items-start gap-space-sm">
+                  <ShieldWithHeart className="text-secondary text-[20px] shrink-0 mt-0.5" />
+                  <span><strong className="text-on-surface">Mobile Control &amp; Provisioning:</strong> React Native CLI mobile client with Bluetooth Low Energy setup, live power meter, and PKR cost calculations.</span>
+                </div>
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
-                {[
-                  'ESP32',
-                  'C++ Firmware',
-                  'React Native',
-                  'Node.js',
-                  'MQTT',
-                  'BLE',
-                  'MongoDB',
-                ].map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant/25 font-mono-code text-xs text-on-surface-variant"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-outline-variant/25">
+              <div className="pt-space-xs flex flex-wrap items-center gap-space-md">
                 <button
-                  type="button"
                   onClick={() => setSelectedProject(flagshipProject)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-secondary hover:bg-secondary-fixed text-on-secondary font-semibold text-sm transition-colors cursor-pointer btn-micro"
+                  className="w-full sm:w-auto justify-center px-space-md py-space-sm rounded-lg bg-surface-container-highest hover:bg-secondary hover:text-on-secondary font-mono-code text-mono-code font-semibold text-on-surface transition-all flex items-center gap-space-xs min-h-[44px] btn-micro group"
                 >
-                  <span>View Case Study</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>Explore Case Study</span>
+                  <ArrowForward className="text-[16px] transition-transform duration-200 group-hover:translate-x-1" />
                 </button>
-
-                <span className="inline-flex items-center gap-1.5 text-xs text-outline">
-                  <Smartphone className="w-3.5 h-3.5 text-secondary" />
-                  <span>Companion mobile app in active development</span>
-                </span>
+                <span className="font-mono-label text-[11px] sm:text-mono-label text-outline">HONORS // 2ND POSITION UOG FYP 2026</span>
               </div>
             </div>
-          </article>
+          </div>
         </ScrollReveal>
+      </section>
 
-        {/* Secondary Curated Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* 3. OTHER NOTABLE PROJECTS */}
+      <section className="py-space-xl w-full">
+        <ScrollReveal>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-space-sm mb-space-lg">
+            <div className="flex flex-col gap-space-xs">
+              <span className="font-mono-label text-mono-label text-secondary uppercase tracking-widest">ECOSYSTEM REPOSITORY</span>
+              <h2 className="font-heading-xl text-2xl sm:text-3xl lg:text-heading-xl text-on-surface">Engineered Systems &amp; Prototypes</h2>
+            </div>
+            {importedProjects.length > 0 && (
+              <Link
+                to="/projects#github-repositories"
+                className="inline-flex items-center gap-1.5 text-secondary font-mono-code text-xs sm:text-mono-code font-bold hover:underline btn-micro group w-fit"
+              >
+                <span>Explore All GitHub Repositories ({importedProjects.length})</span>
+                <ArrowForward className="text-[16px] transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
+            )}
+          </div>
+        </ScrollReveal>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
           {featuredSecondaryProjects.map((project, idx) => (
-            <ScrollReveal key={project.id} delay={idx * 0.06} className="h-full flex flex-col">
+            <ScrollReveal key={project.id} delay={idx * 0.12} className="h-full flex flex-col">
               <ProjectCard project={project} onSelect={setSelectedProject} />
             </ScrollReveal>
           ))}
         </div>
       </section>
 
-      {/* 3. COMPACT SKILLS & TECHNOLOGIES */}
+      {/* 4. ABOUT & ENGINEERING PHILOSOPHY */}
       <ScrollReveal>
-        <section className="w-full space-y-6">
-          <div className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
-              Technical Stack
-            </p>
-            <h2 className="font-heading-xl text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">
-              Skills &amp; Technologies
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {SKILL_GROUPS.map((group) => {
-              const Icon = group.icon;
-              return (
-                <div
-                  key={group.title}
-                  className="bg-surface-container p-5 rounded-2xl border border-outline-variant/30 flex flex-col gap-3.5"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary shrink-0">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <h3 className="font-heading-md text-base font-semibold text-on-surface">
-                      {group.title}
-                    </h3>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {group.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant/25 text-xs text-on-surface-variant"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      </ScrollReveal>
-
-      {/* 4. SHORT INTRODUCTION & CONTACT CTA */}
-      <ScrollReveal>
-        <section className="w-full">
-          <div className="bg-surface-container rounded-2xl p-6 sm:p-8 lg:p-10 border border-outline-variant/30 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-            <div className="lg:col-span-7 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
-                About &amp; Collaboration
-              </p>
-              <h2 className="font-heading-xl text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">
-                Practical software that connects to the physical world.
+        <section className="py-space-xl w-full">
+          <div className="bg-surface-container-high/80 rounded-2xl p-4 sm:p-space-lg lg:p-space-xl shadow-xl flex flex-col lg:flex-row gap-space-lg lg:gap-space-xl items-center">
+            <div className="w-full lg:w-1/3 flex flex-col gap-space-sm">
+              <span className="font-mono-label text-mono-label text-secondary uppercase tracking-widest">ABOUT THE DEVELOPER</span>
+              <h2 className="font-heading-xl text-2xl sm:text-3xl lg:text-heading-xl text-on-surface">
+                Curious About Systems. Driven to Build.
               </h2>
-              <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed">
-                I graduated in Computer Science from the University of Gujrat with a focus on
-                full-stack applications, ESP32 embedded firmware, and autonomous robotics with ROS
-                2. I enjoy taking ideas from circuit bench prototypes all the way to clean web and
-                mobile interfaces.
+              <div className="font-mono-code text-mono-code text-outline text-[12px] space-y-1">
+                <div>// DEGREE: BS Computer Science</div>
+                <div>// INSTITUTION: Univ. of Gujrat</div>
+                <div>// SPECIALTY: Full-Stack &amp; IoT</div>
+              </div>
+            </div>
+            <div className="w-full lg:w-2/3 flex flex-col gap-space-md text-body-regular text-body-regular text-on-surface-variant">
+              <p>
+                I operate at the intersection where high-level software logic converges with bare-metal microcontrollers and kinetic machinery. Having graduated in Computer Science from the University of Gujrat, my work is driven by a desire to solve tangible physical challenges through clean code and reliable hardware telemetry.
               </p>
-              <div className="flex flex-wrap items-center gap-4 pt-1 text-sm font-medium">
+              <p>
+                Whether designing concurrent mobile applications in React Native, deploying distributed cloud backends, or configuring ROS 2 navigation stacks on edge hardware, I build maintainable, battle-tested software designed to withstand production constraints.
+              </p>
+              <div className="pt-space-xs">
                 <Link
                   to="/about"
-                  className="inline-flex items-center gap-1 text-secondary hover:underline"
+                  className="inline-flex items-center gap-space-xs text-secondary font-mono-code text-mono-code font-bold hover:underline btn-micro group"
                 >
-                  <span>More about me</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>Read Complete Background &amp; Philosophy</span>
+                  <ArrowForward className="text-[18px] transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
-                <Link
-                  to="/journey"
-                  className="inline-flex items-center gap-1 text-on-surface-variant hover:text-on-surface"
-                >
-                  <span>Education &amp; timeline</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 bg-surface-container-low rounded-xl p-5 sm:p-6 border border-outline-variant/25 flex flex-col gap-4">
-              <div className="space-y-1">
-                <h3 className="font-heading-md text-lg font-semibold text-on-surface">
-                  Have a role or project in mind?
-                </h3>
-                <p className="text-xs sm:text-sm text-on-surface-variant">
-                  Open to full-stack, embedded IoT, and robotics software opportunities.
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-2.5">
-                <Link
-                  to="/contact"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-secondary hover:bg-secondary-fixed text-on-secondary font-semibold text-sm transition-colors min-h-[44px] btn-micro"
-                >
-                  <Mail className="w-4 h-4" />
-                  <span>Contact Me</span>
-                </Link>
-                <a
-                  href={`mailto:${PORTFOLIO_DATA.personalInfo.email}`}
-                  className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-sm font-medium transition-colors min-h-[44px] btn-micro"
-                >
-                  Email Direct
-                </a>
               </div>
             </div>
           </div>
         </section>
       </ScrollReveal>
 
-      {/* Deferred Case Study Modal */}
+      {/* 5. TECHNICAL SKILLS: 4 CATEGORIZED GRIDS */}
+      <section className="py-space-xl w-full">
+        <ScrollReveal>
+          <div className="flex flex-col gap-space-xs mb-space-lg">
+            <span className="font-mono-label text-mono-label text-secondary uppercase tracking-widest">SYSTEM CAPABILITIES</span>
+            <h2 className="font-heading-xl text-2xl sm:text-3xl lg:text-heading-xl text-on-surface">Core Competencies &amp; Toolchain</h2>
+          </div>
+        </ScrollReveal>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+
+          {/* Panel 1 */}
+          <ScrollReveal delay={0} className="h-full flex flex-col">
+            <div className="bg-surface-container p-space-md rounded-xl flex flex-col gap-space-md shadow-md card-interactive border border-outline-variant/20 hover:border-secondary/30 h-full">
+              <div className="flex items-center gap-space-xs font-mono-code text-mono-code font-bold text-on-surface">
+                <PhoneAndroid className="text-secondary text-[20px]" />
+                <span>Frontend &amp; Mobile</span>
+              </div>
+              <ul className="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant">
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />React • Next.js</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />React Native (Expo / CLI)</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />Tailwind CSS &amp; UI Systems</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />TypeScript • JavaScript</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />Socket.IO Real-Time Feeds</li>
+              </ul>
+            </div>
+          </ScrollReveal>
+
+          {/* Panel 2 */}
+          <ScrollReveal delay={0.08} className="h-full flex flex-col">
+            <div className="bg-surface-container p-space-md rounded-xl flex flex-col gap-space-md shadow-md card-interactive border border-outline-variant/20 hover:border-secondary/30 h-full">
+              <div className="flex items-center gap-space-xs font-mono-code text-mono-code font-bold text-on-surface">
+                <Dns className="text-secondary text-[20px]" />
+                <span>Backend &amp; Data</span>
+              </div>
+              <ul className="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant">
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />Node.js &amp; Express.js</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />MongoDB • Mongoose</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />PostgreSQL • SQL Queries</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />Firebase Ecosystem</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />RESTful APIs &amp; Auth (JWT)</li>
+              </ul>
+            </div>
+          </ScrollReveal>
+
+          {/* Panel 3 */}
+          <ScrollReveal delay={0.16} className="h-full flex flex-col">
+            <div className="bg-surface-container p-space-md rounded-xl flex flex-col gap-space-md shadow-md card-interactive border border-outline-variant/20 hover:border-secondary/30 h-full">
+              <div className="flex items-center gap-space-xs font-mono-code text-mono-code font-bold text-on-surface">
+                <Memory className="text-secondary text-[20px]" />
+                <span>IoT &amp; Embedded</span>
+              </div>
+              <ul className="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant">
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />ESP32 / ESP8266 MCUs</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />Embedded C++ • Arduino</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />MQTT Protocol • Brokers</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />HLW8012-004T / Sensor Integration</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />Serial Communication (UART)</li>
+              </ul>
+            </div>
+          </ScrollReveal>
+
+          {/* Panel 4 */}
+          <ScrollReveal delay={0.24} className="h-full flex flex-col">
+            <div className="bg-surface-container p-space-md rounded-xl flex flex-col gap-space-md shadow-md card-interactive border border-outline-variant/20 hover:border-secondary/30 h-full">
+              <div className="flex items-center gap-space-xs font-mono-code text-mono-code font-bold text-on-surface">
+                <SmartToy className="text-secondary text-[20px]" />
+                <span>Robotics (In-Progress)</span>
+              </div>
+              <ul className="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant">
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />Python for Robotics</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />ROS 2 (Robot Operating System)</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />LiDAR Sensor Mapping / SLAM</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />Kinematics • Mobile Rovers</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />Gazebo Simulation</li>
+              </ul>
+            </div>
+          </ScrollReveal>
+
+        </div>
+      </section>
+
+      {/* 6. VERIFIED ACHIEVEMENT & CERTIFICATE */}
+      <section className="py-space-xl w-full">
+        <div className="bg-surface-container rounded-2xl overflow-hidden p-4 sm:p-space-lg lg:p-space-xl shadow-xl flex flex-col lg:flex-row gap-space-lg lg:gap-space-xl items-center">
+          <div className="lg:w-1/2 w-full flex justify-center">
+            <ScrollReveal direction="left" className="w-full max-w-md">
+              <div className="relative rounded-xl overflow-hidden bg-surface-container-lowest w-full shadow-2xl">
+                <LazyImage
+                  alt="Final Year Project Competition Certificate Award Ceremony with supervisor Dr. Umer Shoaib at University of Gujrat"
+                  className="w-full h-auto object-cover"
+                  wrapperClassName="w-full aspect-[500/350]"
+                  src={PORTFOLIO_DATA.personalInfo.certificateImage}
+                  skeletonLabel="UOG_CERTIFICATE"
+                  width={500}
+                  height={350}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/80 via-transparent to-transparent pointer-events-none" />
+                <div className="absolute bottom-space-sm left-space-sm right-space-sm bg-surface-container-high/90 backdrop-blur-md p-space-xs rounded-lg flex items-center justify-between text-[11px] sm:text-mono-label">
+                  <span className="font-mono-label text-secondary font-bold">VERIFIED RECOGNITION</span>
+                  <span className="font-mono-label text-outline">UOG // 2026</span>
+                </div>
+              </div>
+            </ScrollReveal>
+          </div>
+
+          <div className="lg:w-1/2 flex flex-col gap-space-md">
+            <ScrollReveal direction="right" delay={0.1}>
+              <div className="flex flex-col gap-space-md">
+                <div className="inline-flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-secondary/10 w-fit text-secondary font-mono-label text-mono-label font-bold">
+                  <MilitaryTech className="text-[16px]" />
+                  <span>COMPETITIVE MERIT RECOGNITION</span>
+                </div>
+                <h2 className="font-heading-xl text-2xl sm:text-3xl lg:text-heading-xl text-on-surface">
+                  2nd Position Award Winner — Final Year Project Competition 2026
+                </h2>
+                <p className="font-body-regular text-sm sm:text-body-regular text-on-surface-variant">
+                  Recognized by the Department of Computer Science at the University of Gujrat for pioneering the <em>"EcoPlugify — Smart AI Energy Monitoring &amp; Control System"</em>. Awarded both certificate of distinction and cash prize under the supervision and guidance of Dr. Umer Shoaib.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm pt-space-xs font-mono-code text-mono-code text-[13px]">
+                  <div className="p-space-sm rounded-lg bg-surface-container-high flex flex-col">
+                    <span className="text-outline text-[11px]">SUPERVISION</span>
+                    <span className="text-on-surface font-semibold">Dr. Umer Shoaib</span>
+                  </div>
+                  <div className="p-space-sm rounded-lg bg-surface-container-high flex flex-col">
+                    <span className="text-outline text-[11px]">PROJECT CLASSIFICATION</span>
+                    <span className="text-secondary font-semibold">Smart Energy &amp; Edge AI</span>
+                  </div>
+                </div>
+              </div>
+            </ScrollReveal>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. CONTACT & INVITATION CALL TO ACTION */}
+      <ScrollReveal>
+        <section className="py-space-xl mb-12 w-full" id="contact">
+          <div className="bg-surface-container-lowest rounded-2xl p-5 sm:p-space-lg lg:p-space-xl shadow-xl flex flex-col items-center text-center gap-space-md relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-b from-secondary/5 via-transparent to-transparent pointer-events-none" />
+            <div className="inline-flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-surface-container-high text-secondary font-mono-label text-mono-label font-bold">
+              <span className="w-2 h-2 rounded-full bg-secondary animate-ping" />
+              <span>READY FOR COLLABORATION</span>
+            </div>
+            <h2 className="font-heading-xl text-2xl sm:text-3xl lg:text-heading-xl text-on-surface max-w-2xl">
+              Have an Interesting Problem to Solve in Software or Connected Systems?
+            </h2>
+            <p className="font-body-regular text-sm sm:text-body-regular text-on-surface-variant max-w-xl">
+              Let’s connect and engineer something tangible. I am available for software engineering roles, IoT development contracts, and embedded robotics ventures.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-space-md pt-space-sm w-full">
+              <Link
+                to="/contact"
+                className="w-full sm:w-auto px-space-xl py-space-sm rounded-lg bg-secondary text-on-secondary font-mono-code text-mono-code font-bold hover:bg-secondary-fixed transition-all flex items-center justify-center gap-space-xs shadow-md min-h-[44px] btn-micro group"
+              >
+                <Mail className="text-[18px] transition-transform duration-200 group-hover:scale-110" />
+                <span>Get In Touch</span>
+              </Link>
+              <a
+                href={PORTFOLIO_DATA.personalInfo.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto px-space-lg py-space-sm rounded-lg bg-surface-container-high text-on-surface hover:text-secondary font-mono-code text-mono-code transition-colors flex items-center justify-center gap-space-xs min-h-[44px] btn-micro group"
+              >
+                <Terminal className="text-[18px] transition-transform duration-200 group-hover:scale-110" />
+                <span>View GitHub</span>
+              </a>
+            </div>
+            <div className="pt-space-md font-mono-label text-[11px] sm:text-mono-label text-outline flex flex-wrap items-center justify-center gap-2 sm:gap-space-md">
+              <span>RESPONSE TIME &lt; 24H</span>
+              <span className="hidden sm:inline">•</span>
+              <span>ENCRYPTED DIRECT CHANNEL</span>
+            </div>
+          </div>
+        </section>
+      </ScrollReveal>
+
+      {/* Case Study Modal (Deferred & Code-Split on Demand) */}
       <Suspense fallback={null}>
         {selectedProject && (
           <CaseStudyModal
@@ -417,4 +660,3 @@ export const HomePage: React.FC = () => {
   );
 };
 
-export default HomePage;

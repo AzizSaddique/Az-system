@@ -7,21 +7,19 @@ interface ThemeContextType {
   toggleTheme: () => void;
 }
 
-const THEME_STORAGE_KEY = 'portfolio-theme-v2';
-
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setTheme] = useState<Theme>(() => {
     try {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      const saved = localStorage.getItem('theme') || localStorage.getItem('portfolio-theme');
       if (saved === 'light' || saved === 'dark') {
         return saved;
       }
     } catch {
       // Ignore localStorage errors
     }
-    return 'dark';
+    return 'light'; // Light Mode is default for every new visitor
   });
 
   useEffect(() => {
@@ -34,7 +32,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       root.classList.remove('dark');
     }
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
+      localStorage.setItem('theme', theme);
+      localStorage.setItem('portfolio-theme', theme);
     } catch {
       // Ignore localStorage errors
     }
