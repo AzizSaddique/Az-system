@@ -32,6 +32,10 @@ export interface CreateAppOptions {
 export const createApp = (options?: CreateAppOptions): Express => {
   const app = express();
 
+  // Trust the single reverse proxy hop (Render edge load balancer) so req.ip and
+  // express-rate-limit resolve real client IPs from X-Forwarded-For without allowing IP spoofing.
+  app.set('trust proxy', 1);
+
   // 1. Security Headers (allow cross-origin embedding for served thumbnail images)
   app.use(
     helmet({

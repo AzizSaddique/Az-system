@@ -1,14 +1,10 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useSpring, useReducedMotion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Code2,
   Server,
   CircuitBoard,
   Trophy,
   Bot,
-  CheckCircle2,
-  Cpu,
-  Radio,
   Zap,
   Activity,
   Compass,
@@ -106,21 +102,156 @@ const MILESTONES: MilestoneData[] = [
   },
 ];
 
+const getPrefersReducedMotion = (): boolean =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export const ExecutionMilestones: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
-
-  // Scroll progression for the timeline track
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start 80%', 'end 75%'],
+  const desktopBeamRef = useRef<HTMLDivElement>(null);
+  const mobileBeamRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const [shouldReduceMotion, setShouldReduceMotion] = useState<boolean>(getPrefersReducedMotion);
+  const [visibleCards, setVisibleCards] = useState<boolean[]>(() => {
+    const immediate = getPrefersReducedMotion() || typeof IntersectionObserver === 'undefined';
+    return MILESTONES.map(() => immediate);
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 24,
-    restDelta: 0.001,
-  });
+  // Subscribe to live OS prefers-reduced-motion changes
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (event: MediaQueryListEvent) => {
+      setShouldReduceMotion(event.matches);
+      if (event.matches) {
+        setVisibleCards(MILESTONES.map(() => true));
+      }
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Viewport-gated passive scroll listener + rAF transform for the vertical progress rail
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    if (shouldReduceMotion) {
+      if (desktopBeamRef.current) desktopBeamRef.current.style.transform = 'scaleY(1)';
+      if (mobileBeamRef.current) mobileBeamRef.current.style.transform = 'scaleY(1)';
+      return;
+    }
+
+    let rafId: number | null = null;
+    let isNearViewport = true;
+
+    const updateProgress = () => {
+      rafId = null;
+      const rect = container.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const startY = 0.8 * vh;
+      const endY = 0.75 * vh;
+      const totalDistance = Math.max(1, rect.height + (startY - endY));
+      const progress = Math.max(0, Math.min(1, (startY - rect.top) / totalDistance));
+      const transformValue = `scaleY(${progress.toFixed(4)})`;
+
+      if (desktopBeamRef.current) desktopBeamRef.current.style.transform = transformValue;
+      if (mobileBeamRef.current) mobileBeamRef.current.style.transform = transformValue;
+    };
+
+    const scheduleUpdate = () => {
+      if (!isNearViewport || rafId !== null) return;
+      rafId = requestAnimationFrame(updateProgress);
+    };
+
+    scheduleUpdate();
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isNearViewport = entry.isIntersecting;
+              if (isNearViewport) scheduleUpdate();
+            },
+            { rootMargin: '200px 0px' }
+          )
+        : null;
+
+    observer?.observe(container);
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
+    };
+  }, [shouldReduceMotion]);
+
+  // Shared single IntersectionObserver for milestone card + staggered tag reveals
+  useEffect(() => {
+    if (shouldReduceMotion || typeof IntersectionObserver === 'undefined') {
+      setVisibleCards(MILESTONES.map(() => true));
+      return;
+    }
+
+    const vh = window.innerHeight || 1;
+    const initialVisibleIndices: number[] = [];
+    cardRefs.current.forEach((el, idx) => {
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.96 && rect.bottom > 0) {
+        initialVisibleIndices.push(idx);
+      }
+    });
+
+    if (initialVisibleIndices.length > 0) {
+      setVisibleCards((prev) => {
+        const next = [...prev];
+        initialVisibleIndices.forEach((idx) => {
+          next[idx] = true;
+        });
+        return next;
+      });
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const newlyVisible: number[] = [];
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const idxAttr = (entry.target as HTMLElement).dataset.milestoneIdx;
+          const idx = idxAttr !== undefined ? Number(idxAttr) : -1;
+          if (idx >= 0) {
+            newlyVisible.push(idx);
+          }
+          observer.unobserve(entry.target);
+        }
+        if (newlyVisible.length > 0) {
+          setVisibleCards((prev) => {
+            const next = [...prev];
+            newlyVisible.forEach((idx) => {
+              next[idx] = true;
+            });
+            return next;
+          });
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -20px 0px' }
+    );
+
+    cardRefs.current.forEach((el, idx) => {
+      if (el && !initialVisibleIndices.includes(idx)) {
+        observer.observe(el);
+      }
+    });
+
+    return () => observer.disconnect();
+  }, [shouldReduceMotion]);
 
   return (
     <section ref={containerRef} className="py-space-xl relative overflow-hidden" aria-label="Execution Milestones">
@@ -179,12 +310,15 @@ export const ExecutionMilestones: React.FC = () => {
           {/* Subtle static laser rail */}
           <div className="absolute inset-0 bg-gradient-to-b from-surface-container-highest via-surface-container-high to-surface-container-lowest" />
           {/* Animated dynamic progress beam */}
-          <motion.div
+          <div
+            ref={desktopBeamRef}
             className="absolute top-0 left-0 w-full bg-gradient-to-b from-secondary via-[#38bdf8] to-secondary shadow-[0_0_12px_rgba(170,224,46,0.6)]"
             style={{
               height: '100%',
-              scaleY: shouldReduceMotion ? 1 : smoothProgress,
+              transform: shouldReduceMotion ? 'scaleY(1)' : 'scaleY(0)',
               transformOrigin: 'top',
+              transition: shouldReduceMotion ? 'none' : 'transform 140ms cubic-bezier(0.16, 1, 0.3, 1)',
+              willChange: shouldReduceMotion ? 'auto' : 'transform',
             }}
           />
         </div>
@@ -192,12 +326,15 @@ export const ExecutionMilestones: React.FC = () => {
         {/* MOBILE TIMELINE TRACK (Left-aligned at left-4 / left-6) */}
         <div className="lg:hidden absolute left-4 sm:left-6 top-3 bottom-10 w-[2px]" aria-hidden="true">
           <div className="absolute inset-0 bg-surface-container-highest/60" />
-          <motion.div
+          <div
+            ref={mobileBeamRef}
             className="absolute top-0 left-0 w-full bg-gradient-to-b from-secondary via-[#38bdf8] to-secondary shadow-[0_0_10px_rgba(170,224,46,0.6)]"
             style={{
               height: '100%',
-              scaleY: shouldReduceMotion ? 1 : smoothProgress,
+              transform: shouldReduceMotion ? 'scaleY(1)' : 'scaleY(0)',
               transformOrigin: 'top',
+              transition: shouldReduceMotion ? 'none' : 'transform 140ms cubic-bezier(0.16, 1, 0.3, 1)',
+              willChange: shouldReduceMotion ? 'auto' : 'transform',
             }}
           />
         </div>
@@ -207,6 +344,7 @@ export const ExecutionMilestones: React.FC = () => {
           {MILESTONES.map((milestone, index) => {
             const isEven = index % 2 === 1; // index 1, 3 are on the right in alternating desktop
             const IconComponent = milestone.icon;
+            const isCardVisible = shouldReduceMotion || visibleCards[index];
 
             return (
               <div
@@ -286,24 +424,22 @@ export const ExecutionMilestones: React.FC = () => {
                       isEven ? 'lg:order-2 lg:col-start-8' : 'lg:order-1'
                     } pl-10 sm:pl-14 lg:pl-0`}
                   >
-                    <motion.div
-                      initial={
-                        shouldReduceMotion
-                          ? { opacity: 0 }
-                          : {
-                              opacity: 0,
-                              y: 24,
-                              x: isEven ? 16 : -16,
-                            }
-                      }
-                      whileInView={{
-                        opacity: 1,
-                        y: 0,
-                        x: 0,
+                    <div
+                      ref={(el) => {
+                        cardRefs.current[index] = el;
                       }}
-                      inherit={false}
-                      viewport={{ once: true, amount: 0.12, margin: '0px 0px -20px 0px' }}
-                      transition={{ duration: 0.52, ease: [0.16, 1, 0.3, 1] }}
+                      data-milestone-idx={index}
+                      style={{
+                        opacity: isCardVisible ? 1 : 0,
+                        transform:
+                          isCardVisible || shouldReduceMotion
+                            ? 'translate3d(0, 0, 0)'
+                            : `translate3d(${isEven ? 16 : -16}px, 24px, 0)`,
+                        transition: shouldReduceMotion
+                          ? 'none'
+                          : 'opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1), transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), border-color 300ms ease, box-shadow 300ms ease, background-color 300ms ease',
+                        willChange: isCardVisible || shouldReduceMotion ? 'auto' : 'opacity, transform',
+                      }}
                       className={`group relative rounded-xl p-4 sm:p-space-lg transition-all duration-300 ${
                         milestone.badgeType === 'flagship'
                           ? 'bg-surface-container-low/95 border-2 border-secondary/50 shadow-[0_0_35px_rgba(170,224,46,0.12)] hover:border-secondary hover:shadow-[0_0_45px_rgba(170,224,46,0.22)]'
@@ -471,14 +607,15 @@ export const ExecutionMilestones: React.FC = () => {
                       {/* Technology Tags with Staggered Delays */}
                       <div className="flex flex-wrap gap-1.5 sm:gap-space-xs pt-space-md mt-space-xs">
                         {milestone.tags.map((tag, tagIndex) => (
-                          <motion.span
+                          <span
                             key={tag}
-                            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
-                            whileInView={{ opacity: 1, scale: 1 }}
-                            viewport={{ once: false, amount: 0.4 }}
-                            transition={{
-                              duration: 0.35,
-                              delay: shouldReduceMotion ? 0 : 0.15 + tagIndex * 0.05,
+                            style={{
+                              opacity: isCardVisible ? 1 : 0,
+                              transform:
+                                isCardVisible || shouldReduceMotion ? 'scale(1)' : 'scale(0.92)',
+                              transition: shouldReduceMotion
+                                ? 'none'
+                                : `opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1) ${0.15 + tagIndex * 0.05}s, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) ${0.15 + tagIndex * 0.05}s, background-color 150ms ease, color 150ms ease, border-color 150ms ease`,
                             }}
                             className={`font-mono-label text-[11px] sm:text-mono-label px-2.5 py-1 rounded transition-colors ${
                               milestone.badgeType === 'flagship'
@@ -491,10 +628,10 @@ export const ExecutionMilestones: React.FC = () => {
                             }`}
                           >
                             {tag}
-                          </motion.span>
+                          </span>
                         ))}
                       </div>
-                    </motion.div>
+                    </div>
                   </div>
 
                   {/* RIGHT WING (Col 8-12 on Desktop) - Empty spacer to enforce clean alternating layout */}

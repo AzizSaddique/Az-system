@@ -277,6 +277,30 @@ async function runTests() {
     assert(Boolean(rateLimitHeader), 'Rate limit headers (RateLimit-Limit) are included in responses');
     assert(rateLimitHeader === '60', 'Development/test environment applies relaxed rate limit threshold (60 req)');
 
+    // 3k: Render reverse-proxy trust proxy (1 hop) & per-client-IP rate limit isolation
+    assert(app.get('trust proxy') === 1, 'Express app configures trust proxy = 1 for single Render reverse-proxy hop');
+    const ipARes1 = await fetch(`${baseUrl}/api/health`, {
+      headers: { 'X-Forwarded-For': '203.0.113.10' },
+    });
+    const ipARes2 = await fetch(`${baseUrl}/api/health`, {
+      headers: { 'X-Forwarded-For': '203.0.113.10' },
+    });
+    const ipBRes1 = await fetch(`${baseUrl}/api/health`, {
+      headers: { 'X-Forwarded-For': '203.0.113.20' },
+    });
+    const remA1 = Number(ipARes1.headers.get('ratelimit-remaining'));
+    const remA2 = Number(ipARes2.headers.get('ratelimit-remaining'));
+    const remB1 = Number(ipBRes1.headers.get('ratelimit-remaining'));
+    const globalLimit = Number(ipBRes1.headers.get('ratelimit-limit'));
+    assert(
+      ipARes1.status === 200 &&
+        ipARes2.status === 200 &&
+        ipBRes1.status === 200 &&
+        remA2 === remA1 - 1 &&
+        remB1 === globalLimit - 1,
+      'Rate limiter isolates buckets cleanly by proxied client X-Forwarded-For IP under trust proxy = 1'
+    );
+
     // Clean up test mocks
     TurnstileService.resetMock();
     EmailService.setMockSender(null);
