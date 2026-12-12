@@ -281,7 +281,7 @@ export const HomePage: React.FC = () => {
             <div className="animate-hero-1 inline-flex items-center gap-space-xs px-2.5 sm:px-space-sm py-1 rounded-full bg-surface-container-high w-fit max-w-full shadow-sm">
               <span className="w-2 h-2 rounded-full bg-secondary animate-pulse shrink-0" />
               <span className="font-mono-label text-[10px] sm:text-mono-label text-secondary font-semibold uppercase tracking-wider truncate">
-                SOFTWARE / EMBEDDED / ROBOTICS // NAROWAL, PK
+                SOFTWARE / EMBEDDED / ROBOTICS // FULL-STACK
               </span>
             </div>
 
@@ -353,7 +353,7 @@ export const HomePage: React.FC = () => {
                 <span className="font-mono-label text-outline">LATENCY: 12.4ms</span>
               </div>
               <div className="flex items-center justify-between bg-surface-container-lowest/80 p-space-xs rounded-lg px-2 sm:px-space-sm font-mono-code text-[11px] sm:text-mono-code gap-2">
-                <span className="text-on-surface-variant truncate">ESP32_SOCKET_PK09</span>
+                <span className="text-on-surface-variant truncate">ESP32_SOCKET_01</span>
                 <span className="text-secondary font-bold whitespace-nowrap">ACTIVE (238V/4.1A)</span>
               </div>
               <TelemetryWaveform />
@@ -385,7 +385,7 @@ export const HomePage: React.FC = () => {
                   <p className="font-mono-label text-mono-label text-secondary">CS GRADUATE // UNIVERSITY OF GUJRAT</p>
                 </div>
                 <span className="font-mono-label text-mono-label text-outline px-space-xs py-0.5 rounded bg-surface-container-high border border-outline-variant/20">
-                  PK-2026
+                  CS-2026
                 </span>
               </div>
             </div>
@@ -619,7 +619,7 @@ export const HomePage: React.FC = () => {
                 <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />ESP32 / ESP8266 MCUs</li>
                 <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />Embedded C++ • Arduino</li>
                 <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />MQTT Protocol • Brokers</li>
-                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />HLW8012-004T / Sensor Integration</li>
+                <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />HLW8012 / PZEM-004T Sensor Research</li>
                 <li className="flex items-center gap-2 hover:text-secondary hover:translate-x-1 transition-all duration-200 cursor-default"><span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />Serial Communication (UART)</li>
               </ul>
             </div>

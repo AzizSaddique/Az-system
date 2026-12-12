@@ -5,7 +5,7 @@ export const SITE_NAME = 'Muhammad Aziz Saddique';
 export const SITE_OG_IMAGE = `${SITE_URL}/cover.jpg`;
 export const SITE_EMAIL = 'azizsaddiquesaddique@gmail.com';
 export const SITE_GITHUB = 'https://github.com/AzizSaddique';
-export const SITE_LINKEDIN = 'https://linkedin.com/in/muhammad-aziz-saddique-5a8626298';
+export const SITE_LINKEDIN = 'https://www.linkedin.com/in/muhammad-aziz-saddique-5a8626298';
 
 export interface RouteSeoConfig {
   path: string;

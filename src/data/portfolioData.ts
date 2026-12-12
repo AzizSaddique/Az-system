@@ -81,10 +81,9 @@ export const PORTFOLIO_DATA = {
     title: "Full-Stack & Embedded Systems Engineer",
     degree: "BS Computer Science",
     institution: "University of Gujrat",
-    location: "Narowal, Punjab, Pakistan",
     email: "azizsaddiquesaddique@gmail.com",
     github: "https://github.com/AzizSaddique",
-    linkedin: "https://linkedin.com/in/muhammad-aziz-saddique-5a8626298",
+    linkedin: "https://www.linkedin.com/in/muhammad-aziz-saddique-5a8626298",
     fypSupervisor: "Dr. Umer Shoaib",
     fypAward: "2nd Position — University of Gujrat FYP Competition 2026",
 
@@ -155,7 +154,7 @@ export const PORTFOLIO_DATA = {
         { label: "TELEMETRY", value: "MQTT / TLS" }
       ],
       highlights: [
-        "Bench-Tested Hardware Prototype: Constructed around an ESP32 NodeMCU, Songle AC relay module, transistor driver circuit (BC547/2N2222), MOV surge suppression, and acrylic-shielded switchboard plate.",
+        "Bench-Tested Hardware Prototype: Constructed around an ESP32 NodeMCU, Songle 10A AC relay module, transistor driver circuit (BC547/2N2222), MOV surge suppression, and acrylic-shielded switchboard plate.",
         "Custom React Native Mobile App: Built with React Native CLI (package com.ecoplugify) and NativeWind for manual appliance on/off toggling, live power display, and PKR cost estimation.",
         "BLE Provisioning Workflow: Embedded Bluetooth Low Energy discovery flow allowing users to scan nearby plugs and safely dispatch local Wi-Fi SSID and password to the ESP32.",
         "MQTT Telemetry & Scheduling: Standardized pub/sub topics (data, relay, schedule, status) over Wi-Fi, supporting scheduled on/off automations and live parameter updates.",
@@ -291,7 +290,7 @@ export const PORTFOLIO_DATA = {
       },
       isCurated: true,
       displayOrder: 2,
-      tags: ["ROS 2 Humble", "Python", "LiDAR SLAM", "Kinematics"],
+      tags: ["ROS 2", "Python", "LiDAR SLAM", "Kinematics"],
       metrics: [
         { label: "Status", value: "R&D LAB BENCH" },
         { label: "Stack", value: "ROS 2 + LiDAR" }

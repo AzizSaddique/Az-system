@@ -102,7 +102,7 @@ export const ProjectsPage: React.FC = () => {
             </ScrollReveal>
           </div>
 
-          {/* Right Column: Ecoplugify Live Demo Portrait Video */}
+          {/* Right Column: EcoPlugify Live Demo Portrait Video */}
           <div className="lg:col-span-5 flex flex-col items-center justify-center pt-space-sm lg:pt-0">
             <ScrollReveal direction="right" delay={0.1}>
               <div className="w-full max-w-[260px] sm:max-w-[320px] rounded-2xl overflow-hidden bg-surface-container border border-outline-variant/30 shadow-2xl p-2 flex flex-col gap-2">

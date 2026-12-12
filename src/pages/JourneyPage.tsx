@@ -90,7 +90,7 @@ export const JourneyPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
               <ScrollReveal direction="left" delay={0.08} className="lg:col-span-5 flex flex-col gap-space-md">
                 <p className="font-body-regular text-sm sm:text-body-regular text-on-surface-variant leading-relaxed">
-                  Awarded second place in the competitive CS Senior Exhibition at the Department of Computer Science, University of Gujrat. Recognized for architectural integrity, direct IoT hardware implementation, and full-stack telemetry capabilities in the <span className="text-on-surface font-semibold">Ecoplugify</span> project.
+                  Awarded second place in the competitive CS Senior Exhibition at the Department of Computer Science, University of Gujrat. Recognized for architectural integrity, direct IoT hardware implementation, and full-stack telemetry capabilities in the <span className="text-on-surface font-semibold">EcoPlugify</span> project.
                 </p>
 
                 <div className="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
@@ -246,8 +246,8 @@ export const JourneyPage: React.FC = () => {
             <div className="space-y-1.5 text-on-surface-variant min-w-[280px]">
               <p className="break-all sm:break-normal"><span className="text-secondary font-semibold">aziz@uog-sys:~$</span> query --candidate "Muhammad Aziz Saddique" --achievements</p>
               <p className="text-on-surface pl-3 sm:pl-4">&gt; MATCH FOUND: Department of Computer Science, University of Gujrat</p>
-              <p className="text-on-surface pl-3 sm:pl-4">&gt; 2nd Position [FYP Competition 2026] • Award Certificate ID: #UOG-CS-2026-02</p>
-              <p className="text-on-surface pl-3 sm:pl-4">&gt; Project Core: Ecoplugify (Smart Energy &amp; Remote Power Interrupter)</p>
+              <p className="text-on-surface pl-3 sm:pl-4">&gt; 2nd Position [FYP Competition 2026] • Official Certificate &amp; Cash Prize</p>
+              <p className="text-on-surface pl-3 sm:pl-4">&gt; Project Core: EcoPlugify (Smart Energy &amp; Remote Power Interrupter)</p>
               <p className="break-all sm:break-normal"><span className="text-secondary font-semibold">aziz@uog-sys:~$</span> ros2 topic echo /robot/status</p>
               <p className="text-secondary pl-3 sm:pl-4">&gt; [OK] Nodes Online: 6 | Sensor Sync: 100% | Kinematics Loop: 50Hz Nominal</p>
               <div className="flex items-center gap-space-xs pt-space-xs">

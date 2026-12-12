@@ -3,16 +3,14 @@
 > Full-Stack & Embedded Systems Engineer building mobile applications, cloud backends, ESP32 IoT hardware telemetry, and ROS 2 autonomous robotics systems. BS Computer Science graduate from the University of Gujrat.
 
 - Primary Website: https://azizsaddique.site/
-- Current Vercel Deployment: https://frontend-bay-chi-32.vercel.app/
-- Location: Narowal / Gujrat, Punjab, Pakistan
 - GitHub: https://github.com/AzizSaddique
-- LinkedIn: https://linkedin.com/in/muhammad-aziz-saddique-5a8626298
+- LinkedIn: https://www.linkedin.com/in/muhammad-aziz-saddique-5a8626298
 - Direct Email: azizsaddiquesaddique@gmail.com
 
 ## Core Technical Stack
 - **Mobile & Frontend**: React Native (CLI / Expo), React, TypeScript, Next.js, Tailwind CSS, Socket.IO Real-Time Feeds.
 - **Backend & Databases**: Node.js, Express.js, Python, MongoDB, PostgreSQL, Firebase, JWT & REST APIs.
-- **IoT & Embedded Hardware**: ESP32 / ESP8266 Microcontrollers, Embedded C++, BLE Provisioning, MQTT (TLS), AC Electrical Telemetry (HLW8012 / PZEM-004T), Relay Switching.
+- **IoT & Embedded Hardware**: ESP32 / ESP8266 Microcontrollers, Embedded C++, BLE Provisioning, MQTT (TLS), AC Electrical Telemetry (HLW8012 / PZEM-004T), 10A Relay Switching.
 - **Robotics & Research (Active)**: ROS 2, Python for Robotics, 2D/3D LiDAR Mapping, SLAM, Nav2 Navigation, Mobile Rover Kinematics, Gazebo Simulation.
 
 ## Verified Key Projects & Honors

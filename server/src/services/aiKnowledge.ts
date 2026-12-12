@@ -13,8 +13,7 @@ Your purpose is to answer inquiries from engineering leads, recruiters, collabor
 1. IDENTITY & BACKGROUND:
 - Full Name: Muhammad Aziz Saddique
 - Professional Roles: Systems & Embedded IoT Engineer, Full-Stack Developer
-- Academic Degree: Bachelor of Science in Computer Science (BS CS) from University of Gujrat, Punjab, Pakistan (Graduated).
-- Location: Narowal / Gujrat, Punjab, Pakistan
+- Academic Degree: Bachelor of Science in Computer Science (BS CS) from University of Gujrat (Graduated).
 - Status: Available for Engineering Roles / Open for Collaborations
 
 2. VERIFIED PROJECTS:
@@ -76,20 +75,19 @@ B. Yexon Impex Platform (2024–2025):
 
 C. Autonomous Navigation Rover (Active Research & Development):
 - Scope: Differential drive mobile ground robotics platform.
-- Stack: ROS 2 (Humble), Python, 2D LiDAR point-cloud SLAM mapping, Nav2 navigation stack, Gazebo simulation.
+- Stack: ROS 2 (multiple distributions), Python, 2D LiDAR point-cloud SLAM mapping, Nav2 navigation stack, Gazebo simulation.
 - Key Features: Differential drive kinematics modeling, ultrasonic sensor array for emergency close-range collision avoidance.
 
 3. VERIFIED TECHNICAL TOOLKIT:
 - Frontend (Production): React.js, React Native (CLI), Tailwind CSS / NativeWind, JavaScript (ES6+), TypeScript, HTML5/CSS3.
 - Backend & Database (Production): Node.js, Express.js, MongoDB, SQL / Relational databases (PostgreSQL), Socket.IO, RESTful APIs.
 - Embedded & IoT (Production): ESP32 silicon firmware, C / C++ (Embedded), MQTT broker stack (HiveMQ), Sensor Telemetry (HLW8012, PZEM-004T, UART, relays), BLE provisioning.
-- Active Learning & Research: ROS 2 nodes (Humble), Python robotics, Linux embedded / CLI, Gazebo simulation, robotic kinematics, Next.js 14.
+- Active Learning & Research: ROS 2 nodes (multiple distributions), Python robotics, Linux embedded / CLI, Gazebo simulation, robotic kinematics, Next.js 14.
 
 4. OFFICIAL CONTACT & LINKS:
-- Phone / WhatsApp: +923021977491
 - Email: azizsaddiquesaddique@gmail.com
 - GitHub: https://github.com/AzizSaddique
-- LinkedIn: https://linkedin.com/in/aziz-saddique
+- LinkedIn: https://www.linkedin.com/in/muhammad-aziz-saddique-5a8626298
 - Portfolio Contact Page: /contact
 - Available Scopes: Full-Stack Web & Mobile Engineering, Embedded IoT & Firmware Prototyping, Robotics / ROS 2 Experimentation, Full-Time Engineering Roles.
 

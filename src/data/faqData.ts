@@ -11,7 +11,7 @@ export const PORTFOLIO_FAQ_ITEMS: FaqItem[] = [
     id: 'who-is-aziz',
     question: 'Who is Muhammad Aziz Saddique?',
     answer:
-      'Muhammad Aziz Saddique is a Full-Stack and Embedded Systems Engineer based in Narowal, Punjab, Pakistan, and a Bachelor of Science in Computer Science graduate from the University of Gujrat. He builds software platforms, cross-platform mobile apps, IoT hardware prototypes, and autonomous robotics software.',
+      'Muhammad Aziz Saddique is a Full-Stack and Embedded Systems Engineer and a Bachelor of Science in Computer Science graduate from the University of Gujrat. He builds software platforms, cross-platform mobile apps, IoT hardware prototypes, and autonomous robotics software.',
     ctaLabel: 'Read background & philosophy',
     ctaTo: '/about',
   },

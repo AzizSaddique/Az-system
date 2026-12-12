@@ -76,7 +76,7 @@ export const Navbar: React.FC = () => {
                 AZ / SYSTEMS
               </span>
               <span className="font-mono-label text-[10px] sm:text-mono-label text-outline tracking-wider hidden sm:inline">
-                NODE // PK-09
+                SYS // ACTIVE
               </span>
             </div>
           </Link>
@@ -282,8 +282,8 @@ export const Navbar: React.FC = () => {
 
                   {/* Location / Meta Footer */}
                   <div className="pt-2 border-t border-outline-variant/15 flex items-center justify-between text-[10px] font-mono-label text-outline px-1">
-                    <span>LOC: Narowal, Punjab, PK</span>
-                    <span>UTC+5 (PKT)</span>
+                    <span>MODE: REMOTE / GLOBAL</span>
+                    <span>AZ // SYS</span>
                   </div>
                 </div>
             )}

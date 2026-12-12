@@ -33,13 +33,13 @@ const MILESTONES: MilestoneData[] = [
     year: '2022',
     periodLabel: 'Initial Kernel',
     title: 'BS Computer Science Matriculation',
-    badge: 'UOG // GUJRAT',
+    badge: 'UOG // BS CS',
     badgeType: 'default',
     description:
       'Began undergraduate studies focusing firmly on algorithmic fundamentals, object-oriented programming with modern C++, relational models, discrete mathematics, and low-level system calls. Established an uncompromising passion for hardware-adjacent programming paradigms.',
     tags: ['C++', 'Data Structures', 'OOP Architectures', 'Computer Networks'],
     icon: Code2,
-    coordinates: 'LAT: 32.5744° N // SYSTEM_BOOT',
+    coordinates: 'UOG_CS // SYSTEM_BOOT',
   },
   {
     id: 'node-02',
@@ -95,7 +95,7 @@ const MILESTONES: MilestoneData[] = [
     badgeType: 'active',
     description:
       'Diving deeply into autonomous mobile robot (AMR) kinematics, publisher/subscriber nodes over DDS, 2D/3D LiDAR sensor fusion, and spatial mapping via SLAM. Translating computer vision models into real-time physical actuator routines.',
-    tags: ['ROS 2 Jazzy', 'Nav2 Navigation', 'LiDAR Pointclouds', 'Kinematics Algorithms'],
+    tags: ['ROS 2', 'Nav2 Navigation', 'LiDAR Pointclouds', 'Kinematics Algorithms'],
     icon: Bot,
     coordinates: 'DDS_DOMAIN: 0 // SLAM_NAV2',
     extraContent: 'ros2Active',
@@ -528,7 +528,7 @@ export const ExecutionMilestones: React.FC = () => {
                               <Zap className="w-3.5 h-3.5 text-secondary animate-pulse" />
                               <span>FIRMWARE KERNEL EP-01 // TELEMETRY SUITE</span>
                             </span>
-                            <span className="text-outline uppercase">PZEM-004T + ESP32</span>
+                            <span className="text-outline uppercase">ESP32 + AC SENSING</span>
                           </div>
 
                           {/* Animated Oscilloscope / Energy Waveform Trace */}

@@ -13,7 +13,7 @@ export const EcoplugifyAppAnnouncement: React.FC = () => {
 
   return (
     <section
-      aria-label="Ecoplugify Mobile App Announcement"
+      aria-label="EcoPlugify Mobile App Announcement"
       className="w-full my-space-lg sm:my-space-xl relative"
     >
       {/* Background Ambient Glows */}
@@ -46,7 +46,7 @@ export const EcoplugifyAppAnnouncement: React.FC = () => {
 
             {/* Main Headline */}
             <h2 className="font-heading-xl text-2xl sm:text-3xl md:text-4xl lg:text-heading-xl text-on-surface font-bold tracking-tight leading-tight">
-              Ecoplugify — Smart Energy,{' '}
+              EcoPlugify — Smart Energy,{' '}
               <span className="text-secondary drop-shadow-[0_0_24px_rgba(170,224,46,0.4)] bg-gradient-to-r from-secondary via-[#d4ff59] to-[#38bdf8] bg-clip-text text-transparent">
                 Coming Soon.
               </span>
@@ -54,7 +54,7 @@ export const EcoplugifyAppAnnouncement: React.FC = () => {
 
             {/* Primary Supporting Text */}
             <p className="font-body-lg text-base sm:text-body-lg text-on-surface font-medium leading-relaxed max-w-xl">
-              “Monitor energy consumption, control connected appliances, and explore smarter energy management with Ecoplugify. The mobile app is coming soon.”
+              “Monitor energy consumption, control connected appliances, and explore smarter energy management with EcoPlugify. The mobile app is coming soon.”
             </p>
 
             {/* Short Supporting Technical Line */}
@@ -65,7 +65,7 @@ export const EcoplugifyAppAnnouncement: React.FC = () => {
             {/* Hardware & IoT Micro Telemetry Strip */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-space-sm pt-space-xs font-mono-code text-[11px] sm:text-mono-code text-outline">
               <span className="px-2 py-0.5 rounded bg-surface-container-high text-secondary font-semibold">
-                ESP32 + PZEM-004T
+                ESP32 + AC Metering
               </span>
               <span>•</span>
               <span className="text-on-surface">Sub-100ms MQTT Feed</span>
@@ -75,13 +75,13 @@ export const EcoplugifyAppAnnouncement: React.FC = () => {
 
             {/* Action Buttons Hub */}
             <div className="flex flex-wrap items-center gap-3 sm:gap-space-md pt-space-xs">
-              {/* Primary: Explore Ecoplugify (Scrolls to existing section) */}
+              {/* Primary: Explore EcoPlugify (Scrolls to existing section) */}
               <a
                 href="#featured-project"
                 onClick={handleScrollToEcoplugify}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-space-lg py-3 rounded-lg bg-secondary text-on-secondary font-mono-code text-sm font-bold shadow-md hover:bg-secondary-fixed transition-all btn-micro group cursor-pointer min-h-[44px]"
               >
-                <span>Explore Ecoplugify</span>
+                <span>Explore EcoPlugify</span>
                 <ArrowDown className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-y-0.5" />
               </a>
 
@@ -99,7 +99,7 @@ export const EcoplugifyAppAnnouncement: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Actual Ecoplugify Mobile App Interface Screenshot */}
+          {/* Right Column: Actual EcoPlugify Mobile App Interface Screenshot */}
           <div className="lg:col-span-5 flex justify-center mt-6 lg:mt-0">
             <div className="relative group/phone w-full max-w-[260px] sm:max-w-[280px]">
               {/* Ambient Glow behind Screenshot */}
@@ -119,11 +119,11 @@ export const EcoplugifyAppAnnouncement: React.FC = () => {
                   <span className="text-outline-variant uppercase">REACT NATIVE</span>
                 </div>
 
-                {/* Actual Ecoplugify App Screenshot */}
+                {/* Actual EcoPlugify App Screenshot */}
                 <div className="relative rounded-[1.8rem] overflow-hidden bg-surface-container-low shadow-inner">
                   <LazyImage
                     src="/images/ecoplugify/app-dashboard.webp"
-                    alt="Ecoplugify Mobile Application Dashboard Screenshot - Live device telemetry and appliance controls"
+                    alt="EcoPlugify Mobile Application Dashboard Screenshot - Live device telemetry and appliance controls"
                     width={502}
                     height={1059}
                     className="w-full h-auto object-contain rounded-[1.8rem] transition-transform duration-500 group-hover/phone:scale-[1.02]"

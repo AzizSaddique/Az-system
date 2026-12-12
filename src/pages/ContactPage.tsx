@@ -167,12 +167,12 @@ export const ContactPage: React.FC = () => {
               <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
               <span className="text-secondary font-bold tracking-widest">COMMUNICATION_LINK // 04_CONTACT</span>
               <span className="text-outline-variant">/</span>
-              <span className="text-on-surface-variant">NODE_PK_EAST</span>
+              <span className="text-on-surface-variant">NODE_AZ_01</span>
             </div>
             <div className="flex items-center gap-2 sm:gap-space-md font-mono-label text-[10px] sm:text-mono-label text-on-surface-variant">
-              <span>LAT: 32.5744° N</span>
-              <span>LONG: 74.0754° E</span>
-              <span className="text-secondary px-space-xs py-0.5 rounded-sm bg-surface-container-high">PKT [UTC+5]</span>
+              <span>DIRECT CHANNEL</span>
+              <span>TLS SECURED</span>
+              <span className="text-secondary px-space-xs py-0.5 rounded-sm bg-surface-container-high">ACTIVE</span>
             </div>
           </div>
         </ScrollReveal>
@@ -227,7 +227,7 @@ export const ContactPage: React.FC = () => {
                     <span className="w-2 h-2 rounded-full bg-secondary" />
                     <span className="font-mono-label text-[11px] sm:text-mono-label text-secondary uppercase font-semibold">Active • Available</span>
                   </div>
-                  <span className="font-mono-label text-[10px] sm:text-mono-label text-outline">Gujrat, Punjab, PK</span>
+                  <span className="font-mono-label text-[10px] sm:text-mono-label text-outline">Remote • Worldwide</span>
                 </div>
               </div>
             </ScrollReveal>
@@ -310,7 +310,7 @@ export const ContactPage: React.FC = () => {
                       <span className="font-mono-label text-[10px] sm:text-mono-label text-outline px-space-xs py-0.5 rounded bg-surface-container-high shrink-0">CLOUD / APP</span>
                     </div>
                     <p className="font-body-regular text-sm sm:text-body-regular text-on-surface-variant">
-                      Architecting reactive user surfaces, resilient REST/GraphQL microservices, and database layers using React, React Native, Node.js, Express, and distributed PostgreSQL/MongoDB datastores.
+                      Architecting reactive user surfaces, resilient REST APIs and backend services, and database layers using React, React Native, Node.js, Express, and distributed PostgreSQL/MongoDB datastores.
                     </p>
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       <span className="px-2 py-0.5 rounded-sm bg-surface-container-highest font-mono-label text-[11px] sm:text-mono-label text-on-surface-variant">React / Next</span>
@@ -334,7 +334,7 @@ export const ContactPage: React.FC = () => {
                       <span className="font-mono-label text-[10px] sm:text-mono-label text-secondary px-space-xs py-0.5 rounded bg-surface-container-high shrink-0">HARDWARE / EDGE</span>
                     </div>
                     <p className="font-body-regular text-sm sm:text-body-regular text-on-surface-variant">
-                      Bridging physical inputs to the cloud: ESP32/STM32 microcontrollers, edge sensor data telemetry, MQTT/WebSockets low-latency pipelines, and smart automation modules.
+                      Bridging physical inputs to the cloud: ESP32/ESP8266 microcontrollers, edge sensor data telemetry, MQTT/WebSockets low-latency pipelines, and smart automation modules.
                     </p>
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       <span className="px-2 py-0.5 rounded-sm bg-surface-container-highest font-mono-label text-[11px] sm:text-mono-label text-on-surface-variant">ESP32 / C++</span>
@@ -600,7 +600,7 @@ export const ContactPage: React.FC = () => {
                     <CheckCircle className="text-secondary w-5 h-5 shrink-0" />
                     <div className="flex flex-col">
                       <span className="font-mono-code text-mono-code text-secondary font-semibold">TRANSMISSION CONFIRMED</span>
-                      <span className="font-body-sm text-body-sm text-on-surface-variant">Message delivered. Expected turnaround: &lt; 24 business hours.</span>
+                      <span className="font-body-sm text-body-sm text-on-surface-variant">Message delivered. I'll review your message and respond as soon as possible.</span>
                     </div>
                   </div>
                 )}
@@ -636,8 +636,8 @@ export const ContactPage: React.FC = () => {
                     <Speed className="w-5 h-5 text-secondary" />
                   </div>
                   <div>
-                    <span className="font-mono-label text-mono-label text-outline uppercase block">Mean SLA Response</span>
-                    <span className="font-heading-md text-heading-md text-on-surface font-bold">&lt; 18 Hours</span>
+                    <span className="font-mono-label text-mono-label text-outline uppercase block">Response Expectation</span>
+                    <span className="font-heading-md text-heading-md text-on-surface font-bold">As Soon As Possible</span>
                   </div>
                 </div>
                 <div className="hidden sm:flex items-center gap-space-md">

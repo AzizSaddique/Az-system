@@ -59,8 +59,8 @@ export const AboutPage: React.FC = () => {
           </ScrollReveal>
           <ScrollReveal delay={0.18}>
             <div className="flex flex-col p-2.5 sm:p-space-sm bg-surface-container rounded-lg card-interactive border border-outline-variant/15 hover:border-secondary/30 h-full">
-              <span className="font-mono-label text-[10px] sm:text-mono-label text-outline uppercase">Base Station</span>
-              <span className="font-mono-code text-xs sm:text-mono-code font-bold text-on-surface">Gujrat, Pakistan</span>
+              <span className="font-mono-label text-[10px] sm:text-mono-label text-outline uppercase">Collaboration</span>
+              <span className="font-mono-code text-xs sm:text-mono-code font-bold text-on-surface">Remote / Global</span>
             </div>
           </ScrollReveal>
         </div>
@@ -77,7 +77,7 @@ export const AboutPage: React.FC = () => {
                 <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
                 SYS.ID // AZIZ_SADDIQUE
               </span>
-              <span>LAT: 32.5744° N</span>
+              <span>ARCH: FULL-STACK</span>
             </div>
             <div className="relative w-full aspect-[4/5] rounded-lg overflow-hidden bg-surface-container-high my-space-sm shadow-xl">
               <LazyImage
@@ -117,7 +117,7 @@ export const AboutPage: React.FC = () => {
                 My foundation began at the <strong className="text-on-surface font-medium">University of Gujrat</strong>, where I earned my Bachelor of Science in Computer Science. While my degree grounded me in data structures, algorithmic complexity, and scalable software design, my natural curiosity pulled me beyond standard browser sandboxes and into the physical realm.
               </p>
               <p>
-                I realized modern computing reaches its true potential when high-level web interfaces interface directly with physical sensors and microcontrollers. Venturing deep into ESP32 silicon, bare-metal C++, and low-latency MQTT message queues, I spearheaded the engineering of <strong className="text-secondary font-medium">Ecoplugify</strong>—an end-to-end intelligent energy telemetry socket designed and prototyped from scratch in Pakistan.
+                I realized modern computing reaches its true potential when high-level web interfaces interface directly with physical sensors and microcontrollers. Venturing deep into ESP32 silicon, bare-metal C++, and low-latency MQTT message queues, I spearheaded the engineering of <strong className="text-secondary font-medium">EcoPlugify</strong>—an end-to-end intelligent energy telemetry socket designed and prototyped from scratch.
               </p>
               <p>
                 Grounded, candid, and builder-first: I don't claim decades of legacy claims. Instead, I bring sharp, end-to-end execution, rapid iterative learning, and a relentless drive. Today, I am aggressively expanding into <strong className="text-on-surface font-medium">ROS 2, Linux embedded systems, and kinematics</strong>, engineering the bridge toward autonomous robotics.
@@ -127,11 +127,11 @@ export const AboutPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-space-sm pt-space-sm">
               <div className="p-2.5 sm:p-space-sm bg-surface-container rounded-lg flex flex-col">
                 <span className="font-mono-metric text-2xl sm:text-mono-metric text-secondary font-bold">BSCS</span>
-                <span className="font-mono-label text-[11px] sm:text-mono-label text-outline">Graduated Gujrat</span>
+                <span className="font-mono-label text-[11px] sm:text-mono-label text-outline">University of Gujrat</span>
               </div>
               <div className="p-2.5 sm:p-space-sm bg-surface-container rounded-lg flex flex-col">
-                <span className="font-mono-metric text-2xl sm:text-mono-metric text-on-surface font-bold">16A</span>
-                <span className="font-mono-label text-[11px] sm:text-mono-label text-outline">Ecoplugify Smart HW</span>
+                <span className="font-mono-metric text-2xl sm:text-mono-metric text-on-surface font-bold">10A</span>
+                <span className="font-mono-label text-[11px] sm:text-mono-label text-outline">EcoPlugify Smart HW</span>
               </div>
               <div className="p-2.5 sm:p-space-sm bg-surface-container rounded-lg flex flex-col">
                 <span className="font-mono-metric text-2xl sm:text-mono-metric text-on-surface font-bold">ROS 2</span>
