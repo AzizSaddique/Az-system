@@ -88,7 +88,9 @@ export const Navbar: React.FC = () => {
           className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-surface-container-low/60 border border-outline-variant/20"
         >
           {NAV_ITEMS.map((item) => {
-            const isActive = location.pathname === item.to;
+            const normalizedPathname =
+              location.pathname !== '/' ? location.pathname.replace(/\/+$/, '') || '/' : '/';
+            const isActive = normalizedPathname === item.to;
             return (
               <Link
                 key={item.to}
