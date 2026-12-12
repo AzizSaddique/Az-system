@@ -202,7 +202,7 @@ export function usePortfolioProjects(): PortfolioProjectsState {
   const override = useContext(PortfolioProjectsOverrideContext);
 
   const [projects, setProjects] = useState<Project[]>(
-    () => override?.allProjects || readCachedProjects() || PORTFOLIO_DATA.projects
+    () => override?.allProjects || PORTFOLIO_DATA.projects
   );
   const [isLoading, setIsLoading] = useState<boolean>(!override);
   const [isSyncing, setIsSyncing] = useState<boolean>(override?.isSyncing ?? false);
@@ -210,6 +210,11 @@ export function usePortfolioProjects(): PortfolioProjectsState {
 
   useEffect(() => {
     if (override) return;
+
+    const cached = readCachedProjects();
+    if (cached && cached.length > 0) {
+      setProjects(cached);
+    }
 
     let cancelled = false;
     let pollTimer: ReturnType<typeof setTimeout> | undefined;

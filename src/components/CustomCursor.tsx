@@ -19,7 +19,11 @@ export const CustomCursor: React.FC = () => {
   const [isHovered, setIsHovered] = useState(false);
   const [isInput, setIsInput] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
-  const [isDisabled] = useState<boolean>(shouldDisableCursor);
+  const [isDisabled, setIsDisabled] = useState<boolean>(true);
+
+  useEffect(() => {
+    setIsDisabled(shouldDisableCursor());
+  }, []);
 
   useEffect(() => {
     if (isDisabled) return;

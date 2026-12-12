@@ -6,18 +6,14 @@ interface PageTransitionProps {
   className?: string;
 }
 
-const getInitialReducedMotion = (): boolean =>
-  typeof window !== 'undefined' &&
-  typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 export const PageTransition: React.FC<PageTransitionProps> = ({ children, className = '' }) => {
   const location = useLocation();
-  const [shouldReduceMotion, setShouldReduceMotion] = useState<boolean>(getInitialReducedMotion);
+  const [shouldReduceMotion, setShouldReduceMotion] = useState<boolean>(false);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setShouldReduceMotion(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setShouldReduceMotion(e.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);

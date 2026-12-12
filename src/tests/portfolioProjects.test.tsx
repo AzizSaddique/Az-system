@@ -18,6 +18,8 @@ import { PORTFOLIO_FAQ_ITEMS } from '../data/faqData';
 import { PortfolioFaq } from '../components/PortfolioFaq';
 import { VERIFIED_TESTIMONIALS } from '../data/testimonialsData';
 import { TestimonialsSection } from '../components/TestimonialsSection';
+import { preloadRoutePages } from '../App';
+import { render as renderServerRoute } from '../entry-server';
 
 declare const __SYNCED_SERVER_PROJECTS__: Project[];
 
@@ -39,7 +41,7 @@ function countOccurrences(haystack: string, needle: string): number {
   return haystack.split(needle).length - 1;
 }
 
-function runFrontendTests(): void {
+async function runFrontendTests(): Promise<void> {
   const originalConsoleError = console.error;
   console.error = (...args: unknown[]) => {
     if (typeof args[0] === 'string' && args[0].includes('useLayoutEffect does nothing on the server')) {
@@ -420,6 +422,119 @@ function runFrontendTests(): void {
     'TestimonialsSection renders nothing when empty/unconfirmed and emits no fake review/rating schema'
   );
 
+  // --------------------------------------------------------
+  // 5. Phase 1B-A / Stage A — SSR Entry & Route Preload Tests
+  // --------------------------------------------------------
+  console.log('\n5. Server-Side Rendering (entry-server.tsx) & Route Preloader Tests:');
+
+  const validSsrCases: Array<{
+    url: string;
+    canonicalKey: string;
+    expectedSnippets: string[];
+  }> = [
+    {
+      url: '/',
+      canonicalKey: '/',
+      expectedSnippets: ['Muhammad Aziz Saddique', 'EcoPlugify'],
+    },
+    {
+      url: '/about',
+      canonicalKey: '/about',
+      expectedSnippets: ['University of Gujrat', 'Curious About Systems'],
+    },
+    {
+      url: '/about/',
+      canonicalKey: '/about',
+      expectedSnippets: ['University of Gujrat', 'Curious About Systems'],
+    },
+    {
+      url: '/projects',
+      canonicalKey: '/projects',
+      expectedSnippets: ['EcoPlugify', 'Yexon Impex Platform'],
+    },
+    {
+      url: '/projects?tab=all',
+      canonicalKey: '/projects',
+      expectedSnippets: ['EcoPlugify', 'Yexon Impex Platform'],
+    },
+    {
+      url: '/journey',
+      canonicalKey: '/journey',
+      expectedSnippets: ['The Cumulative', 'University of Gujrat'],
+    },
+    {
+      url: '/contact',
+      canonicalKey: '/contact',
+      expectedSnippets: ['<form', 'azizsaddiquesaddique@gmail.com'],
+    },
+  ];
+
+  for (const testCase of validSsrCases) {
+    const result = renderServerRoute(testCase.url);
+    const expectedSeo = ROUTE_SEO[testCase.canonicalKey];
+    const hasSuspenseFallback =
+      result.appHtml.includes('PROGRESSIVE ROUTE MOUNT') ||
+      result.appHtml.includes('LOADING ROUTE TELEMETRY');
+    const hasExpected = testCase.expectedSnippets.every((snippet) =>
+      result.appHtml.includes(snippet)
+    );
+    const structuredGraph = (result.structuredData as { '@graph'?: unknown[] } | null)?.['@graph'];
+
+    assert(
+      result.statusCode === 200 &&
+        result.appHtml.length > 500 &&
+        !hasSuspenseFallback &&
+        hasExpected,
+      `SSR renders complete non-fallback HTML (${result.appHtml.length} chars, HTTP 200) for ${testCase.url}`
+    );
+    assert(
+      result.seo.title === expectedSeo.title &&
+        typeof result.seo.canonicalUrl === 'string' &&
+        result.seo.canonicalUrl === expectedSeo.canonicalUrl &&
+        result.seo.robots === 'index, follow' &&
+        Array.isArray(structuredGraph) &&
+        structuredGraph.length > 0,
+      `SSR returns exact title, canonicalUrl, indexable robots, and non-empty structuredData @graph for ${testCase.url}`
+    );
+  }
+
+  const notFoundSsr = renderServerRoute('/nonexistent-ssr-check');
+  const notFoundHasFallback =
+    notFoundSsr.appHtml.includes('PROGRESSIVE ROUTE MOUNT') ||
+    notFoundSsr.appHtml.includes('LOADING ROUTE TELEMETRY');
+  assert(
+    notFoundSsr.statusCode === 404 &&
+      notFoundSsr.appHtml.length > 500 &&
+      !notFoundHasFallback &&
+      notFoundSsr.appHtml.includes('404') &&
+      notFoundSsr.seo.path === '/404' &&
+      notFoundSsr.seo.robots === 'noindex, follow' &&
+      notFoundSsr.seo.canonicalUrl === null &&
+      notFoundSsr.structuredData === null,
+    'SSR renders NotFoundPage (HTTP 404, no Suspense fallback) and enforces noindex, null canonicalUrl, and null structuredData'
+  );
+
+  const preloadedHome = await preloadRoutePages('/');
+  const preloadedAbout = await preloadRoutePages('/about');
+  const preloadedAboutSlash = await preloadRoutePages('/about/');
+  const preloadedProjects = await preloadRoutePages('/projects');
+  const preloadedProjectsQuery = await preloadRoutePages('/projects?tab=all');
+  const preloadedJourney = await preloadRoutePages('/journey');
+  const preloadedContact = await preloadRoutePages('/contact');
+  const preloadedNotFound = await preloadRoutePages('/nonexistent-ssr-check');
+
+  assert(
+    Object.keys(preloadedHome).length === 0 &&
+      typeof preloadedAbout.AboutPage === 'function' &&
+      typeof preloadedAboutSlash.AboutPage === 'function' &&
+      typeof preloadedProjects.ProjectsPage === 'function' &&
+      typeof preloadedProjectsQuery.ProjectsPage === 'function' &&
+      typeof preloadedJourney.JourneyPage === 'function' &&
+      typeof preloadedContact.ContactPage === 'function' &&
+      typeof preloadedNotFound.NotFoundPage === 'function',
+    'preloadRoutePages resolves expected route components for /, /about, /about/, /projects, /projects?tab=all, /journey, /contact, and 404'
+  );
+
   console.log('\n========================================================');
   console.log(`📊 Frontend Test Summary: ${passed} Passed, ${failed} Failed`);
   console.log('========================================================\n');
@@ -429,4 +544,7 @@ function runFrontendTests(): void {
   }
 }
 
-runFrontendTests();
+runFrontendTests().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

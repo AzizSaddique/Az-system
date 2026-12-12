@@ -112,16 +112,17 @@ export const ExecutionMilestones: React.FC = () => {
   const desktopBeamRef = useRef<HTMLDivElement>(null);
   const mobileBeamRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const [shouldReduceMotion, setShouldReduceMotion] = useState<boolean>(getPrefersReducedMotion);
-  const [visibleCards, setVisibleCards] = useState<boolean[]>(() => {
-    const immediate = getPrefersReducedMotion() || typeof IntersectionObserver === 'undefined';
-    return MILESTONES.map(() => immediate);
-  });
+  const [shouldReduceMotion, setShouldReduceMotion] = useState<boolean>(false);
+  const [visibleCards, setVisibleCards] = useState<boolean[]>(() => MILESTONES.map(() => true));
 
   // Subscribe to live OS prefers-reduced-motion changes
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setShouldReduceMotion(mq.matches);
+    if (mq.matches) {
+      setVisibleCards(MILESTONES.map(() => true));
+    }
     const onChange = (event: MediaQueryListEvent) => {
       setShouldReduceMotion(event.matches);
       if (event.matches) {
@@ -194,30 +195,28 @@ export const ExecutionMilestones: React.FC = () => {
 
   // Shared single IntersectionObserver for milestone card + staggered tag reveals
   useEffect(() => {
-    if (shouldReduceMotion || typeof IntersectionObserver === 'undefined') {
+    if (shouldReduceMotion || typeof IntersectionObserver === 'undefined' || getPrefersReducedMotion()) {
       setVisibleCards(MILESTONES.map(() => true));
       return;
     }
 
     const vh = window.innerHeight || 1;
-    const initialVisibleIndices: number[] = [];
+    const belowFoldIndices: number[] = [];
     cardRefs.current.forEach((el, idx) => {
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      if (rect.top < vh * 0.96 && rect.bottom > 0) {
-        initialVisibleIndices.push(idx);
+      if (rect.top >= vh) {
+        belowFoldIndices.push(idx);
       }
     });
 
-    if (initialVisibleIndices.length > 0) {
-      setVisibleCards((prev) => {
-        const next = [...prev];
-        initialVisibleIndices.forEach((idx) => {
-          next[idx] = true;
-        });
-        return next;
-      });
+    if (belowFoldIndices.length === 0) {
+      setVisibleCards(MILESTONES.map(() => true));
+      return;
     }
+
+    const belowFoldSet = new Set(belowFoldIndices);
+    setVisibleCards(MILESTONES.map((_, idx) => !belowFoldSet.has(idx)));
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -245,7 +244,7 @@ export const ExecutionMilestones: React.FC = () => {
     );
 
     cardRefs.current.forEach((el, idx) => {
-      if (el && !initialVisibleIndices.includes(idx)) {
+      if (el && belowFoldSet.has(idx)) {
         observer.observe(el);
       }
     });
@@ -435,9 +434,10 @@ export const ExecutionMilestones: React.FC = () => {
                           isCardVisible || shouldReduceMotion
                             ? 'translate3d(0, 0, 0)'
                             : `translate3d(${isEven ? 16 : -16}px, 24px, 0)`,
-                        transition: shouldReduceMotion
-                          ? 'none'
-                          : 'opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1), transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), border-color 300ms ease, box-shadow 300ms ease, background-color 300ms ease',
+                        transition:
+                          shouldReduceMotion || !isCardVisible
+                            ? 'none'
+                            : 'opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1), transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), border-color 300ms ease, box-shadow 300ms ease, background-color 300ms ease',
                         willChange: isCardVisible || shouldReduceMotion ? 'auto' : 'opacity, transform',
                       }}
                       className={`group relative rounded-xl p-4 sm:p-space-lg transition-all duration-300 ${
@@ -613,9 +613,10 @@ export const ExecutionMilestones: React.FC = () => {
                               opacity: isCardVisible ? 1 : 0,
                               transform:
                                 isCardVisible || shouldReduceMotion ? 'scale(1)' : 'scale(0.92)',
-                              transition: shouldReduceMotion
-                                ? 'none'
-                                : `opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1) ${0.15 + tagIndex * 0.05}s, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) ${0.15 + tagIndex * 0.05}s, background-color 150ms ease, color 150ms ease, border-color 150ms ease`,
+                              transition:
+                                shouldReduceMotion || !isCardVisible
+                                  ? 'none'
+                                  : `opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1) ${0.15 + tagIndex * 0.05}s, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) ${0.15 + tagIndex * 0.05}s, background-color 150ms ease, color 150ms ease, border-color 150ms ease`,
                             }}
                             className={`font-mono-label text-[11px] sm:text-mono-label px-2.5 py-1 rounded transition-colors ${
                               milestone.badgeType === 'flagship'

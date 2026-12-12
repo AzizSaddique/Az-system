@@ -10,19 +10,36 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setTheme] = useState<Theme>(() => {
+  const [theme, setTheme] = useState<Theme>('light');
+  const [hasHydrated, setHasHydrated] = useState<boolean>(false);
+
+  useEffect(() => {
+    let savedTheme: Theme = 'light';
     try {
       const saved = localStorage.getItem('theme') || localStorage.getItem('portfolio-theme');
       if (saved === 'light' || saved === 'dark') {
-        return saved;
+        savedTheme = saved;
       }
     } catch {
       // Ignore localStorage errors
     }
-    return 'light'; // Light Mode is default for every new visitor
-  });
+
+    const root = document.documentElement;
+    if (savedTheme === 'dark') {
+      root.classList.add('dark');
+      root.classList.remove('light');
+    } else {
+      root.classList.add('light');
+      root.classList.remove('dark');
+    }
+
+    setTheme(savedTheme);
+    setHasHydrated(true);
+  }, []);
 
   useEffect(() => {
+    if (!hasHydrated) return;
+
     const root = document.documentElement;
     if (theme === 'dark') {
       root.classList.add('dark');
@@ -37,7 +54,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch {
       // Ignore localStorage errors
     }
-  }, [theme]);
+  }, [theme, hasHydrated]);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
