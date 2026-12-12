@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
@@ -268,7 +270,10 @@ function runFrontendTests(): void {
   const routeTitles = new Set(indexablePaths.map((p) => ROUTE_SEO[p]?.title));
   const routeDescriptions = new Set(indexablePaths.map((p) => ROUTE_SEO[p]?.description));
   const allCanonicalPrimary = indexablePaths.every(
-    (p) => ROUTE_SEO[p]?.canonicalUrl.startsWith(SITE_URL) && ROUTE_SEO[p]?.robots === 'index, follow'
+    (p) =>
+      typeof ROUTE_SEO[p]?.canonicalUrl === 'string' &&
+      ROUTE_SEO[p].canonicalUrl.startsWith(SITE_URL) &&
+      ROUTE_SEO[p]?.robots === 'index, follow'
   );
   const notFoundSeo = resolveRouteSeo('/unknown-missing-route');
 
@@ -280,15 +285,80 @@ function runFrontendTests(): void {
     'ROUTE_SEO defines unique titles, descriptions, and https://azizsaddique.site canonicals for all 5 routes'
   );
   assert(
-    notFoundSeo.robots === 'noindex, follow',
-    'Unknown/404 routes enforce robots="noindex, follow"'
+    notFoundSeo.robots === 'noindex, follow' &&
+      notFoundSeo.canonicalUrl === null &&
+      buildRouteStructuredData(notFoundSeo) === null,
+    'Unknown/404 routes enforce robots="noindex, follow", omit canonical, and emit no route JSON-LD'
   );
 
-  const homeSchema = buildRouteStructuredData(ROUTE_SEO['/']) as { '@graph': Array<{ '@type': string }> };
+  const homeSchema = buildRouteStructuredData(ROUTE_SEO['/']) as {
+    '@graph': Array<Record<string, unknown>>;
+  };
+  const homeProfileNode = homeSchema['@graph'].find((node) => node['@type'] === 'ProfilePage') as
+    | { mainEntity?: { '@id'?: string }; breadcrumb?: { '@type'?: string } }
+    | undefined;
   assert(
-    homeSchema['@graph'].some((node) => node['@type'] === 'FAQPage') &&
-      homeSchema['@graph'].some((node) => node['@type'] === 'ProfilePage'),
-    'Home route structured data includes ProfilePage and FAQPage JSON-LD nodes'
+    Boolean(
+      homeSchema['@graph'].some((node) => node['@type'] === 'FAQPage') &&
+        homeProfileNode &&
+        homeProfileNode.mainEntity?.['@id'] === 'https://azizsaddique.site/#person' &&
+        homeProfileNode.breadcrumb?.['@type'] === 'BreadcrumbList'
+    ),
+    'Home route structured data includes ProfilePage (mainEntity=#person), BreadcrumbList, and FAQPage'
+  );
+
+  const projectsSchema = buildRouteStructuredData(ROUTE_SEO['/projects']) as {
+    '@graph': Array<Record<string, unknown>>;
+  };
+  const projectsCollectionNode = projectsSchema['@graph'].find(
+    (node) => node['@type'] === 'CollectionPage'
+  ) as
+    | {
+        mainEntity?: {
+          '@type'?: string;
+          itemListElement?: Array<{ item?: { '@id'?: string } }>;
+        };
+      }
+    | undefined;
+  const projectListIds =
+    projectsCollectionNode?.mainEntity?.itemListElement?.map((entry) => entry.item?.['@id']) || [];
+  assert(
+    projectsCollectionNode?.mainEntity?.['@type'] === 'ItemList' &&
+      projectListIds.includes('https://azizsaddique.site/#project-ecoplugify') &&
+      projectListIds.includes('https://azizsaddique.site/#project-yexon-impex') &&
+      projectListIds.includes('https://azizsaddique.site/#project-autonomous-rover'),
+    'Projects CollectionPage mainEntity uses an ItemList referencing all 3 verified projects'
+  );
+
+  const indexHtmlPath = path.join(process.cwd(), 'index.html');
+  const indexHtmlContent = fs.readFileSync(indexHtmlPath, 'utf8');
+  const staticLdMatch = indexHtmlContent.match(
+    /<script[^>]+id="static-portfolio-jsonld"[^>]*>([\s\S]*?)<\/script>/i
+  );
+  const staticLdParsed = staticLdMatch
+    ? (JSON.parse(staticLdMatch[1]) as { '@graph': Array<Record<string, unknown>> })
+    : { '@graph': [] };
+  const yexonStaticNode = staticLdParsed['@graph'].find(
+    (n) => n['@id'] === 'https://azizsaddique.site/#project-yexon-impex'
+  );
+  const staticIds = staticLdParsed['@graph'].map((n) => String(n['@id'] || '')).filter(Boolean);
+  const noDuplicateGraphIds = indexablePaths.every((routePath) => {
+    const routeGraph =
+      (buildRouteStructuredData(ROUTE_SEO[routePath]) as {
+        '@graph': Array<Record<string, unknown>>;
+      } | null)?.['@graph'] || [];
+    const routeIds = routeGraph.map((n) => String(n['@id'] || '')).filter(Boolean);
+    const combined = [...staticIds, ...routeIds];
+    return new Set(combined).size === combined.length;
+  });
+
+  assert(
+    Array.isArray(yexonStaticNode?.['@type']) &&
+      yexonStaticNode['@type'].includes('SoftwareApplication') &&
+      yexonStaticNode['@type'].includes('SoftwareSourceCode') &&
+      noDuplicateGraphIds &&
+      !indexHtmlContent.includes('frontend-bay-chi-32.vercel.app'),
+    'Static JSON-LD validates SoftwareSourceCode typing, zero duplicate @ids across routes, and zero old Vercel URLs'
   );
 
   assert(

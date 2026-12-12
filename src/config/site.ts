@@ -3,6 +3,8 @@ import { PORTFOLIO_FAQ_ITEMS } from '../data/faqData';
 export const SITE_URL = 'https://azizsaddique.site';
 export const SITE_NAME = 'Muhammad Aziz Saddique';
 export const SITE_OG_IMAGE = `${SITE_URL}/cover.jpg`;
+export const SITE_OG_IMAGE_ALT =
+  'Muhammad Aziz Saddique — Full-Stack & Embedded Systems Engineer portfolio cover';
 export const SITE_EMAIL = 'azizsaddiquesaddique@gmail.com';
 export const SITE_GITHUB = 'https://github.com/AzizSaddique';
 export const SITE_LINKEDIN = 'https://www.linkedin.com/in/muhammad-aziz-saddique-5a8626298';
@@ -11,7 +13,7 @@ export interface RouteSeoConfig {
   path: string;
   title: string;
   description: string;
-  canonicalUrl: string;
+  canonicalUrl: string | null;
   robots: string;
   breadcrumbName: string;
   pageType: 'ProfilePage' | 'CollectionPage' | 'AboutPage' | 'ContactPage' | 'WebPage';
@@ -74,7 +76,7 @@ export const NOT_FOUND_SEO: RouteSeoConfig = {
   path: '/404',
   title: 'Page Not Found | Muhammad Aziz Saddique',
   description: 'The requested portfolio route could not be found.',
-  canonicalUrl: `${SITE_URL}/`,
+  canonicalUrl: null,
   robots: 'noindex, follow',
   breadcrumbName: 'Not Found',
   pageType: 'WebPage',
@@ -85,9 +87,13 @@ export function resolveRouteSeo(pathname: string): RouteSeoConfig {
   return ROUTE_SEO[normalized] || NOT_FOUND_SEO;
 }
 
-export function buildRouteStructuredData(seo: RouteSeoConfig): Record<string, unknown> {
+export function buildRouteStructuredData(seo: RouteSeoConfig): Record<string, unknown> | null {
+  if (seo.path === '/404' || !seo.canonicalUrl) {
+    return null;
+  }
+
   const breadcrumbItems =
-    seo.path === '/' || seo.path === '/404'
+    seo.path === '/'
       ? [
           {
             '@type': 'ListItem',
@@ -111,22 +117,41 @@ export function buildRouteStructuredData(seo: RouteSeoConfig): Record<string, un
           },
         ];
 
-  const graph: Array<Record<string, unknown>> = [
-    {
-      '@type': seo.pageType,
-      '@id': `${seo.canonicalUrl}#webpage`,
-      url: seo.canonicalUrl,
-      name: seo.title,
-      description: seo.description,
-      isPartOf: { '@id': `${SITE_URL}/#website` },
-      about: { '@id': `${SITE_URL}/#person` },
-      mainEntity: { '@id': `${SITE_URL}/#person` },
-      breadcrumb: {
-        '@type': 'BreadcrumbList',
-        itemListElement: breadcrumbItems,
-      },
+  const pageNode: Record<string, unknown> = {
+    '@type': seo.pageType,
+    '@id': `${seo.canonicalUrl}#webpage`,
+    url: seo.canonicalUrl,
+    name: seo.title,
+    description: seo.description,
+    inLanguage: 'en-US',
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    about: { '@id': `${SITE_URL}/#person` },
+    breadcrumb: {
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbItems,
     },
-  ];
+  };
+
+  if (seo.path === '/' || seo.path === '/about') {
+    pageNode.mainEntity = { '@id': `${SITE_URL}/#person` };
+  } else if (seo.path === '/projects') {
+    pageNode.mainEntity = {
+      '@type': 'ItemList',
+      '@id': `${SITE_URL}/projects#project-list`,
+      name: 'Verified Engineering Projects by Muhammad Aziz Saddique',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, item: { '@id': `${SITE_URL}/#project-ecoplugify` } },
+        { '@type': 'ListItem', position: 2, item: { '@id': `${SITE_URL}/#project-yexon-impex` } },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          item: { '@id': `${SITE_URL}/#project-autonomous-rover` },
+        },
+      ],
+    };
+  }
+
+  const graph: Array<Record<string, unknown>> = [pageNode];
 
   // Include FAQPage schema only on the route where the visible FAQ section is rendered (Home)
   if (seo.path === '/') {
