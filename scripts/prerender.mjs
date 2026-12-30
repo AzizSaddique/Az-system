@@ -17,6 +17,7 @@ const PRERENDER_ROUTES = [
   { url: '/journey', outFile: path.join(distDir, 'journey', 'index.html') },
   { url: '/contact', outFile: path.join(distDir, 'contact', 'index.html') },
   { url: '/privacy', outFile: path.join(distDir, 'privacy', 'index.html') },
+  { url: '/voice-agent', outFile: path.join(distDir, 'voice-agent', 'index.html') },
   { url: '/404', outFile: path.join(distDir, '404.html') },
 ];
 

@@ -9,6 +9,7 @@ import { JourneyPage } from './pages/JourneyPage';
 import { ContactPage } from './pages/ContactPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import VoiceAgentPage from './pages/VoiceAgentPage';
 import {
   buildRouteStructuredData,
   resolveRouteSeo,
@@ -22,6 +23,7 @@ const SERVER_PAGES: AppPages = {
   JourneyPage,
   ContactPage,
   PrivacyPage,
+  VoiceAgentPage,
   NotFoundPage,
 };
 
