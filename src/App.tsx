@@ -17,6 +17,8 @@ const LazyAboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ defaul
 const LazyProjectsPage = lazy(() => import('./pages/ProjectsPage').then(m => ({ default: m.ProjectsPage })));
 const LazyJourneyPage = lazy(() => import('./pages/JourneyPage').then(m => ({ default: m.JourneyPage })));
 const LazyContactPage = lazy(() => import('./pages/ContactPage').then(m => ({ default: m.ContactPage })));
+const LazyPrivacyPage = lazy(() => import('./pages/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
+const VoiceAgentPage = lazy(() => import('./pages/VoiceAgentPage'));
 const LazyNotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
 export interface AppPages {
@@ -25,6 +27,8 @@ export interface AppPages {
   ProjectsPage: React.ComponentType;
   JourneyPage: React.ComponentType;
   ContactPage: React.ComponentType;
+  PrivacyPage: React.ComponentType;
+  VoiceAgentPage: React.ComponentType;
   NotFoundPage: React.ComponentType;
 }
 
@@ -34,6 +38,8 @@ const CLIENT_LAZY_PAGES: AppPages = {
   ProjectsPage: LazyProjectsPage,
   JourneyPage: LazyJourneyPage,
   ContactPage: LazyContactPage,
+  PrivacyPage: LazyPrivacyPage,
+  VoiceAgentPage,
   NotFoundPage: LazyNotFoundPage,
 };
 
@@ -61,6 +67,14 @@ export async function preloadRoutePages(pathname: string): Promise<Partial<AppPa
     case '/contact': {
       const m = await import('./pages/ContactPage');
       return { ContactPage: m.ContactPage };
+    }
+    case '/privacy': {
+      const m = await import('./pages/PrivacyPage');
+      return { PrivacyPage: m.PrivacyPage };
+    }
+    case '/voice-agent': {
+      const m = await import('./pages/VoiceAgentPage');
+      return { VoiceAgentPage: m.default };
     }
     default: {
       const m = await import('./pages/NotFoundPage');
@@ -108,6 +122,8 @@ export const AppShell: React.FC<AppShellProps> = ({ pages = CLIENT_LAZY_PAGES })
     ProjectsPage: Projects,
     JourneyPage: Journey,
     ContactPage: Contact,
+    PrivacyPage: Privacy,
+    VoiceAgentPage: VoiceAgent,
     NotFoundPage: NotFound,
   } = pages;
 
@@ -136,6 +152,8 @@ export const AppShell: React.FC<AppShellProps> = ({ pages = CLIENT_LAZY_PAGES })
               <Route path="/projects" element={<PageTransition><Projects /></PageTransition>} />
               <Route path="/journey" element={<PageTransition><Journey /></PageTransition>} />
               <Route path="/contact" element={<PageTransition><Contact /></PageTransition>} />
+              <Route path="/privacy" element={<PageTransition><Privacy /></PageTransition>} />
+          <Route path="/voice-agent" element={<PageTransition><VoiceAgent /></PageTransition>} />
               <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
             </Routes>
           </Suspense>

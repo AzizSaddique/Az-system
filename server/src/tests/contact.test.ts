@@ -2,7 +2,11 @@ import { createApp } from '../app.js';
 import { allowedOrigins } from '../middleware/cors.js';
 import { contactSchema } from '../validators/contactValidator.js';
 import { EmailService, escapeHtml } from '../services/emailService.js';
-import { TurnstileService } from '../services/turnstileService.js';
+import {
+  isCloudflareDummySecretKey,
+  isCloudflareDummyToken,
+  TurnstileService,
+} from '../services/turnstileService.js';
 import http from 'http';
 
 let passed = 0;
@@ -295,18 +299,63 @@ async function runTests() {
     const globalLimit = Number(ipBRes1.headers.get('ratelimit-limit'));
     assert(
       ipARes1.status === 200 &&
-        ipARes2.status === 200 &&
-        ipBRes1.status === 200 &&
-        remA2 === remA1 - 1 &&
-        remB1 === globalLimit - 1,
+      ipARes2.status === 200 &&
+      ipBRes1.status === 200 &&
+      remA2 === remA1 - 1 &&
+      remB1 === globalLimit - 1,
       'Rate limiter isolates buckets cleanly by proxied client X-Forwarded-For IP under trust proxy = 1'
     );
 
     assert(
       allowedOrigins.includes('https://azizsaddique.site') &&
-        allowedOrigins.includes('https://www.azizsaddique.site') &&
-        allowedOrigins.includes('https://frontend-bay-chi-32.vercel.app'),
+      allowedOrigins.includes('https://www.azizsaddique.site') &&
+      allowedOrigins.includes('https://frontend-bay-chi-32.vercel.app'),
       'CORS allowedOrigins permits primary custom domain azizsaddique.site, www, and Vercel fallback origin'
+    );
+
+    // 3l: Turnstile production dummy key & token rejection
+    assert(
+      isCloudflareDummySecretKey('1x0000000000000000000000000000000AA') &&
+      isCloudflareDummySecretKey('2x0000000000000000000000000000000AA') &&
+      isCloudflareDummySecretKey('3x0000000000000000000000000000000FF') &&
+      !isCloudflareDummySecretKey('0x4AAAAAAA_real_secret_key_example'),
+      'isCloudflareDummySecretKey flags Cloudflare dummy secrets and accepts real keys'
+    );
+    assert(
+      isCloudflareDummyToken('XXXX.DUMMY.TOKEN.XXXX') &&
+      !isCloudflareDummyToken('0.valid_cf_mock_token_for_automated_testing_12345'),
+      'isCloudflareDummyToken flags dummy tokens and accepts real verification tokens'
+    );
+
+    TurnstileService.resetMock();
+    TurnstileService.setMockNodeEnv('production');
+    TurnstileService.setMockSecretKey('1x0000000000000000000000000000000AA');
+    EmailService.resetSendCallCount();
+    const dummySecretRes = await fetch(`${baseUrl}/api/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(validPayload),
+    });
+    assert(
+      dummySecretRes.status === 503 && EmailService.getSendCallCount() === 0,
+      'Production mode rejects Cloudflare dummy TURNSTILE_SECRET_KEY with HTTP 503 and sends no email'
+    );
+
+    TurnstileService.setMockSecretKey('0x4AAAAAAA_real_secret_key_example');
+    const dummyTokenRes = await fetch(`${baseUrl}/api/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...validPayload,
+        turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX',
+      }),
+    });
+    const dummyTokenJson = await dummyTokenRes.json();
+    assert(
+      dummyTokenRes.status === 400 &&
+      Boolean(dummyTokenJson.errors?.turnstileToken) &&
+      EmailService.getSendCallCount() === 0,
+      'Production mode rejects Cloudflare dummy response token with HTTP 400 and sends no email'
     );
 
     // Clean up test mocks

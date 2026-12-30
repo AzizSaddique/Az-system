@@ -281,9 +281,12 @@ export const ContactPage: React.FC = () => {
                   </div>
                   <div>
                     <span className="block font-mono-label text-mono-label text-outline uppercase">Direct Mail</span>
-                    <span className="font-mono-code text-mono-code text-on-surface group-hover:text-secondary truncate block">
-                      {channelCopied ? 'Copied to Clipboard!' : 'azizsaddique.site'}
-                    </span>
+                      <span
+                        title={PORTFOLIO_DATA.personalInfo.email}
+                        className="font-mono-code text-mono-code text-on-surface group-hover:text-secondary truncate block"
+                      >
+                        {channelCopied ? 'Copied to Clipboard!' : PORTFOLIO_DATA.personalInfo.email}
+                      </span>
                   </div>
                 </div>
               </ScrollReveal>
@@ -378,255 +381,255 @@ export const ContactPage: React.FC = () => {
             <ScrollReveal delay={0.1}>
               <div className="p-4 sm:p-space-lg md:p-space-xl rounded-xl bg-surface-container-low backdrop-blur-xl shadow-xl flex flex-col gap-space-md sm:gap-space-lg">
 
-              {/* Terminal Header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-space-sm border-b border-surface-container-highest">
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-error" />
-                  <span className="w-3 h-3 rounded-full bg-outline" />
-                  <span className="w-3 h-3 rounded-full bg-secondary" />
-                  <span className="font-mono-label text-[11px] sm:text-mono-label text-on-surface-variant ml-1 sm:ml-2 font-semibold">MSG_DISPATCH // PROTOCOL_SECURE</span>
-                </div>
-                <div className="font-mono-label text-[10px] sm:text-mono-label text-secondary flex items-center gap-1">
-                  <LockIcon className="w-3 h-3" />
-                  <span>TLS_256_ACTIVE</span>
-                </div>
-              </div>
-
-              {/* Status Line */}
-              <div className="p-space-sm rounded-lg bg-surface-container-lowest font-mono-code text-[11px] sm:text-mono-code text-outline-variant flex flex-wrap items-center justify-between gap-1 sm:gap-2">
-                <div className="flex items-center gap-space-xs text-on-surface-variant">
-                  <span className="text-secondary">$</span>
-                  <span>READY_FOR_PAYLOAD</span>
-                  <span className="w-2 h-4 bg-secondary inline-block animate-pulse" />
-                </div>
-                <span className="font-mono-label text-[10px] sm:text-mono-label text-outline">ENDPOINT: azizsaddique.site</span>
-              </div>
-
-              {/* Form */}
-              <form onSubmit={handleSubmit} className="flex flex-col gap-space-md">
-
-                {/* Honeypot Spam Trap (Hidden from users) */}
-                <input
-                  type="text"
-                  name="_honeypot"
-                  value={formData._honeypot}
-                  onChange={(e) => setFormData({ ...formData, _honeypot: e.target.value })}
-                  style={{ display: 'none' }}
-                  tabIndex={-1}
-                  autoComplete="off"
-                  aria-hidden="true"
-                />
-
-                {/* Name */}
-                <div className="flex flex-col gap-space-xs">
-                  <div className="flex items-center justify-between">
-                    <label className="font-mono-label text-mono-label text-on-surface font-medium uppercase tracking-wider" htmlFor="name">
-                      FULL NAME <span className="text-secondary">*</span>
-                    </label>
-                    <span className="font-mono-label text-mono-label text-outline">REQ_STRING</span>
+                {/* Terminal Header */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-space-sm border-b border-surface-container-highest">
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full bg-error" />
+                    <span className="w-3 h-3 rounded-full bg-outline" />
+                    <span className="w-3 h-3 rounded-full bg-secondary" />
+                    <span className="font-mono-label text-[11px] sm:text-mono-label text-on-surface-variant ml-1 sm:ml-2 font-semibold">MSG_DISPATCH // PROTOCOL_SECURE</span>
                   </div>
-                  <div className="relative">
-                    <Person className="absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg" />
-                    <input
-                      id="name"
-                      required
-                      disabled={status === 'submitting'}
-                      type="text"
-                      value={formData.name}
-                      onChange={(e) => {
-                        setFormData({ ...formData, name: e.target.value });
-                        if (fieldErrors?.name) setFieldErrors({ ...fieldErrors, name: [] });
-                      }}
-                      placeholder="e.g. Dr. Alex Mercer / Hiring Lead"
-                      className={`w-full pl-10 pr-4 py-3 rounded-lg bg-surface-container text-on-surface placeholder:text-outline/60 font-body-regular text-body-regular focus:bg-surface-container-high focus:outline-none transition-colors ${fieldErrors?.name?.length ? 'border border-error' : ''
-                        }`}
-                    />
-                  </div>
-                  {fieldErrors?.name?.length ? (
-                    <span className="text-xs text-error font-mono-label">{fieldErrors.name[0]}</span>
-                  ) : null}
-                </div>
-
-                {/* Email */}
-                <div className="flex flex-col gap-space-xs">
-                  <div className="flex items-center justify-between">
-                    <label className="font-mono-label text-mono-label text-on-surface font-medium uppercase tracking-wider" htmlFor="email">
-                      EMAIL <span className="text-secondary">*</span>
-                    </label>
-                    <span className="font-mono-label text-mono-label text-outline">RFC_5322</span>
-                  </div>
-                  <div className="relative">
-                    <MailIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg" />
-                    <input
-                      id="email"
-                      required
-                      disabled={status === 'submitting'}
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => {
-                        setFormData({ ...formData, email: e.target.value });
-                        if (fieldErrors?.email) setFieldErrors({ ...fieldErrors, email: [] });
-                      }}
-                      placeholder="name@organization.com"
-                      className={`w-full pl-10 pr-4 py-3 rounded-lg bg-surface-container text-on-surface placeholder:text-outline/60 font-body-regular text-body-regular focus:bg-surface-container-high focus:outline-none transition-colors ${fieldErrors?.email?.length ? 'border border-error' : ''
-                        }`}
-                    />
-                  </div>
-                  {fieldErrors?.email?.length ? (
-                    <span className="text-xs text-error font-mono-label">{fieldErrors.email[0]}</span>
-                  ) : null}
-                </div>
-
-                {/* Scope */}
-                <div className="flex flex-col gap-space-xs">
-                  <div className="flex items-center justify-between">
-                    <label className="font-mono-label text-mono-label text-on-surface font-medium uppercase tracking-wider" htmlFor="scope">
-                      PROJECT SCOPE <span className="text-secondary">*</span>
-                    </label>
-                    <span className="font-mono-label text-mono-label text-outline">SELECT_CATEGORY</span>
-                  </div>
-                  <div className="relative">
-                    <Tune className="absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg" />
-                    <select
-                      id="scope"
-                      required
-                      disabled={status === 'submitting'}
-                      value={formData.scope}
-                      onChange={(e) => setFormData({ ...formData, scope: e.target.value })}
-                      className="w-full pl-10 pr-10 py-3 rounded-lg bg-surface-container text-on-surface font-body-regular text-body-regular focus:bg-surface-container-high focus:outline-none appearance-none transition-colors cursor-pointer"
-                    >
-                      <option className="bg-surface-container-high text-on-surface" value="fullstack">Full-Stack Web or Mobile Development</option>
-                      <option className="bg-surface-container-high text-on-surface" value="iot">IoT &amp; Embedded Hardware Prototyping</option>
-                      <option className="bg-surface-container-high text-on-surface" value="career">Full-Time / Engineering Role Inquiry</option>
-                      <option className="bg-surface-container-high text-on-surface" value="robotics">Robotics &amp; ROS 2 Experimentation</option>
-                      <option className="bg-surface-container-high text-on-surface" value="general">Technical Consultation / Other</option>
-                    </select>
+                  <div className="font-mono-label text-[10px] sm:text-mono-label text-secondary flex items-center gap-1">
+                    <LockIcon className="w-3 h-3" />
+                    <span>TLS_256_ACTIVE</span>
                   </div>
                 </div>
 
-                {/* Message */}
-                <div className="flex flex-col gap-space-xs">
-                  <div className="flex items-center justify-between">
-                    <label className="font-mono-label text-mono-label text-on-surface font-medium uppercase tracking-wider" htmlFor="message">
-                      MESSAGE <span className="text-secondary">*</span>
-                    </label>
-                    <span className="font-mono-label text-mono-label text-outline">
-                      {charCount} / 800 CHARS
-                    </span>
+                {/* Status Line */}
+                <div className="p-space-sm rounded-lg bg-surface-container-lowest font-mono-code text-[11px] sm:text-mono-code text-outline-variant flex flex-wrap items-center justify-between gap-1 sm:gap-2">
+                  <div className="flex items-center gap-space-xs text-on-surface-variant">
+                    <span className="text-secondary">$</span>
+                    <span>READY_FOR_PAYLOAD</span>
+                    <span className="w-2 h-4 bg-secondary inline-block animate-pulse" />
                   </div>
-                  <textarea
-                    id="message"
-                    required
-                    disabled={status === 'submitting'}
-                    rows={5}
-                    maxLength={800}
-                    value={formData.message}
-                    onChange={handleMessageChange}
-                    placeholder="Detail technical requirements, timeline, project architecture, or role specifics..."
-                    className={`w-full p-3 rounded-lg bg-surface-container text-on-surface placeholder:text-outline/60 font-body-regular text-body-regular focus:bg-surface-container-high focus:outline-none resize-none transition-colors ${fieldErrors?.message?.length ? 'border border-error' : ''
-                      }`}
-                  />
-                  {fieldErrors?.message?.length ? (
-                    <span className="text-xs text-error font-mono-label">{fieldErrors.message[0]}</span>
-                  ) : null}
+                  <span className="font-mono-label text-[10px] sm:text-mono-label text-outline">ENDPOINT: azizsaddique.site</span>
                 </div>
 
-                {/* Confidential NDA */}
-                <div className="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-lowest">
+                {/* Form */}
+                <form onSubmit={handleSubmit} className="flex flex-col gap-space-md">
+
+                  {/* Honeypot Spam Trap (Hidden from users) */}
                   <input
-                    id="nda"
-                    type="checkbox"
-                    disabled={status === 'submitting'}
-                    checked={formData.nda}
-                    onChange={(e) => setFormData({ ...formData, nda: e.target.checked })}
-                    className="w-4 h-4 rounded bg-surface-container text-secondary accent-secondary cursor-pointer"
+                    type="text"
+                    name="_honeypot"
+                    value={formData._honeypot}
+                    onChange={(e) => setFormData({ ...formData, _honeypot: e.target.value })}
+                    style={{ display: 'none' }}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
                   />
-                  <label htmlFor="nda" className="font-body-sm text-body-sm text-on-surface-variant cursor-pointer select-none">
-                    Confidential initiative / NDA preferred prior to detailed system specs.
-                  </label>
-                </div>
 
-                {/* Cloudflare Turnstile Security Protection */}
-                <TurnstileWidget
-                  ref={turnstileRef}
-                  onSuccess={handleTurnstileSuccess}
-                  onExpire={handleTurnstileExpire}
-                  onError={handleTurnstileError}
-                  hasError={Boolean(fieldErrors?.turnstileToken?.length)}
-                />
-                {fieldErrors?.turnstileToken?.length ? (
-                  <span className="text-xs text-error font-mono-label -mt-2">
-                    {fieldErrors.turnstileToken[0]}
-                  </span>
-                ) : null}
+                  {/* Name */}
+                  <div className="flex flex-col gap-space-xs">
+                    <div className="flex items-center justify-between">
+                      <label className="font-mono-label text-mono-label text-on-surface font-medium uppercase tracking-wider" htmlFor="name">
+                        FULL NAME <span className="text-secondary">*</span>
+                      </label>
+                      <span className="font-mono-label text-mono-label text-outline">REQ_STRING</span>
+                    </div>
+                    <div className="relative">
+                      <Person className="absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg" />
+                      <input
+                        id="name"
+                        required
+                        disabled={status === 'submitting'}
+                        type="text"
+                        value={formData.name}
+                        onChange={(e) => {
+                          setFormData({ ...formData, name: e.target.value });
+                          if (fieldErrors?.name) setFieldErrors({ ...fieldErrors, name: [] });
+                        }}
+                        placeholder="e.g. Dr. Alex Mercer / Hiring Lead"
+                        className={`w-full pl-10 pr-4 py-3 rounded-lg bg-surface-container text-on-surface placeholder:text-outline/60 font-body-regular text-body-regular focus:bg-surface-container-high focus:outline-none transition-colors ${fieldErrors?.name?.length ? 'border border-error' : ''
+                          }`}
+                      />
+                    </div>
+                    {fieldErrors?.name?.length ? (
+                      <span className="text-xs text-error font-mono-label">{fieldErrors.name[0]}</span>
+                    ) : null}
+                  </div>
 
-                {/* Submit button */}
-                <button
-                  id="submit-btn"
-                  type="submit"
-                  disabled={!isFormValid || status === 'submitting'}
-                  aria-disabled={!isFormValid || status === 'submitting'}
-                  className={`w-full py-4 rounded-xl font-mono-code text-mono-code font-bold uppercase tracking-wider flex items-center justify-center gap-space-sm transition-all shadow-md btn-micro group ${!isFormValid || status === 'submitting'
-                    ? 'bg-secondary/40 text-on-secondary/60 cursor-not-allowed'
-                    : 'bg-secondary hover:bg-secondary-fixed text-on-secondary cursor-pointer'
-                    }`}
-                >
-                  {status === 'submitting' ? (
-                    <>
-                      <span className="w-4 h-4 border-2 border-on-secondary border-t-transparent rounded-full animate-spin" />
-                      <span>DISPATCHING TRANSMISSION...</span>
-                    </>
-                  ) : !turnstileToken ? (
-                    <>
-                      <span>SECURITY VERIFICATION PENDING</span>
-                      <LockIcon className="w-4 h-4 text-on-secondary/60" />
-                    </>
-                  ) : !isFormValid ? (
-                    <>
-                      <span>COMPLETE REQUIRED FIELDS</span>
-                      <AlertCircle className="w-4 h-4 text-on-secondary/60" />
-                    </>
-                  ) : (
-                    <>
-                      <span>DISPATCH MESSAGE</span>
-                      <Send className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </>
+                  {/* Email */}
+                  <div className="flex flex-col gap-space-xs">
+                    <div className="flex items-center justify-between">
+                      <label className="font-mono-label text-mono-label text-on-surface font-medium uppercase tracking-wider" htmlFor="email">
+                        EMAIL <span className="text-secondary">*</span>
+                      </label>
+                      <span className="font-mono-label text-mono-label text-outline">RFC_5322</span>
+                    </div>
+                    <div className="relative">
+                      <MailIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg" />
+                      <input
+                        id="email"
+                        required
+                        disabled={status === 'submitting'}
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) => {
+                          setFormData({ ...formData, email: e.target.value });
+                          if (fieldErrors?.email) setFieldErrors({ ...fieldErrors, email: [] });
+                        }}
+                        placeholder="name@organization.com"
+                        className={`w-full pl-10 pr-4 py-3 rounded-lg bg-surface-container text-on-surface placeholder:text-outline/60 font-body-regular text-body-regular focus:bg-surface-container-high focus:outline-none transition-colors ${fieldErrors?.email?.length ? 'border border-error' : ''
+                          }`}
+                      />
+                    </div>
+                    {fieldErrors?.email?.length ? (
+                      <span className="text-xs text-error font-mono-label">{fieldErrors.email[0]}</span>
+                    ) : null}
+                  </div>
+
+                  {/* Scope */}
+                  <div className="flex flex-col gap-space-xs">
+                    <div className="flex items-center justify-between">
+                      <label className="font-mono-label text-mono-label text-on-surface font-medium uppercase tracking-wider" htmlFor="scope">
+                        PROJECT SCOPE <span className="text-secondary">*</span>
+                      </label>
+                      <span className="font-mono-label text-mono-label text-outline">SELECT_CATEGORY</span>
+                    </div>
+                    <div className="relative">
+                      <Tune className="absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg" />
+                      <select
+                        id="scope"
+                        required
+                        disabled={status === 'submitting'}
+                        value={formData.scope}
+                        onChange={(e) => setFormData({ ...formData, scope: e.target.value })}
+                        className="w-full pl-10 pr-10 py-3 rounded-lg bg-surface-container text-on-surface font-body-regular text-body-regular focus:bg-surface-container-high focus:outline-none appearance-none transition-colors cursor-pointer"
+                      >
+                        <option className="bg-surface-container-high text-on-surface" value="fullstack">Full-Stack Web or Mobile Development</option>
+                        <option className="bg-surface-container-high text-on-surface" value="iot">IoT &amp; Embedded Hardware Prototyping</option>
+                        <option className="bg-surface-container-high text-on-surface" value="career">Full-Time / Engineering Role Inquiry</option>
+                        <option className="bg-surface-container-high text-on-surface" value="robotics">Robotics &amp; ROS 2 Experimentation</option>
+                        <option className="bg-surface-container-high text-on-surface" value="general">Technical Consultation / Other</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Message */}
+                  <div className="flex flex-col gap-space-xs">
+                    <div className="flex items-center justify-between">
+                      <label className="font-mono-label text-mono-label text-on-surface font-medium uppercase tracking-wider" htmlFor="message">
+                        MESSAGE <span className="text-secondary">*</span>
+                      </label>
+                      <span className="font-mono-label text-mono-label text-outline">
+                        {charCount} / 800 CHARS
+                      </span>
+                    </div>
+                    <textarea
+                      id="message"
+                      required
+                      disabled={status === 'submitting'}
+                      rows={5}
+                      maxLength={800}
+                      value={formData.message}
+                      onChange={handleMessageChange}
+                      placeholder="Detail technical requirements, timeline, project architecture, or role specifics..."
+                      className={`w-full p-3 rounded-lg bg-surface-container text-on-surface placeholder:text-outline/60 font-body-regular text-body-regular focus:bg-surface-container-high focus:outline-none resize-none transition-colors ${fieldErrors?.message?.length ? 'border border-error' : ''
+                        }`}
+                    />
+                    {fieldErrors?.message?.length ? (
+                      <span className="text-xs text-error font-mono-label">{fieldErrors.message[0]}</span>
+                    ) : null}
+                  </div>
+
+                  {/* Confidential NDA */}
+                  <div className="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-lowest">
+                    <input
+                      id="nda"
+                      type="checkbox"
+                      disabled={status === 'submitting'}
+                      checked={formData.nda}
+                      onChange={(e) => setFormData({ ...formData, nda: e.target.checked })}
+                      className="w-4 h-4 rounded bg-surface-container text-secondary accent-secondary cursor-pointer"
+                    />
+                    <label htmlFor="nda" className="font-body-sm text-body-sm text-on-surface-variant cursor-pointer select-none">
+                      Confidential initiative / NDA preferred prior to detailed system specs.
+                    </label>
+                  </div>
+
+                  {/* Cloudflare Turnstile Security Protection */}
+                  <TurnstileWidget
+                    ref={turnstileRef}
+                    onSuccess={handleTurnstileSuccess}
+                    onExpire={handleTurnstileExpire}
+                    onError={handleTurnstileError}
+                    hasError={Boolean(fieldErrors?.turnstileToken?.length)}
+                  />
+                  {fieldErrors?.turnstileToken?.length ? (
+                    <span className="text-xs text-error font-mono-label -mt-2">
+                      {fieldErrors.turnstileToken[0]}
+                    </span>
+                  ) : null}
+
+                  {/* Submit button */}
+                  <button
+                    id="submit-btn"
+                    type="submit"
+                    disabled={!isFormValid || status === 'submitting'}
+                    aria-disabled={!isFormValid || status === 'submitting'}
+                    className={`w-full py-4 rounded-xl font-mono-code text-mono-code font-bold uppercase tracking-wider flex items-center justify-center gap-space-sm transition-all shadow-md btn-micro group ${!isFormValid || status === 'submitting'
+                      ? 'bg-secondary/40 text-on-secondary/60 cursor-not-allowed'
+                      : 'bg-secondary hover:bg-secondary-fixed text-on-secondary cursor-pointer'
+                      }`}
+                  >
+                    {status === 'submitting' ? (
+                      <>
+                        <span className="w-4 h-4 border-2 border-on-secondary border-t-transparent rounded-full animate-spin" />
+                        <span>DISPATCHING TRANSMISSION...</span>
+                      </>
+                    ) : !turnstileToken ? (
+                      <>
+                        <span>SECURITY VERIFICATION PENDING</span>
+                        <LockIcon className="w-4 h-4 text-on-secondary/60" />
+                      </>
+                    ) : !isFormValid ? (
+                      <>
+                        <span>COMPLETE REQUIRED FIELDS</span>
+                        <AlertCircle className="w-4 h-4 text-on-secondary/60" />
+                      </>
+                    ) : (
+                      <>
+                        <span>DISPATCH MESSAGE</span>
+                        <Send className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </>
+                    )}
+                  </button>
+
+                  {/* Success Banner */}
+                  {status === 'success' && (
+                    <div className="p-space-md rounded-lg bg-surface-container-high border border-secondary/30 flex items-center gap-space-sm">
+                      <CheckCircle className="text-secondary w-5 h-5 shrink-0" />
+                      <div className="flex flex-col">
+                        <span className="font-mono-code text-mono-code text-secondary font-semibold">TRANSMISSION CONFIRMED</span>
+                        <span className="font-body-sm text-body-sm text-on-surface-variant">Message delivered. I'll review your message and respond as soon as possible.</span>
+                      </div>
+                    </div>
                   )}
-                </button>
 
-                {/* Success Banner */}
-                {status === 'success' && (
-                  <div className="p-space-md rounded-lg bg-surface-container-high border border-secondary/30 flex items-center gap-space-sm">
-                    <CheckCircle className="text-secondary w-5 h-5 shrink-0" />
-                    <div className="flex flex-col">
-                      <span className="font-mono-code text-mono-code text-secondary font-semibold">TRANSMISSION CONFIRMED</span>
-                      <span className="font-body-sm text-body-sm text-on-surface-variant">Message delivered. I'll review your message and respond as soon as possible.</span>
+                  {/* Error Banner */}
+                  {status === 'error' && errorMessage && (
+                    <div className="p-space-md rounded-lg bg-error/10 border border-error/30 flex items-start gap-space-sm text-error">
+                      <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+                      <div className="flex flex-col">
+                        <span className="font-mono-code text-mono-code font-semibold uppercase">DISPATCH FAILED</span>
+                        <span className="font-body-sm text-body-sm text-on-surface-variant">{errorMessage}</span>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* Error Banner */}
-                {status === 'error' && errorMessage && (
-                  <div className="p-space-md rounded-lg bg-error/10 border border-error/30 flex items-start gap-space-sm text-error">
-                    <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-                    <div className="flex flex-col">
-                      <span className="font-mono-code text-mono-code font-semibold uppercase">DISPATCH FAILED</span>
-                      <span className="font-body-sm text-body-sm text-on-surface-variant">{errorMessage}</span>
-                    </div>
-                  </div>
-                )}
+                </form>
 
-              </form>
-
-              <div className="flex items-start gap-space-xs text-outline font-body-sm text-body-sm pt-space-xs">
-                <ShieldWithHeart className="w-4 h-4 shrink-0 mt-0.5 text-secondary" />
-                <span>
-                  Connected directly to Muhammad Aziz Saddique's engineering dispatch node. For urgent matters, email directly at{' '}
-                  <span className="text-on-surface font-mono-code text-mono-code">azizsaddiquesaddique@gmail.com</span>.
-                </span>
+                <div className="flex items-start gap-space-xs text-outline font-body-sm text-body-sm pt-space-xs">
+                  <ShieldWithHeart className="w-4 h-4 shrink-0 mt-0.5 text-secondary" />
+                  <span>
+                    Connected directly to Muhammad Aziz Saddique's engineering dispatch node. For urgent matters, email directly at{' '}
+                    <span className="text-on-surface font-mono-code text-mono-code">azizsaddiquesaddique@gmail.com</span>.
+                  </span>
+                </div>
               </div>
-            </div>
-          </ScrollReveal>
+            </ScrollReveal>
 
             {/* Mean SLA Response Card */}
             <ScrollReveal delay={0.2}>

@@ -20,6 +20,12 @@ import { VERIFIED_TESTIMONIALS } from '../data/testimonialsData';
 import { TestimonialsSection } from '../components/TestimonialsSection';
 import { preloadRoutePages } from '../App';
 import { render as renderServerRoute } from '../entry-server';
+import {
+  isCloudflareDummySiteKey,
+  resolveTurnstileSiteKey,
+} from '../components/TurnstileWidget';
+import { EcoplugifyAppAnnouncement } from '../components/EcoplugifyAppAnnouncement';
+import { Footer } from '../components/Footer';
 
 declare const __SYNCED_SERVER_PROJECTS__: Project[];
 
@@ -190,14 +196,32 @@ async function runFrontendTests(): Promise<void> {
 
   const multiAgentProj = importedProjects.find((p) => p.id === 'multiagentdesk')!;
   const ros2Proj = importedProjects.find((p) => p.id === 'ros2')!;
+  const passwordGenProj = importedProjects.find((p) => p.id === 'password-generator-app');
 
   assert(
-    matchesFilter(multiAgentProj, 'all') && matchesFilter(multiAgentProj, 'data_db'),
-    'MultiAgentDesk matches ALL REPOS and DATA & DATABASES domain filter'
+    matchesFilter(multiAgentProj, 'all') && matchesFilter(multiAgentProj, 'mobile_desktop'),
+    'MultiAgentDesk matches ALL REPOS and MOBILE & DESKTOP domain filter'
   );
+  if (passwordGenProj) {
+    assert(
+      matchesFilter(passwordGenProj, 'all') && matchesFilter(passwordGenProj, 'mobile_desktop'),
+      'Password-Generator-app matches ALL REPOS and MOBILE & DESKTOP domain filter'
+    );
+  }
   assert(
     matchesFilter(ros2Proj, 'all') && matchesFilter(ros2Proj, 'iot_robotics'),
     'ROS 2 matches ALL REPOS and IOT & ROBOTICS domain filter'
+  );
+  const learningSlugs = [
+    'first-web-project',
+    'all-web-deta',
+    'chronoswatchs',
+    'password-generator-app',
+    'react-all-projects',
+  ];
+  assert(
+    learningSlugs.every((slug) => importedProjects.some((p) => p.slug === slug)),
+    'All 5 learning/beginner repositories remain present in imported projects'
   );
 
   const hydratedState: PortfolioProjectsState = {
@@ -268,7 +292,7 @@ async function runFrontendTests(): Promise<void> {
   // --------------------------------------------------------
   console.log('\n4. SEO Route Config, FAQ (AEO), & Verified Testimonials Tests:');
 
-  const indexablePaths = ['/', '/about', '/projects', '/journey', '/contact'];
+  const indexablePaths = ['/', '/about', '/projects', '/journey', '/contact', '/privacy'];
   const routeTitles = new Set(indexablePaths.map((p) => ROUTE_SEO[p]?.title));
   const routeDescriptions = new Set(indexablePaths.map((p) => ROUTE_SEO[p]?.description));
   const allCanonicalPrimary = indexablePaths.every(
@@ -467,6 +491,11 @@ async function runFrontendTests(): Promise<void> {
       canonicalKey: '/contact',
       expectedSnippets: ['<form', 'azizsaddiquesaddique@gmail.com'],
     },
+    {
+      url: '/privacy',
+      canonicalKey: '/privacy',
+      expectedSnippets: ['Privacy', 'Cloudflare Turnstile', 'Resend', 'Google Gemini'],
+    },
   ];
 
   for (const testCase of validSsrCases) {
@@ -521,6 +550,7 @@ async function runFrontendTests(): Promise<void> {
   const preloadedProjectsQuery = await preloadRoutePages('/projects?tab=all');
   const preloadedJourney = await preloadRoutePages('/journey');
   const preloadedContact = await preloadRoutePages('/contact');
+  const preloadedPrivacy = await preloadRoutePages('/privacy');
   const preloadedNotFound = await preloadRoutePages('/nonexistent-ssr-check');
 
   assert(
@@ -531,8 +561,334 @@ async function runFrontendTests(): Promise<void> {
       typeof preloadedProjectsQuery.ProjectsPage === 'function' &&
       typeof preloadedJourney.JourneyPage === 'function' &&
       typeof preloadedContact.ContactPage === 'function' &&
+      typeof preloadedPrivacy.PrivacyPage === 'function' &&
       typeof preloadedNotFound.NotFoundPage === 'function',
-    'preloadRoutePages resolves expected route components for /, /about, /about/, /projects, /projects?tab=all, /journey, /contact, and 404'
+    'preloadRoutePages resolves expected route components for /, /about, /about/, /projects, /projects?tab=all, /journey, /contact, /privacy, and 404'
+  );
+
+  // --------------------------------------------------------
+  // 6. Phase 1B-B — AI Search, Crawler Policy, Catalog & Sitemap Tests
+  // --------------------------------------------------------
+  console.log('\n6. AI Search, Crawler Policy, Catalog, Sitemap & Discovery Tests:');
+
+  const publicDir = path.join(process.cwd(), 'public');
+  const robotsPath = path.join(publicDir, 'robots.txt');
+  const llmsPath = path.join(publicDir, 'llms.txt');
+  const llmsFullPath = path.join(publicDir, 'llms-full.txt');
+  const catalogPath = path.join(publicDir, 'ai-catalog.json');
+  const wellKnownCatalogPath = path.join(publicDir, '.well-known', 'ai-catalog.json');
+  const sitemapPath = path.join(publicDir, 'sitemap.xml');
+
+  const robotsContent = fs.readFileSync(robotsPath, 'utf8');
+  const robotsGroups = new Map<string, { allow: string[]; disallow: string[] }>();
+  let activeAgents: string[] = [];
+  let seenDirectiveForActive = false;
+
+  for (const rawLine of robotsContent.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const colonIdx = line.indexOf(':');
+    if (colonIdx === -1) continue;
+    const key = line.slice(0, colonIdx).trim().toLowerCase();
+    const val = line.slice(colonIdx + 1).trim();
+    if (key === 'user-agent') {
+      if (seenDirectiveForActive) {
+        activeAgents = [];
+        seenDirectiveForActive = false;
+      }
+      activeAgents.push(val);
+      if (!robotsGroups.has(val)) {
+        robotsGroups.set(val, { allow: [], disallow: [] });
+      }
+    } else if (key === 'allow' || key === 'disallow') {
+      seenDirectiveForActive = true;
+      for (const agent of activeAgents) {
+        robotsGroups.get(agent)![key].push(val);
+      }
+    }
+  }
+
+  const allowedSearchAgents = [
+    'Googlebot',
+    'Bingbot',
+    'OAI-SearchBot',
+    'ChatGPT-User',
+    'PerplexityBot',
+    'Claude-SearchBot',
+    '*',
+  ];
+  const blockedTrainingAgents = [
+    'GPTBot',
+    'Google-Extended',
+    'CCBot',
+    'ClaudeBot',
+    'Applebot-Extended',
+    'Bytespider',
+    'Meta-ExternalAgent',
+  ];
+  const protectedPublicPaths = [
+    '/',
+    '/projects',
+    '/about',
+    '/contact',
+    '/journey',
+    '/images/',
+    '/assets/',
+    '/llms.txt',
+    '/llms-full.txt',
+    '/ai-catalog.json',
+    '/sitemap.xml',
+  ];
+
+  const allowedRulesValid = allowedSearchAgents.every((agent) => {
+    const group = robotsGroups.get(agent);
+    return (
+      Boolean(group) &&
+      group!.allow.includes('/') &&
+      group!.disallow.includes('/api/') &&
+      !protectedPublicPaths.some((p) => group!.disallow.includes(p))
+    );
+  });
+  const trainingRulesValid = blockedTrainingAgents.every((agent) => {
+    const group = robotsGroups.get(agent);
+    return Boolean(group) && group!.disallow.includes('/');
+  });
+
+  assert(
+    allowedRulesValid &&
+      trainingRulesValid &&
+      robotsContent.includes(`Sitemap: ${SITE_URL}/sitemap.xml`),
+    'robots.txt allows search/AI retrieval bots + wildcard with Disallow: /api/, blocks AI training bots, and declares canonical Sitemap'
+  );
+
+  assert(
+    fs.existsSync(llmsPath) && fs.existsSync(llmsFullPath),
+    'Both public/llms.txt and public/llms-full.txt exist'
+  );
+
+  const llmsContent = fs.readFileSync(llmsPath, 'utf8');
+  const llmsFullContent = fs.readFileSync(llmsFullPath, 'utf8');
+
+  const requiredLlmsLinks = [
+    `${SITE_URL}/llms-full.txt`,
+    `${SITE_URL}/sitemap.xml`,
+    `${SITE_URL}/ai-catalog.json`,
+    `${SITE_URL}/projects`,
+    `${SITE_URL}/about`,
+    `${SITE_URL}/#faq`,
+    `${SITE_URL}/contact`,
+  ];
+  assert(
+    requiredLlmsLinks.every((link) => llmsContent.includes(link)) &&
+      llmsContent.includes('Python-for-Robotics') &&
+      llmsContent.includes('Ecoplugify-backend'),
+    'llms.txt includes required discovery/page links and accurate GitHub repository casing'
+  );
+
+  const allFaqPairsInFull = PORTFOLIO_FAQ_ITEMS.every(
+    (item) => llmsFullContent.includes(item.question) && llmsFullContent.includes(item.answer)
+  );
+  assert(
+    allFaqPairsInFull &&
+      llmsFullContent.includes('EcoPlugify') &&
+      llmsFullContent.includes('10A') &&
+      llmsFullContent.includes('HLW8012 pulse-frequency transducer') &&
+      llmsFullContent.includes('PZEM-004T') &&
+      llmsFullContent.includes('Yexon Impex Platform') &&
+      llmsFullContent.includes('Autonomous Navigation Rover') &&
+      llmsFullContent.includes('Active R&D') &&
+      llmsFullContent.includes('Automated appliance load classification') &&
+      llmsFullContent.includes('Autonomous overload trip') &&
+      llmsFullContent.includes('Offline telemetry caching') &&
+      llmsFullContent.includes('Voice assistant control') &&
+      llmsFullContent.includes('ROS 2') &&
+      !llmsFullContent.includes('250VAC') &&
+      !llmsFullContent.includes('CF/CF1/SEL') &&
+      !llmsFullContent.includes('basic appliance telemetry classification view'),
+    'llms-full.txt matches verified project specs, R&D rover status, roadmapped enhancements, and all 8 FAQ question-answer pairs'
+  );
+
+  const catalogBytes = fs.readFileSync(catalogPath);
+  const wellKnownCatalogBytes = fs.readFileSync(wellKnownCatalogPath);
+  const catalogRaw = catalogBytes.toString('utf8');
+  const sitemapContent = fs.readFileSync(sitemapPath, 'utf8');
+
+  const catalogParsed = JSON.parse(catalogRaw) as {
+    $schema?: string;
+    host?: { url?: string; documentationUrl?: string };
+    entries: Array<{ url: string; mediaType?: string }>;
+  };
+  const expectedCatalogEntries: Array<{ url: string; mediaType: string }> = [
+    { url: `${SITE_URL}/llms.txt`, mediaType: 'text/plain' },
+    { url: `${SITE_URL}/llms-full.txt`, mediaType: 'text/plain' },
+    { url: `${SITE_URL}/projects`, mediaType: 'text/html' },
+    { url: `${SITE_URL}/about`, mediaType: 'text/html' },
+    { url: `${SITE_URL}/sitemap.xml`, mediaType: 'application/xml' },
+  ];
+
+  assert(
+    Buffer.compare(catalogBytes, wellKnownCatalogBytes) === 0 &&
+      catalogParsed.$schema === undefined &&
+      catalogParsed.host?.url === `${SITE_URL}/` &&
+      catalogParsed.host?.documentationUrl === `${SITE_URL}/llms.txt` &&
+      catalogParsed.entries.length === 5 &&
+      !catalogParsed.entries.some((entry) => entry.url.includes('/api/')) &&
+      expectedCatalogEntries.every((expected) =>
+        catalogParsed.entries.some(
+          (entry) => entry.url === expected.url && entry.mediaType === expected.mediaType
+        )
+      ),
+    'ai-catalog.json and .well-known/ai-catalog.json pass Buffer byte parity, host metadata, exact 5 GET entries, and zero /api/ URLs'
+  );
+
+  const urlsetMatch = sitemapContent.match(
+    /^<\?xml version="1\.0" encoding="UTF-8"\?>\s*<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">([\s\S]*?)<\/urlset>\s*$/
+  );
+  const urlBlocks = urlsetMatch ? [...urlsetMatch[1].matchAll(/<url>([\s\S]*?)<\/url>/g)] : [];
+  const sitemapLocs = urlBlocks.map((b) => b[1].match(/<loc>([^<]+)<\/loc>/)?.[1] || '');
+  const expectedSitemapLocs = [
+    `${SITE_URL}/`,
+    `${SITE_URL}/projects`,
+    `${SITE_URL}/about`,
+    `${SITE_URL}/contact`,
+    `${SITE_URL}/journey`,
+    `${SITE_URL}/privacy`,
+  ];
+
+  assert(
+    Boolean(urlsetMatch) &&
+      urlBlocks.length === expectedSitemapLocs.length &&
+      new Set(sitemapLocs).size === expectedSitemapLocs.length &&
+      expectedSitemapLocs.every((loc) => sitemapLocs.includes(loc)),
+    'sitemap.xml parses cleanly with valid urlset/url structure and exactly 6 unique canonical routes'
+  );
+
+  const forbiddenPatterns = [
+    /\b16\s*A\b/i,
+    /\b(Humble|Jazzy|Foxy|Iron|Galactic)\b/i,
+    /\bSTM32\b/i,
+    /\bGraphQL\b/i,
+    /frontend-bay-chi-32\.vercel\.app/i,
+    /http:\/\/azizsaddique\.site/i,
+    /https?:\/\/www\.azizsaddique\.site/i,
+    /\b(Narowal|Pakistan|Pakistani|Punjab|PKT)\b/i,
+    /(\+92|03\d{2}[\s-]?\d{7})/,
+    /#UOG-CS/i,
+    /HLW8012-004T/i,
+    /(?<![-/])\bEcoplugify\b(?!-backend)/,
+  ];
+  const machineDocs = [robotsContent, llmsContent, llmsFullContent, catalogRaw, sitemapContent];
+  const hasForbiddenClaim = machineDocs.some((doc) =>
+    forbiddenPatterns.some((pattern) => pattern.test(doc))
+  );
+  assert(
+    !hasForbiddenClaim,
+    'AI search, catalog, sitemap, and robots docs contain zero forbidden or unverified claims'
+  );
+
+  const updatedIndexHtml = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+  assert(
+    updatedIndexHtml.includes(`href="${SITE_URL}/llms.txt"`) &&
+      updatedIndexHtml.includes(`href="${SITE_URL}/llms-full.txt"`),
+    'index.html includes alternate discovery links for both llms.txt and llms-full.txt'
+  );
+
+  // --------------------------------------------------------
+  // 7. Phase 1 — Production Credibility Regression Tests
+  // --------------------------------------------------------
+  console.log('\n7. Phase 1 Production Credibility Regression Tests:');
+
+  const prodDummyKey = resolveTurnstileSiteKey({
+    envSiteKey: '1x00000000000000000000AA',
+    isDev: false,
+    isProd: true,
+  });
+  const prodMissingKey = resolveTurnstileSiteKey({
+    envSiteKey: '',
+    isDev: false,
+    isProd: true,
+  });
+  const devMissingKey = resolveTurnstileSiteKey({
+    envSiteKey: '',
+    isDev: true,
+    isProd: false,
+  });
+  const prodRealKey = resolveTurnstileSiteKey({
+    envSiteKey: '0x4AAAAAAA_real_site_key_example',
+    isDev: false,
+    isProd: true,
+  });
+
+  assert(
+    isCloudflareDummySiteKey('1x00000000000000000000AA') &&
+      isCloudflareDummySiteKey('2x00000000000000000000AB') &&
+      !isCloudflareDummySiteKey('0x4AAAAAAA_real_site_key_example') &&
+      prodDummyKey.siteKey === '' &&
+      Boolean(prodDummyKey.errorMessage?.includes('rejected')) &&
+      prodMissingKey.siteKey === '' &&
+      Boolean(prodMissingKey.errorMessage) &&
+      devMissingKey.siteKey === '1x00000000000000000000AA' &&
+      devMissingKey.errorMessage === null &&
+      prodRealKey.siteKey === '0x4AAAAAAA_real_site_key_example' &&
+      prodRealKey.errorMessage === null,
+    'Turnstile site key resolver rejects dummy/empty keys in production while preserving dev fallback and real prod keys'
+  );
+
+  const contactSsr = renderServerRoute('/contact');
+  assert(
+    contactSsr.appHtml.includes(PORTFOLIO_DATA.personalInfo.email) &&
+      !contactSsr.appHtml.includes(">azizsaddique.site<"),
+    'ContactPage CHANNEL_03 renders verified email address instead of website domain'
+  );
+
+  const ecoAnnouncementHtml = renderToStaticMarkup(<EcoplugifyAppAnnouncement />);
+  assert(
+    homePageHtml.includes('PORTFOLIO NODE') &&
+      homePageHtml.includes('ACTIVE') &&
+      homePageHtml.includes('SAMPLE TELEMETRY UI') &&
+      homePageHtml.includes('ILLUSTRATIVE STREAM') &&
+      homePageHtml.includes('DEMO: 238V / 4.1A') &&
+      homePageHtml.includes('DIRECT EMAIL DISPATCH') &&
+      !homePageHtml.includes('LIVE TELEMETRY FEED') &&
+      !homePageHtml.includes('LATENCY: 12.4ms') &&
+      !homePageHtml.includes('RESPONSE TIME &lt; 24H') &&
+      ecoAnnouncementHtml.includes('MQTT Telemetry Feed') &&
+      ecoAnnouncementHtml.includes('APP INTERFACE PREVIEW') &&
+      !ecoAnnouncementHtml.includes('Sub-100ms MQTT Feed') &&
+      !ecoAnnouncementHtml.includes('LIVE CLIENT TELEMETRY'),
+    'HomePage and EcoplugifyAppAnnouncement use factual non-misleading labels instead of simulated live metrics'
+  );
+
+  const footerHtml = renderToStaticMarkup(
+    <MemoryRouter>
+      <Footer />
+    </MemoryRouter>
+  );
+  assert(
+    footerHtml.includes('OPEN FOR COLLABORATION') &&
+      footerHtml.includes('PORTFOLIO STATUS: ACTIVE') &&
+      !footerHtml.includes('ALL SYSTEMS NOMINAL') &&
+      !footerHtml.includes('TELEMETRY ACTIVE') &&
+      footerHtml.includes('aria-label="Footer navigation"') &&
+      footerHtml.includes('href="/privacy"') &&
+      footerHtml.includes('href="/about"') &&
+      footerHtml.includes('href="/projects"') &&
+      footerHtml.includes('href="/journey"') &&
+      footerHtml.includes('href="/contact"') &&
+      footerHtml.includes('href="/"'),
+    'Footer renders factual status wording and compact navigation links for all 6 routes including /privacy'
+  );
+
+  const privacySsr = renderServerRoute('/privacy');
+  assert(
+    privacySsr.appHtml.includes('Cloudflare Turnstile') &&
+      privacySsr.appHtml.includes('Resend') &&
+      privacySsr.appHtml.includes('Google Gemini API') &&
+      privacySsr.appHtml.includes('az_portfolio_projects_v2') &&
+      privacySsr.appHtml.includes('az_app_booted') &&
+      privacySsr.appHtml.includes('portfolio-theme') &&
+      !/\b(GDPR|CCPA)\b/i.test(privacySsr.appHtml),
+    'PrivacyPage discloses verified processors and storage keys with zero unsupported GDPR/CCPA claims'
   );
 
   console.log('\n========================================================');

@@ -171,12 +171,12 @@ export const ExecutionMilestones: React.FC = () => {
     const observer =
       typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(
-            ([entry]) => {
-              isNearViewport = entry.isIntersecting;
-              if (isNearViewport) scheduleUpdate();
-            },
-            { rootMargin: '200px 0px' }
-          )
+          ([entry]) => {
+            isNearViewport = entry.isIntersecting;
+            if (isNearViewport) scheduleUpdate();
+          },
+          { rootMargin: '200px 0px' }
+        )
         : null;
 
     observer?.observe(container);
@@ -297,7 +297,7 @@ export const ExecutionMilestones: React.FC = () => {
           </div>
           <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low border border-surface-container-high/60 text-outline font-mono-code text-[11px]">
             <Activity className="w-3.5 h-3.5 text-secondary animate-pulse" />
-            <span>SYSTEM_TRACE: ACTIVE</span>
+            <span>TIMELINE LOG: 2022–2026</span>
           </div>
         </div>
       </div>
@@ -356,27 +356,25 @@ export const ExecutionMilestones: React.FC = () => {
                   aria-hidden="true"
                 >
                   <div
-                    className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-all ${
-                      milestone.badgeType === 'flagship'
+                    className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-all ${milestone.badgeType === 'flagship'
                         ? 'bg-background border-2 border-secondary shadow-[0_0_18px_rgba(170,224,46,0.5)]'
                         : milestone.badgeType === 'silver'
-                        ? 'bg-background border-2 border-slate-300 shadow-[0_0_16px_rgba(226,232,240,0.4)]'
-                        : milestone.badgeType === 'active'
-                        ? 'bg-background border-2 border-[#38bdf8] shadow-[0_0_18px_rgba(56,189,248,0.5)]'
-                        : 'bg-background border border-surface-container-highest shadow-sm'
-                    }`}
+                          ? 'bg-background border-2 border-slate-300 shadow-[0_0_16px_rgba(226,232,240,0.4)]'
+                          : milestone.badgeType === 'active'
+                            ? 'bg-background border-2 border-[#38bdf8] shadow-[0_0_18px_rgba(56,189,248,0.5)]'
+                            : 'bg-background border border-surface-container-highest shadow-sm'
+                      }`}
                   >
                     {/* Inner glowing pip or pulse */}
                     <div
-                      className={`w-2.5 h-2.5 rounded-full ${
-                        milestone.badgeType === 'flagship'
+                      className={`w-2.5 h-2.5 rounded-full ${milestone.badgeType === 'flagship'
                           ? 'bg-secondary animate-pulse'
                           : milestone.badgeType === 'silver'
-                          ? 'bg-slate-200'
-                          : milestone.badgeType === 'active'
-                          ? 'bg-[#38bdf8] animate-ping'
-                          : 'bg-outline-variant'
-                      }`}
+                            ? 'bg-slate-200'
+                            : milestone.badgeType === 'active'
+                              ? 'bg-[#38bdf8] animate-ping'
+                              : 'bg-outline-variant'
+                        }`}
                     />
                     {/* Technical sequence identifier overlay */}
                     <span className="absolute -bottom-5 font-mono-label text-[9px] text-outline font-bold tracking-widest uppercase">
@@ -391,26 +389,24 @@ export const ExecutionMilestones: React.FC = () => {
                   aria-hidden="true"
                 >
                   <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center border-2 ${
-                      milestone.badgeType === 'flagship'
+                    className={`w-7 h-7 rounded-full flex items-center justify-center border-2 ${milestone.badgeType === 'flagship'
                         ? 'bg-surface-container-lowest border-secondary shadow-[0_0_12px_rgba(170,224,46,0.6)]'
                         : milestone.badgeType === 'silver'
-                        ? 'bg-surface-container-lowest border-slate-300 shadow-[0_0_12px_rgba(226,232,240,0.4)]'
-                        : milestone.badgeType === 'active'
-                        ? 'bg-surface-container-lowest border-[#38bdf8] shadow-[0_0_14px_rgba(56,189,248,0.6)]'
-                        : 'bg-surface-container-lowest border-surface-container-highest'
-                    }`}
+                          ? 'bg-surface-container-lowest border-slate-300 shadow-[0_0_12px_rgba(226,232,240,0.4)]'
+                          : milestone.badgeType === 'active'
+                            ? 'bg-surface-container-lowest border-[#38bdf8] shadow-[0_0_14px_rgba(56,189,248,0.6)]'
+                            : 'bg-surface-container-lowest border-surface-container-highest'
+                      }`}
                   >
                     <div
-                      className={`w-2 h-2 rounded-full ${
-                        milestone.badgeType === 'flagship'
+                      className={`w-2 h-2 rounded-full ${milestone.badgeType === 'flagship'
                           ? 'bg-secondary animate-pulse'
                           : milestone.badgeType === 'silver'
-                          ? 'bg-slate-200'
-                          : milestone.badgeType === 'active'
-                          ? 'bg-[#38bdf8] animate-ping'
-                          : 'bg-outline-variant'
-                      }`}
+                            ? 'bg-slate-200'
+                            : milestone.badgeType === 'active'
+                              ? 'bg-[#38bdf8] animate-ping'
+                              : 'bg-outline-variant'
+                        }`}
                     />
                   </div>
                 </div>
@@ -419,9 +415,8 @@ export const ExecutionMilestones: React.FC = () => {
                 <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-space-md lg:gap-12 items-center">
                   {/* LEFT WING (Col 1-5 on Desktop) */}
                   <div
-                    className={`lg:col-span-5 flex flex-col ${
-                      isEven ? 'lg:order-2 lg:col-start-8' : 'lg:order-1'
-                    } pl-10 sm:pl-14 lg:pl-0`}
+                    className={`lg:col-span-5 flex flex-col ${isEven ? 'lg:order-2 lg:col-start-8' : 'lg:order-1'
+                      } pl-10 sm:pl-14 lg:pl-0`}
                   >
                     <div
                       ref={(el) => {
@@ -440,29 +435,27 @@ export const ExecutionMilestones: React.FC = () => {
                             : 'opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1), transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), border-color 300ms ease, box-shadow 300ms ease, background-color 300ms ease',
                         willChange: isCardVisible || shouldReduceMotion ? 'auto' : 'opacity, transform',
                       }}
-                      className={`group relative rounded-xl p-4 sm:p-space-lg transition-all duration-300 ${
-                        milestone.badgeType === 'flagship'
+                      className={`group relative rounded-xl p-4 sm:p-space-lg transition-all duration-300 ${milestone.badgeType === 'flagship'
                           ? 'bg-surface-container-low/95 border-2 border-secondary/50 shadow-[0_0_35px_rgba(170,224,46,0.12)] hover:border-secondary hover:shadow-[0_0_45px_rgba(170,224,46,0.22)]'
                           : milestone.badgeType === 'silver'
-                          ? 'bg-surface-container-low/95 border-2 border-slate-300/40 shadow-[0_0_30px_rgba(226,232,240,0.1)] hover:border-slate-200 hover:shadow-[0_0_40px_rgba(226,232,240,0.18)]'
-                          : milestone.badgeType === 'active'
-                          ? 'bg-surface-container-low/95 border-2 border-[#38bdf8]/50 shadow-[0_0_35px_rgba(56,189,248,0.12)] hover:border-[#38bdf8] hover:shadow-[0_0_45px_rgba(56,189,248,0.2)]'
-                          : 'bg-surface-container-low/90 border border-surface-container-high/60 hover:border-surface-container-highest shadow-sm hover:bg-surface-container-low'
-                      }`}
+                            ? 'bg-surface-container-low/95 border-2 border-slate-300/40 shadow-[0_0_30px_rgba(226,232,240,0.1)] hover:border-slate-200 hover:shadow-[0_0_40px_rgba(226,232,240,0.18)]'
+                            : milestone.badgeType === 'active'
+                              ? 'bg-surface-container-low/95 border-2 border-[#38bdf8]/50 shadow-[0_0_35px_rgba(56,189,248,0.12)] hover:border-[#38bdf8] hover:shadow-[0_0_45px_rgba(56,189,248,0.2)]'
+                              : 'bg-surface-container-low/90 border border-surface-container-high/60 hover:border-surface-container-highest shadow-sm hover:bg-surface-container-low'
+                        }`}
                     >
                       {/* Top Circuit Tech Coordinate Bar */}
                       <div className="flex items-center justify-between pb-2 mb-space-sm border-b border-surface-container-high/40 text-outline font-mono-code text-[10px] sm:text-[11px]">
                         <span className="flex items-center gap-1.5 text-on-surface-variant font-medium">
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              milestone.badgeType === 'flagship'
+                            className={`w-1.5 h-1.5 rounded-full ${milestone.badgeType === 'flagship'
                                 ? 'bg-secondary animate-pulse'
                                 : milestone.badgeType === 'silver'
-                                ? 'bg-slate-300'
-                                : milestone.badgeType === 'active'
-                                ? 'bg-[#38bdf8] animate-ping'
-                                : 'bg-outline'
-                            }`}
+                                  ? 'bg-slate-300'
+                                  : milestone.badgeType === 'active'
+                                    ? 'bg-[#38bdf8] animate-ping'
+                                    : 'bg-outline'
+                              }`}
                           />
                           <span>{milestone.coordinates}</span>
                         </span>
@@ -476,15 +469,14 @@ export const ExecutionMilestones: React.FC = () => {
                         <div className="flex flex-wrap items-center justify-between gap-space-xs">
                           <div className="flex items-baseline gap-2">
                             <span
-                              className={`font-mono-metric text-xl sm:text-2xl font-bold ${
-                                milestone.badgeType === 'flagship'
+                              className={`font-mono-metric text-xl sm:text-2xl font-bold ${milestone.badgeType === 'flagship'
                                   ? 'text-secondary drop-shadow-[0_0_12px_rgba(170,224,46,0.3)]'
                                   : milestone.badgeType === 'silver'
-                                  ? 'text-slate-100 drop-shadow-[0_0_12px_rgba(226,232,240,0.25)]'
-                                  : milestone.badgeType === 'active'
-                                  ? 'text-[#38bdf8] drop-shadow-[0_0_12px_rgba(56,189,248,0.3)]'
-                                  : 'text-secondary'
-                              }`}
+                                    ? 'text-slate-100 drop-shadow-[0_0_12px_rgba(226,232,240,0.25)]'
+                                    : milestone.badgeType === 'active'
+                                      ? 'text-[#38bdf8] drop-shadow-[0_0_12px_rgba(56,189,248,0.3)]'
+                                      : 'text-secondary'
+                                }`}
                             >
                               {milestone.year}
                             </span>
@@ -495,15 +487,14 @@ export const ExecutionMilestones: React.FC = () => {
 
                           {/* Dynamic Badge */}
                           <div
-                            className={`px-2.5 py-1 rounded font-mono-label text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase flex items-center gap-1.5 ${
-                              milestone.badgeType === 'flagship'
+                            className={`px-2.5 py-1 rounded font-mono-label text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase flex items-center gap-1.5 ${milestone.badgeType === 'flagship'
                                 ? 'bg-secondary text-on-secondary shadow-sm'
                                 : milestone.badgeType === 'silver'
-                                ? 'bg-gradient-to-r from-slate-200 to-slate-400 text-slate-950 font-bold shadow-sm'
-                                : milestone.badgeType === 'active'
-                                ? 'bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/40 animate-pulse'
-                                : 'bg-surface-container-high text-on-surface-variant'
-                            }`}
+                                  ? 'bg-gradient-to-r from-slate-200 to-slate-400 text-slate-950 font-bold shadow-sm'
+                                  : milestone.badgeType === 'active'
+                                    ? 'bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/40 animate-pulse'
+                                    : 'bg-surface-container-high text-on-surface-variant'
+                              }`}
                           >
                             <IconComponent className="w-3.5 h-3.5 shrink-0" />
                             <span>{milestone.badge}</span>
@@ -618,15 +609,14 @@ export const ExecutionMilestones: React.FC = () => {
                                   ? 'none'
                                   : `opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1) ${0.15 + tagIndex * 0.05}s, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) ${0.15 + tagIndex * 0.05}s, background-color 150ms ease, color 150ms ease, border-color 150ms ease`,
                             }}
-                            className={`font-mono-label text-[11px] sm:text-mono-label px-2.5 py-1 rounded transition-colors ${
-                              milestone.badgeType === 'flagship'
+                            className={`font-mono-label text-[11px] sm:text-mono-label px-2.5 py-1 rounded transition-colors ${milestone.badgeType === 'flagship'
                                 ? 'bg-secondary/10 border border-secondary/25 text-secondary font-semibold hover:bg-secondary/20'
                                 : milestone.badgeType === 'silver'
-                                ? 'bg-slate-300/10 border border-slate-300/25 text-slate-200 font-medium hover:bg-slate-300/20'
-                                : milestone.badgeType === 'active'
-                                ? 'bg-[#38bdf8]/10 border border-[#38bdf8]/25 text-[#38bdf8] font-medium hover:bg-[#38bdf8]/20'
-                                : 'bg-surface-container-highest text-primary font-medium hover:bg-surface-container-high'
-                            }`}
+                                  ? 'bg-slate-300/10 border border-slate-300/25 text-slate-200 font-medium hover:bg-slate-300/20'
+                                  : milestone.badgeType === 'active'
+                                    ? 'bg-[#38bdf8]/10 border border-[#38bdf8]/25 text-[#38bdf8] font-medium hover:bg-[#38bdf8]/20'
+                                    : 'bg-surface-container-highest text-primary font-medium hover:bg-surface-container-high'
+                              }`}
                           >
                             {tag}
                           </span>
@@ -637,9 +627,8 @@ export const ExecutionMilestones: React.FC = () => {
 
                   {/* RIGHT WING (Col 8-12 on Desktop) - Empty spacer to enforce clean alternating layout */}
                   <div
-                    className={`hidden lg:block lg:col-span-5 ${
-                      isEven ? 'lg:order-1 lg:col-start-1 text-right' : 'lg:order-2 text-left'
-                    }`}
+                    className={`hidden lg:block lg:col-span-5 ${isEven ? 'lg:order-1 lg:col-start-1 text-right' : 'lg:order-2 text-left'
+                      }`}
                     aria-hidden="true"
                   >
                     {/* Architectural Milestone Timestamp Pillar */}

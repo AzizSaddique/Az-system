@@ -75,17 +75,17 @@
     font-family: 'Geist', sans-serif;
     transition: background-color 0.25s ease, color 0.25s ease;
     /* Use clip to prevent horizontal overflow without creating a nested vertical scroll container */
-    overflow-x: clip;
+    overflow-x: clip;  scroll-behavior: smooth;  scroll-padding-top: 88px;
   }
 }
 
-/* Hide scrollbar according to original Stitch design specs */
+/* Thin styled scrollbar (secondary thumb, transparent track) */
 ::-webkit-scrollbar {
-  display: none;
+  width: 10px; height: 10px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgb(var(--color-secondary)); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; } ::-webkit-scrollbar-corner {
 }
 * {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  -ms-overflow-style: auto;
+  scrollbar-width: thin; scrollbar-color: rgb(var(--color-secondary)) transparent;
 }
 
 /* Background Technical Grid */
@@ -98,8 +98,8 @@
 
 /* High-contrast focus visibility for keyboard accessibility */
 :focus-visible {
-  outline: 2px solid rgb(var(--color-secondary));
-  outline-offset: 2px;
+  outline: none; box-shadow: 0 0 0 2px rgb(var(--color-surface)), 0 0 0 4px rgb(var(--color-secondary));
+  
 }
 
 /* Polished Staggered Hero Section Transitions (180-450ms) */
@@ -308,7 +308,7 @@
 }
 
 /* Respect user accessibility motion preferences */
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) { html, body { scroll-behavior: auto; }
   .animate-hero-1,
   .animate-hero-2,
   .animate-hero-3,

@@ -70,6 +70,16 @@ export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
     breadcrumbName: 'Contact',
     pageType: 'ContactPage',
   },
+  '/privacy': {
+    path: '/privacy',
+    title: 'Privacy Policy | Muhammad Aziz Saddique',
+    description:
+      'Privacy policy explaining contact form dispatch, Cloudflare Turnstile verification, Resend email delivery, Google Gemini AI assistant processing, rate limiting, and browser storage on azizsaddique.site.',
+    canonicalUrl: `${SITE_URL}/privacy`,
+    robots: 'index, follow',
+    breadcrumbName: 'Privacy Policy',
+    pageType: 'WebPage',
+  },
 };
 
 export const NOT_FOUND_SEO: RouteSeoConfig = {

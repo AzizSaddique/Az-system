@@ -11,6 +11,7 @@ import {
   ProjectThumbnailModel,
   ThumbnailVariant,
 } from '../models/ProjectThumbnail.js';
+import { normalizeTags } from './repoAnalyzer.js';
 
 export interface ProcessedVariantBuffer {
   buffer: Buffer;
@@ -106,7 +107,11 @@ const normalizeRecord = (raw: any): ProjectRecord => {
       generatedAt: toIsoString(thumb.generatedAt),
       lastVerifiedAt: toIsoString(thumb.lastVerifiedAt),
     },
-    tags: Array.isArray(raw.tags) ? raw.tags : [],
+    tags: Array.isArray(raw.tags)
+      ? raw.isCurated
+        ? raw.tags
+        : normalizeTags(raw.tags, 8)
+      : [],
     metrics: Array.isArray(raw.metrics) ? raw.metrics : [],
     highlights: Array.isArray(raw.highlights) ? raw.highlights : [],
     architectureDetails: Array.isArray(raw.architectureDetails) ? raw.architectureDetails : undefined,
@@ -146,6 +151,74 @@ const sortProjects = (projects: ProjectRecord[]): ProjectRecord[] => {
     if (bPush !== aPush) return bPush - aPush;
     return a.title.localeCompare(b.title);
   });
+};
+
+const buildCuratedMetadataFields = (curated: ProjectRecord) => ({
+  title: curated.title,
+  subtitle: curated.subtitle,
+  category: curated.category,
+  domain: curated.domain,
+  badge: curated.badge,
+  period: curated.period,
+  summary: curated.summary,
+  fullDescription: curated.fullDescription,
+  tags: curated.tags,
+  metrics: curated.metrics,
+  highlights: curated.highlights,
+  architectureDetails: curated.architectureDetails,
+  supervisor: curated.supervisor,
+  institution: curated.institution,
+  achievement: curated.achievement,
+  demoUrl: curated.demoUrl,
+  repoUrl: curated.repoUrl,
+  repoFullName: curated.repoFullName,
+  displayOrder: curated.displayOrder,
+  isCurated: true,
+});
+
+const mergeCuratedMetadata = (
+  existing: ProjectRecord,
+  curated: ProjectRecord
+): { merged: ProjectRecord; changed: boolean } => {
+  const metadata = buildCuratedMetadataFields(curated);
+  const manualLocked = Boolean(existing.thumbnail.isManual || existing.thumbnail.source === 'manual');
+  const merged = normalizeRecord({
+    ...existing,
+    ...metadata,
+    githubId: existing.githubId,
+    githubMeta: existing.githubMeta,
+    imageUrl: manualLocked ? existing.imageUrl : curated.imageUrl,
+    thumbnail: manualLocked ? existing.thumbnail : curated.thumbnail,
+  });
+
+  const comparableKeys: Array<keyof typeof metadata> = [
+    'title',
+    'subtitle',
+    'category',
+    'domain',
+    'badge',
+    'period',
+    'summary',
+    'fullDescription',
+    'tags',
+    'metrics',
+    'highlights',
+    'architectureDetails',
+    'supervisor',
+    'institution',
+    'achievement',
+    'demoUrl',
+    'repoUrl',
+    'repoFullName',
+    'displayOrder',
+    'isCurated',
+  ];
+
+  const changed = comparableKeys.some(
+    (key) => JSON.stringify(existing[key]) !== JSON.stringify(merged[key])
+  );
+
+  return { merged, changed };
 };
 
 export class ProjectStore {
@@ -226,11 +299,19 @@ export class ProjectStore {
       const bySlug = new Map<string, ProjectRecord>(diskProjects.map((p) => [p.slug, p]));
 
       let diskChanged = false;
+      const curatedSlugs = new Set<string>();
       for (const curated of CURATED_PROJECTS) {
+        curatedSlugs.add(curated.slug);
         const existing = bySlug.get(curated.slug);
         if (!existing) {
           bySlug.set(curated.slug, normalizeRecord(curated));
           diskChanged = true;
+        } else {
+          const { merged, changed } = mergeCuratedMetadata(existing, curated);
+          if (changed) {
+            bySlug.set(curated.slug, merged);
+            diskChanged = true;
+          }
         }
       }
 
@@ -239,7 +320,26 @@ export class ProjectStore {
       }
 
       if (isDatabaseConnected()) {
+        for (const curated of CURATED_PROJECTS) {
+          const normalizedCurated = normalizeRecord(curated);
+          const metadata = buildCuratedMetadataFields(normalizedCurated);
+          await ProjectModel.updateOne(
+            { slug: normalizedCurated.slug },
+            {
+              $set: metadata,
+              $setOnInsert: {
+                id: normalizedCurated.id,
+                slug: normalizedCurated.slug,
+                imageUrl: normalizedCurated.imageUrl,
+                thumbnail: normalizedCurated.thumbnail,
+              },
+            },
+            { upsert: true }
+          );
+        }
+
         for (const record of bySlug.values()) {
+          if (curatedSlugs.has(record.slug)) continue;
           await ProjectModel.updateOne(
             { slug: record.slug },
             { $setOnInsert: record },

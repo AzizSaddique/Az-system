@@ -59,6 +59,9 @@ export default defineConfig({
           return undefined;
         },
         assetFileNames: (assetInfo) => {
+          if (assetInfo.name === 'M.AZIZ SADDQIUE CV.pdf') {
+            return 'assets/Muhammad-Aziz-Saddique-Resume-[hash][extname]';
+          }
           if (assetInfo.name && /\.(woff|woff2)$/.test(assetInfo.name)) {
             return 'assets/fonts/[name][extname]';
           }

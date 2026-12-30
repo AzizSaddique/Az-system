@@ -304,6 +304,10 @@ export const HomePage: React.FC = () => {
                 <span>Explore My Work</span>
                 <ArrowDownward className="text-[18px] transition-transform duration-200 group-hover:translate-y-0.5" />
               </a>
+              <Link to="/voice-agent" className="w-full sm:w-auto justify-center px-space-lg py-space-sm rounded-lg bg-secondary text-on-secondary font-mono-code text-mono-code font-bold shadow-md hover:bg-secondary-fixed transition-all flex items-center gap-space-xs min-h-[44px] btn-micro group">
+                <span>Try My Voice Agent</span>
+                <ArrowDownward className="text-[18px] transition-transform duration-200 group-hover:translate-y-0.5" />
+              </Link>
               <Link
                 to="/contact"
                 className="w-full sm:w-auto justify-center px-space-lg py-space-sm rounded-lg bg-surface-container-high text-on-surface hover:text-secondary font-mono-code text-mono-code transition-colors flex items-center gap-space-xs min-h-[44px] btn-micro group"
@@ -325,9 +329,9 @@ export const HomePage: React.FC = () => {
             {/* Micro Telemetry Ticker */}
             <div className="animate-hero-5 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-space-sm pt-space-md max-w-lg">
               <div className="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-0.5">
-                <span className="font-mono-label text-[10px] sm:text-mono-label text-outline">NODE STATUS</span>
+                <span className="font-mono-label text-[10px] sm:text-mono-label text-outline">PORTFOLIO NODE</span>
                 <span className="font-mono-code text-xs sm:text-mono-code font-bold text-on-surface flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary" /> 100% ONLINE
+                  <span className="w-1.5 h-1.5 rounded-full bg-secondary" /> ACTIVE
                 </span>
               </div>
               <div className="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-0.5">
@@ -348,13 +352,13 @@ export const HomePage: React.FC = () => {
               <div className="flex items-center justify-between pb-space-xs text-[11px] sm:text-mono-label">
                 <div className="flex items-center gap-space-xs font-mono-label text-secondary">
                   <Sensors className="text-[14px]" />
-                  <span>LIVE TELEMETRY FEED</span>
+                  <span>SAMPLE TELEMETRY UI</span>
                 </div>
-                <span className="font-mono-label text-outline">LATENCY: 12.4ms</span>
+                <span className="font-mono-label text-outline">ILLUSTRATIVE STREAM</span>
               </div>
               <div className="flex items-center justify-between bg-surface-container-lowest/80 p-space-xs rounded-lg px-2 sm:px-space-sm font-mono-code text-[11px] sm:text-mono-code gap-2">
                 <span className="text-on-surface-variant truncate">ESP32_SOCKET_01</span>
-                <span className="text-secondary font-bold whitespace-nowrap">ACTIVE (238V/4.1A)</span>
+                <span className="text-secondary font-bold whitespace-nowrap">DEMO: 238V / 4.1A</span>
               </div>
               <TelemetryWaveform />
             </div>
@@ -740,7 +744,7 @@ export const HomePage: React.FC = () => {
               </a>
             </div>
             <div className="pt-space-md font-mono-label text-[11px] sm:text-mono-label text-outline flex flex-wrap items-center justify-center gap-2 sm:gap-space-md">
-              <span>RESPONSE TIME &lt; 24H</span>
+              <span>DIRECT EMAIL DISPATCH</span>
               <span className="hidden sm:inline">•</span>
               <span>ENCRYPTED DIRECT CHANNEL</span>
             </div>

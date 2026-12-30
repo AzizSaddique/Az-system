@@ -162,7 +162,7 @@ export const AiChatWidget: React.FC<AiChatWidgetProps> = ({ defaultOpen = false,
             onClick={() => setIsOpen(true)}
             aria-label="Open AI Portfolio Assistant"
             aria-expanded={isOpen}
-            className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-50 group flex items-center gap-2.5 px-4 py-3 rounded-full bg-surface-container-high/90 hover:bg-surface-container-highest backdrop-blur-xl border border-secondary/50 text-on-surface shadow-[0_4px_24px_rgba(0,0,0,0.4)] hover:shadow-[0_0_24px_rgba(170,224,46,0.35)] transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+            className="fixed bottom-24 right-4 lg:bottom-6 lg:right-6 z-50 group flex items-center gap-2.5 px-4 py-3 rounded-full bg-surface-container-high/95 hover:bg-surface-container-highest border border-secondary/50 text-on-surface shadow-2xl hover:shadow-[0_0_24px_rgba(170,224,46,0.35)] transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
           >
             <div className="relative flex items-center justify-center">
               <span className="w-2.5 h-2.5 rounded-full bg-secondary animate-ping absolute -top-0.5 -right-0.5 opacity-75" />
@@ -170,7 +170,8 @@ export const AiChatWidget: React.FC<AiChatWidgetProps> = ({ defaultOpen = false,
               <Bot className="w-5 h-5 text-secondary group-hover:scale-110 transition-transform" />
             </div>
             <div className="flex flex-col text-left">
-              <span className="font-mono-code text-[9px] text-outline leading-tight hidden sm:inline">
+              <span className="font-sans font-semibold tracking-tight text-sm leading-tight">Aziz AI Assistant</span>
+          <span className="font-mono-code text-[9px] text-secondary leading-tight hidden sm:inline">
                 ONLINE
               </span>
             </div>
@@ -188,10 +189,10 @@ export const AiChatWidget: React.FC<AiChatWidgetProps> = ({ defaultOpen = false,
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-20 right-3 left-3 sm:left-auto sm:right-4 sm:w-[420px] lg:bottom-6 lg:right-6 h-[540px] max-h-[calc(100vh-140px)] lg:max-h-[620px] z-50 flex flex-col rounded-2xl bg-surface-container-lowest/95 backdrop-blur-2xl border border-outline-variant/30 shadow-[0_12px_48px_rgba(0,0,0,0.6)] overflow-hidden"
+            className="fixed bottom-24 right-3 left-3 sm:left-auto sm:right-4 sm:w-[420px] sm:max-w-[calc(100vw-2rem)] lg:bottom-6 lg:right-6 h-[540px] max-h-[calc(100dvh-8rem)] lg:max-h-[620px] z-50 flex flex-col rounded-3xl bg-surface-container-lowest/95 backdrop-blur-none border border-secondary/30 shadow-2xl overflow-hidden"
           >
             {/* Header */}
-            <div className="p-3.5 sm:p-4 bg-surface-container-low/90 border-b border-outline-variant/20 flex items-center justify-between gap-2 shrink-0">
+            <div className="p-3.5 sm:p-4 bg-gradient-to-r from-secondary/20 via-surface-container-low/90 to-surface-container-low/90 border-b border-outline-variant/20 flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 rounded-lg bg-surface-container-high border border-secondary/30 flex items-center justify-center shrink-0 text-secondary">
                   <Bot className="w-4 h-4" />
@@ -199,12 +200,12 @@ export const AiChatWidget: React.FC<AiChatWidgetProps> = ({ defaultOpen = false,
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse shrink-0" />
-                    <span className="font-mono-label text-xs sm:text-mono-label font-bold text-secondary tracking-widest truncate">
-                      AZ // ASSISTANT
+                    <span className="font-sans font-semibold tracking-tight text-sm text-on-surface truncate">
+                      Aziz AI Assistant
                     </span>
                   </div>
-                  <span className="font-mono-code text-[10px] text-outline truncate">
-                    PORTFOLIO_INTELLIGENCE
+                  <span className="text-[11px] text-on-surface-variant truncate">
+                    Online · replies instantly
                   </span>
                 </div>
               </div>
@@ -214,7 +215,7 @@ export const AiChatWidget: React.FC<AiChatWidgetProps> = ({ defaultOpen = false,
                   onClick={handleClearHistory}
                   title="Clear conversation history"
                   aria-label="Clear conversation history"
-                  className="p-1.5 rounded-lg text-outline hover:text-secondary hover:bg-surface-container transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-secondary btn-micro active:scale-95"
+                  className="p-2 rounded-full border border-outline-variant/30 bg-surface/60 text-outline hover:text-secondary hover:bg-surface-container transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-secondary btn-micro active:scale-95"
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>
@@ -222,14 +223,15 @@ export const AiChatWidget: React.FC<AiChatWidgetProps> = ({ defaultOpen = false,
                   onClick={handleClose}
                   title="Close assistant"
                   aria-label="Close assistant window"
-                  className="p-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-secondary btn-micro active:scale-95"
+                  className="p-2 rounded-full border border-outline-variant/30 bg-surface/60 text-outline hover:text-on-surface hover:bg-surface-container transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-secondary btn-micro active:scale-95"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* Quick Prompts Strip (Visible on start or whenever history is short) */}
+            <div className="px-4 pt-3 shrink-0"><a href="/voice-agent" className="flex w-full items-center justify-center rounded-xl bg-secondary px-4 py-2.5 text-sm font-semibold text-on-secondary shadow-md transition-opacity hover:opacity-90">Try my Voice Agent →</a></div>
+      {/* Quick Prompts Strip (Visible on start or whenever history is short) */}
             {messages.length <= 1 && (
               <div className="p-2.5 bg-surface-container/50 border-b border-outline-variant/10 shrink-0">
                 <span className="block font-mono-label text-[9px] uppercase tracking-wider text-outline mb-1.5 px-1">
@@ -258,8 +260,8 @@ export const AiChatWidget: React.FC<AiChatWidgetProps> = ({ defaultOpen = false,
                   className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'
                     }`}
                 >
-                  <span className="font-mono-label text-[9px] tracking-wider uppercase mb-1 text-outline px-1">
-                    {msg.role === 'user' ? 'TRANSMITTER // USER' : 'AZ_ASSISTANT'}
+                  <span className="text-[10px] font-medium mb-1 text-outline px-1">
+                    {msg.role === 'user' ? 'You' : 'Aziz AI'}
                   </span>
                   <div
                     className={`max-w-[92%] sm:max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-body-sm leading-relaxed overflow-hidden ${msg.role === 'user'
@@ -318,21 +320,30 @@ export const AiChatWidget: React.FC<AiChatWidgetProps> = ({ defaultOpen = false,
 
             {/* Input Area */}
             <div className="p-3 bg-surface-container-low/90 border-t border-outline-variant/20 shrink-0">
-              <div className="relative flex flex-col">
+              <div>
+        <div className="flex items-center gap-2 rounded-3xl border border-transparent bg-surface-container px-2 py-1.5 transition-colors focus-within:bg-surface-container-high focus-within:border-secondary/40">
                 <textarea
                   ref={inputRef}
-                  rows={2}
+                  rows={1}
                   value={inputMessage}
                   maxLength={1000}
                   onChange={(e) => setInputMessage(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="Ask about EcoPlugify, ROS 2, or skills... (Enter to send)"
+                  placeholder="Ask about my work…"
                   disabled={isLoading}
                   aria-label="Message to AI assistant"
-                  className="w-full pl-3 pr-10 py-2 rounded-xl bg-surface-container text-on-surface placeholder:text-outline/60 font-body-regular text-xs sm:text-body-sm focus:bg-surface-container-high focus:outline-none resize-none transition-colors border border-transparent focus:border-secondary/40"
+                  className="flex-1 min-w-0 bg-transparent border-0 outline-none focus:outline-none focus:ring-0 focus:shadow-none resize-none pl-2 text-on-surface placeholder:text-outline/60 font-body-regular text-xs sm:text-body-sm"
                 />
+                  <button
+                    onClick={() => handleSendMessage()}
+                    disabled={!inputMessage.trim() || isLoading}
+                    aria-label="Send message"
+                    className="shrink-0 p-2.5 rounded-full bg-secondary shadow-md text-on-secondary hover:brightness-110 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none btn-micro"
+                  >
+                    <Send className="w-4 h-4" />
+                  </button>
 
-                <div className="flex items-center justify-between mt-1.5 px-1">
+                </div>        <div className="flex items-center justify-between mt-1.5 px-1">
                   <div className="flex items-center gap-1.5 text-[9px] font-mono-code text-outline">
                     <span className={inputMessage.length > 900 ? 'text-error font-bold' : ''}>
                       {inputMessage.length}/1000
@@ -341,14 +352,6 @@ export const AiChatWidget: React.FC<AiChatWidgetProps> = ({ defaultOpen = false,
                     <span>Shift+Enter for newline</span>
                   </div>
 
-                  <button
-                    onClick={() => handleSendMessage()}
-                    disabled={!inputMessage.trim() || isLoading}
-                    aria-label="Send message"
-                    className="p-1.5 rounded-lg bg-secondary text-on-secondary hover:brightness-110 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none btn-micro"
-                  >
-                    <Send className="w-4 h-4" />
-                  </button>
                 </div>
               </div>
 

@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { label: 'Projects', to: '/projects' },
   { label: 'Journey', to: '/journey' },
   { label: 'Contact', to: '/contact' },
+  { label: 'Voice Agent', to: '/voice-agent' },
 ];
 
 export const Navbar: React.FC = () => {
@@ -57,7 +58,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-center p-2 sm:p-space-sm md:p-space-md">
-      <div className="h-16 sm:h-20 max-w-[1200px] w-full mx-auto px-3 sm:px-space-md flex items-center justify-between rounded-full bg-surface-container-lowest/85 backdrop-blur-xl shadow-[0_4px_20px_rgba(0,0,0,0.35)] border border-outline-variant/30 relative">
+      <div className="h-16 sm:h-20 max-w-[1200px] w-full mx-auto px-3 sm:px-space-md flex items-center justify-between rounded-full bg-surface-container-lowest/95 shadow-[0_4px_20px_rgba(0,0,0,0.35)] border border-outline-variant/30 relative">
 
         {/* Logo Branding */}
         <div className="flex items-center gap-space-sm sm:gap-space-md">
@@ -194,7 +195,7 @@ export const Navbar: React.FC = () => {
                 ref={profileMenuRef}
                 role="menu"
                 aria-label="Profile actions"
-                className="absolute right-0 top-full mt-3 w-[290px] sm:w-[320px] rounded-2xl bg-surface-container-lowest/95 backdrop-blur-2xl border border-outline-variant/40 shadow-2xl p-space-md z-50 flex flex-col gap-space-sm origin-top-right animate-dropdown-in"
+                className="absolute right-0 top-full mt-3 w-[290px] sm:w-[320px] rounded-2xl bg-surface-container-lowest/95 border border-outline-variant/40 shadow-2xl p-space-md z-50 flex flex-col gap-space-sm origin-top-right animate-dropdown-in"
               >
                   {/* Profile Identity Card */}
                   <div className="flex items-center gap-space-sm pb-space-sm border-b border-outline-variant/20">

@@ -16,6 +16,7 @@ const PRERENDER_ROUTES = [
   { url: '/projects', outFile: path.join(distDir, 'projects', 'index.html') },
   { url: '/journey', outFile: path.join(distDir, 'journey', 'index.html') },
   { url: '/contact', outFile: path.join(distDir, 'contact', 'index.html') },
+  { url: '/privacy', outFile: path.join(distDir, 'privacy', 'index.html') },
   { url: '/404', outFile: path.join(distDir, '404.html') },
 ];
 
@@ -197,6 +198,9 @@ async function runPrerender() {
         rollupOptions: {
           output: {
             assetFileNames: (assetInfo) => {
+              if (assetInfo.name === 'M.AZIZ SADDQIUE CV.pdf') {
+                return 'assets/Muhammad-Aziz-Saddique-Resume-[hash][extname]';
+              }
               if (assetInfo.name && /\.(woff|woff2)$/.test(assetInfo.name)) {
                 return 'assets/fonts/[name][extname]';
               }

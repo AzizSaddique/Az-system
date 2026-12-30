@@ -14,6 +14,7 @@ import {
 import { ProjectStore } from '../services/projectStore.js';
 import {
   analyzeRepositoryContext,
+  normalizeTags,
   RepoAiAnalyzerService,
 } from '../services/repoAnalyzer.js';
 import {
@@ -238,6 +239,116 @@ async function runTests() {
       promptText.includes('NOT a product UI') &&
         promptText.includes('Do NOT draw any fake application screenshots'),
       'Generated prompt strictly forbids fake UI screenshots, browser chrome, and text'
+    );
+
+    // 2b: Project data quality — tag normalization, domain accuracy, boilerplate filtering
+    const normalizedSql = normalizeTags(['TSQL', 'SQL / T-SQL', 'sql', 'Database']);
+    assert(
+      normalizedSql.length === 2 &&
+        normalizedSql.includes('SQL / T-SQL') &&
+        normalizedSql.includes('Database'),
+      'normalizeTags merges TSQL, SQL, and SQL / T-SQL into a single canonical label'
+    );
+
+    const normalizedRn = normalizeTags(['react-native', 'React Native', 'typescript', 'TypeScript', 'custom-topic']);
+    assert(
+      normalizedRn.length === 3 &&
+        normalizedRn[0] === 'React Native' &&
+        normalizedRn[1] === 'TypeScript' &&
+        normalizedRn[2] === 'custom-topic',
+      'normalizeTags deduplicates case-insensitively and preserves repo-specific topics'
+    );
+
+    const pwGenContext = analyzeRepositoryContext(
+      {
+        id: 104,
+        name: 'Password-Generator-app',
+        full_name: 'AzizSaddique/Password-Generator-app',
+        html_url: 'https://github.com/AzizSaddique/Password-Generator-app',
+        language: 'TypeScript',
+        description:
+          'I recently began my React Native journey to build cross-platform mobile apps. My goal is to integrate AI and IoT (Arduino) for automation.',
+      },
+      'This is a new React Native project, bootstrapped using @react-native-community/cli.',
+      ['App.tsx', 'android/app/build.gradle', 'ios/Podfile', 'metro.config.js']
+    );
+    assert(
+      pwGenContext.domain === 'mobile_app' &&
+        !pwGenContext.summary.includes('@react-native-community/cli') &&
+        !pwGenContext.fullDescription.includes('Engineered with'),
+      'Password-Generator-app classifies as mobile_app, filters RN CLI boilerplate, and omits template suffix'
+    );
+
+    const aiDeskGuard = new RepoAiAnalyzerService();
+    aiDeskGuard.setClient({
+      models: {
+        generateContent: async () => ({
+          text: JSON.stringify({
+            subtitle: 'Multi-phase audit pipeline',
+            domain: 'data_science',
+            summary: 'Multi-phase workspace coordinating structured audit outputs and verification workflows.',
+            tags: ['python', 'Python', 'tauri', 'Tauri'],
+            highlights: [
+              'Coordinates multi-phase verification workflows.',
+              'Provides desktop packaging structure via src-tauri.',
+            ],
+          }),
+        }),
+      },
+    });
+    const aiDeskContext = await aiDeskGuard.analyze(
+      {
+        id: 105,
+        name: 'MultiAgentDesk',
+        full_name: 'AzizSaddique/MultiAgentDesk',
+        html_url: 'https://github.com/AzizSaddique/MultiAgentDesk',
+        language: 'Python',
+      },
+      '# MultiAgentDesk\nMulti-agent desktop workspace built with Tauri and Python.',
+      ['audit_output/a.csv', 'audit_output/b.csv', 'src-tauri/Cargo.toml', 'package.json']
+    );
+    assert(
+      aiDeskContext.domain === 'ai_desktop' &&
+        aiDeskContext.tags.length === 2 &&
+        aiDeskContext.tags.includes('Python') &&
+        aiDeskContext.tags.includes('Tauri') &&
+        !aiDeskContext.fullDescription.includes('Engineered with'),
+      'MultiAgentDesk preserves structural ai_desktop domain against AI override and normalizes AI tags'
+    );
+
+    const bloodDbContext = analyzeRepositoryContext(
+      {
+        id: 106,
+        name: 'Blood-doonation-Database-project',
+        full_name: 'AzizSaddique/Blood-doonation-Database-project',
+        html_url: 'https://github.com/AzizSaddique/Blood-doonation-Database-project',
+        language: null,
+        description: null,
+      },
+      'Blood Donation Management System Database  The Blood Donation Management System database tracks donor records and supply levels.',
+      ['schema.sql']
+    );
+    assert(
+      !bloodDbContext.summary.includes('  ') &&
+        !bloodDbContext.summary.startsWith('Blood Donation Management System Database The'),
+      'cleanText removes duplicated title prefix and collapses malformed double spaces'
+    );
+
+    const noLangContext = analyzeRepositoryContext(
+      {
+        id: 107,
+        name: 'Full-Stack-Project',
+        full_name: 'AzizSaddique/Full-Stack-Project',
+        html_url: 'https://github.com/AzizSaddique/Full-Stack-Project',
+        language: null,
+        description: null,
+      },
+      '',
+      ['README.md']
+    );
+    assert(
+      !noLangContext.summary.includes('TypeScript'),
+      'Fallback description does not fabricate TypeScript when GitHub language is null'
     );
 
     // ----------------------------------------------------
@@ -607,6 +718,92 @@ async function runTests() {
           aiCallCount === 1,
         'Automatic sync with forceRegenerateAi=true never overwrites manually selected project thumbnail'
       );
+
+      // Non-destructive curated metadata refresh preserving manual thumbnail locks & non-curated repos
+      const staleStoreDir = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-curated-refresh-'));
+      try {
+        const staleProjectsPath = path.join(staleStoreDir, 'projects.json');
+        fs.writeFileSync(
+          staleProjectsPath,
+          JSON.stringify(
+            [
+              {
+                id: 'autonomous-rover',
+                slug: 'autonomous-rover',
+                title: 'Autonomous Navigation Rover',
+                subtitle: 'Old subtitle',
+                category: 'OLD CATEGORY',
+                domain: 'robotics',
+                period: 'Active',
+                summary: 'Stale summary',
+                fullDescription: 'Stale full desc',
+                imageUrl: '/images/custom-rover-manual.webp',
+                thumbnail: {
+                  url: '/images/custom-rover-manual.webp',
+                  source: 'manual',
+                  isManual: true,
+                  alt: 'Custom manual rover photo',
+                  width: 640,
+                  height: 360,
+                  aspectRatio: '16:9',
+                },
+                tags: ['ROS 2 Humble', 'Python'],
+                metrics: [],
+                highlights: [],
+                isCurated: true,
+                displayOrder: 2,
+              },
+              {
+                id: 'custom-imported',
+                slug: 'custom-imported',
+                title: 'Custom Imported Repo',
+                subtitle: 'Imported',
+                category: 'SOFTWARE ENGINEERING',
+                domain: 'software_engineering',
+                period: '2026',
+                summary: 'Imported repo should remain intact.',
+                fullDescription: 'Imported repo should remain intact.',
+                imageUrl: '/api/projects/thumbnails/custom-imported?w=640',
+                thumbnail: {
+                  url: '/api/projects/thumbnails/custom-imported?w=640',
+                  source: 'fallback',
+                  isManual: false,
+                  alt: 'Custom imported',
+                  width: 640,
+                  height: 360,
+                  aspectRatio: '16:9',
+                },
+                tags: ['Python'],
+                metrics: [],
+                highlights: [],
+                isCurated: false,
+                displayOrder: 100,
+              },
+            ],
+            null,
+            2
+          ),
+          'utf8'
+        );
+
+        const refreshStore = new ProjectStore({ storageDir: staleStoreDir, publicMirrorDir: null });
+        await refreshStore.ensureSeeded();
+        const refreshedRover = await refreshStore.getProjectBySlug('autonomous-rover');
+        const preservedImported = await refreshStore.getProjectBySlug('custom-imported');
+        assert(
+          Boolean(
+            refreshedRover &&
+              refreshedRover.tags.includes('ROS 2') &&
+              !refreshedRover.tags.includes('ROS 2 Humble') &&
+              refreshedRover.imageUrl === '/images/custom-rover-manual.webp' &&
+              refreshedRover.thumbnail.isManual === true &&
+              preservedImported?.slug === 'custom-imported'
+          ),
+          'ensureSeeded refreshes stale curated metadata while preserving manual thumbnail locks and non-curated projects'
+        );
+      } finally {
+        fs.rmSync(staleStoreDir, { recursive: true, force: true });
+      }
     } finally {
       server.close();
     }

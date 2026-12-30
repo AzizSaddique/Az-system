@@ -7,6 +7,7 @@ import { AboutPage } from './pages/AboutPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { JourneyPage } from './pages/JourneyPage';
 import { ContactPage } from './pages/ContactPage';
+import { PrivacyPage } from './pages/PrivacyPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import {
   buildRouteStructuredData,
@@ -20,6 +21,7 @@ const SERVER_PAGES: AppPages = {
   ProjectsPage,
   JourneyPage,
   ContactPage,
+  PrivacyPage,
   NotFoundPage,
 };
 

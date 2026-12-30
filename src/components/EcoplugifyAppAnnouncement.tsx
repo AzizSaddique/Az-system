@@ -37,7 +37,7 @@ export const EcoplugifyAppAnnouncement: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg lg:gap-space-xl items-center">
           {/* Left Column: Headlines, Supporting Text, and Action Controls */}
           <div className="lg:col-span-7 flex flex-col gap-space-md">
-            
+
             {/* Top Badge */}
             <div className="inline-flex items-center gap-space-xs px-3 py-1 rounded-full bg-secondary/10 border border-secondary/30 text-secondary font-mono-label text-[11px] sm:text-mono-label uppercase tracking-widest font-bold shadow-sm w-fit">
               <span className="w-2 h-2 rounded-full bg-secondary animate-pulse shrink-0" />
@@ -68,7 +68,7 @@ export const EcoplugifyAppAnnouncement: React.FC = () => {
                 ESP32 + AC Metering
               </span>
               <span>•</span>
-              <span className="text-on-surface">Sub-100ms MQTT Feed</span>
+              <span className="text-on-surface">MQTT Telemetry Feed</span>
               <span>•</span>
               <span className="text-on-surface">Remote Appliance Relay</span>
             </div>
@@ -114,7 +114,7 @@ export const EcoplugifyAppAnnouncement: React.FC = () => {
                 <div className="flex items-center justify-between px-3 py-1 mb-1.5 font-mono-code text-[10px] text-outline border-b border-surface-container-high/40">
                   <span className="text-secondary font-bold flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
-                    LIVE CLIENT TELEMETRY
+                    APP INTERFACE PREVIEW
                   </span>
                   <span className="text-outline-variant uppercase">REACT NATIVE</span>
                 </div>

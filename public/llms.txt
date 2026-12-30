@@ -3,6 +3,9 @@
 > Full-Stack & Embedded Systems Engineer building mobile applications, cloud backends, ESP32 IoT hardware telemetry, and ROS 2 autonomous robotics systems. BS Computer Science graduate from the University of Gujrat.
 
 - Primary Website: https://azizsaddique.site/
+- Full Technical Context: https://azizsaddique.site/llms-full.txt
+- Machine Resource Catalog: https://azizsaddique.site/ai-catalog.json
+- XML Sitemap: https://azizsaddique.site/sitemap.xml
 - GitHub: https://github.com/AzizSaddique
 - LinkedIn: https://www.linkedin.com/in/muhammad-aziz-saddique-5a8626298
 - Direct Email: azizsaddiquesaddique@gmail.com
@@ -14,13 +17,13 @@
 - **Robotics & Research (Active)**: ROS 2, Python for Robotics, 2D/3D LiDAR Mapping, SLAM, Nav2 Navigation, Mobile Rover Kinematics, Gazebo Simulation.
 
 ## Verified Key Projects & Honors
-- [EcoPlugify — Smart Energy Monitoring & Control System Using IoT](https://azizsaddique.site/projects#flagship): **2nd Position Award Winner, University of Gujrat Final Year Project Competition 2026** (cash prize & certificate, supervised by Dr. Umer Shoaib). Physical ESP32 smart plug prototype with AC relay control, electrical telemetry, BLE onboarding, Node.js/Express + MongoDB backend, MQTT bridge, and React Native mobile client.
+- [EcoPlugify — Smart Energy Monitoring & Control System Using IoT](https://azizsaddique.site/projects#flagship): **2nd Position Award Winner, University of Gujrat Final Year Project Competition 2026** (cash prize & certificate, supervised by Dr. Umer Shoaib). Physical ESP32 smart plug prototype with 10A AC relay control, electrical telemetry, BLE onboarding, Node.js/Express + MongoDB backend, MQTT bridge, and React Native mobile client.
 - [Yexon Impex Platform](https://yexonimpex.store/): Full-stack international logistics and shipment management portal built with Next.js 14, TypeScript, PostgreSQL, and Docker ([Repository](https://github.com/AzizSaddique/Yexon_impex)).
-- [Autonomous Navigation Rover](https://azizsaddique.site/projects): Differential-drive ROS 2 mobile robotics prototype featuring LiDAR point-cloud mapping, wheel encoder kinematics, and autonomous path planning.
-- [Synced Open-Source Repositories](https://azizsaddique.site/projects#github-repositories): Live GitHub engineering archive automatically synchronized from `AzizSaddique` (including `MultiAgentDesk`, `ROS2`, `python-for-robotics`, `EcoPlugify-Backend`, and full-stack/database tooling).
+- [Autonomous Navigation Rover](https://azizsaddique.site/projects): Active R&D lab testbed exploring ROS 2 navigation nodes, 2D LiDAR point-cloud SLAM mapping, wheel encoder kinematics, and an ultrasonic collision-avoidance sensor array.
+- [Synced Open-Source Repositories](https://azizsaddique.site/projects#github-repositories): Live GitHub engineering archive automatically synchronized from `AzizSaddique` (including `MultiAgentDesk`, `ROS2`, `Python-for-Robotics`, `Ecoplugify-backend`, and full-stack/database tooling).
 
 ## Canonical Portfolio Pages
-- [Home](https://azizsaddique.site/): Overview, EcoPlugify announcement & showcase, verified achievements, skills, and FAQ.
+- [Home](https://azizsaddique.site/): Overview, EcoPlugify announcement & showcase, verified achievements, skills, and [FAQ](https://azizsaddique.site/#faq).
 - [Projects](https://azizsaddique.site/projects): Flagship hardware case studies, live demo video, and automatically synced GitHub repository index.
 - [About](https://azizsaddique.site/about): Engineering philosophy, BS Computer Science education at University of Gujrat, and technical toolkit.
 - [Journey](https://azizsaddique.site/journey): Chronological academic and hardware execution milestones from 2022 to present.

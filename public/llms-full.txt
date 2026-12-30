@@ -1,0 +1,155 @@
+# Muhammad Aziz Saddique — Full Engineering Portfolio Reference
+
+> Full-Stack & Embedded Systems Engineer bridging React/React Native applications, Node.js cloud APIs, ESP32 IoT hardware telemetry, and ROS 2 autonomous robotics.
+
+Canonical Website: https://azizsaddique.site/
+Discovery Index: https://azizsaddique.site/llms.txt
+Machine Catalog: https://azizsaddique.site/ai-catalog.json
+Sitemap: https://azizsaddique.site/sitemap.xml
+
+---
+
+## 1. Portfolio Overview & Verified Technical Stack
+
+- **Name:** Muhammad Aziz Saddique (alternate name: Aziz Saddique)
+- **Primary Identity:** Full-Stack & Embedded Systems Engineer
+- **Availability:** Open to engineering roles and technical collaborations worldwide (remote / global)
+- **GitHub:** https://github.com/AzizSaddique
+- **LinkedIn:** https://www.linkedin.com/in/muhammad-aziz-saddique-5a8626298
+- **Email:** azizsaddiquesaddique@gmail.com
+- **Contact Dispatch:** https://azizsaddique.site/contact
+
+### Verified Technical Stack
+- **Frontend & Mobile:** React Native (CLI & Expo), React, Next.js 14, TypeScript, JavaScript (ES6+), Tailwind CSS, NativeWind, HTML5 / CSS3
+- **Backend & Databases:** Node.js, Express.js, Python, MongoDB, PostgreSQL, Firebase, Socket.IO, RESTful APIs, Docker
+- **Embedded & IoT Hardware:** ESP32 / ESP8266 Microcontrollers, Embedded C / C++, BLE Provisioning, MQTT / TLS, UART, AC Electrical Telemetry (HLW8012 / PZEM-004T), 10A AC Relay Actuation
+- **Robotics & Autonomy (Active Research):** ROS 2 (experience across multiple distributions), Python for Robotics, 2D/3D LiDAR Point-Cloud Mapping, SLAM, Nav2 Navigation Stack, Differential-Drive Mobile Rover Kinematics, Gazebo Simulation, Linux CLI
+
+---
+
+## 2. Education & Institutional Recognition
+
+- **Degree:** Bachelor of Science in Computer Science (BS Computer Science, Graduated)
+- **Institution:** Department of Computer Science, University of Gujrat (Hafiz Hayat Campus)
+- **Final Year Project Competition Recognition (2026):**
+  - **Honor:** 2nd Position — University of Gujrat Final Year Project Competition 2026 (Cash Prize & Certificate of Distinction)
+  - **Project:** EcoPlugify — Smart Energy Monitoring & Control System Using IoT
+  - **Academic Supervisor:** Dr. Umer Shoaib (Chairperson / Associate Professor, Department of Computer Science, University of Gujrat)
+
+---
+
+## 3. Project 1 — EcoPlugify (Flagship Engineering Prototype)
+
+- **Title:** EcoPlugify — Smart Energy Monitoring & Control System Using IoT
+- **URL:** https://azizsaddique.site/projects#flagship
+- **Scope & Status:** Bench-tested Final Year Project academic engineering prototype developed end-to-end at the University of Gujrat (not a mass-produced commercial appliance).
+
+### Hardware Architecture & Protection
+- **Microcontroller:** ESP32 dual-core SoC / NodeMCU running native C++ firmware with 2.4GHz Wi-Fi and Bluetooth Low Energy (BLE) stacks, including GPIO pull-down configuration at boot to prevent spurious relay switching during resets.
+- **Load Switching & Actuation:** Single-channel Songle 10A AC relay module driven via discrete transistor switching stage (tested with BC547 and 2N2222 with base-current limiting resistor and flyback clamp diode) using active-low switching logic.
+- **Electrical Telemetry Sensing:** Development and testing evaluated dedicated AC energy-metering transducers — primarily the HLW8012 pulse-frequency transducer and the PZEM-004T transducer module — without claiming simultaneous deployment in the final hardware build.
+- **Power Supply & Safety Isolation:** Internal AC-to-DC 5V step-down converter (Hi-Link module), fused AC input, Metal Oxide Varistor (MOV) transient surge suppression across mains lines, and modular wall switchboard faceplate with transparent acrylic shielding separating high-voltage AC conductors from 3.3V logic.
+
+### Communication, Backend & Mobile Client
+- **BLE Provisioning & MQTT Bridge:** Bluetooth Low Energy onboarding dispatches local Wi-Fi SSID and password from the phone to the ESP32. Once connected, the ESP32 communicates over MQTT (evaluated with HiveMQ Cloud over TLS on port 8883) using standardized per-device topics:
+  - `ecoplugify/{DEVICE_ID}/data` — telemetry uplink (voltage, current, active Watts, cumulative Wh)
+  - `ecoplugify/{DEVICE_ID}/relay` — downlink ON/OFF load actuation commands
+  - `ecoplugify/{DEVICE_ID}/schedule` — synchronized timed switching schedules stored for autonomous execution
+  - `ecoplugify/{DEVICE_ID}/status` — online/offline heartbeat and Last Will and Testament (LWT)
+- **Cloud Backend:** Node.js and Express.js REST API gateway integrated with an MQTT bridge and MongoDB persistence for device registrations, telemetry logs, schedules, and user accounts.
+- **Mobile Application:** Custom Android client built with React Native CLI (`0.83.1`, package `com.ecoplugify`) and NativeWind.
+
+### Implemented Functionality vs. Planned / Roadmapped Enhancements
+- **Implemented & Verified in Prototype:** Hardware prototype bench assembly, C++ ESP32 firmware (including boot-safe GPIO pull-down tuning), BLE device discovery and Wi-Fi provisioning wizard, MQTT pub/sub telemetry & remote ON/OFF relay toggling, live Watts/Wh dashboard, configurable utility tariff slab calculator (PKR cost estimation), backend synced automation scheduler, and appliance telemetry view.
+- **Planned / Roadmapped Future Enhancements (Not Yet Implemented):**
+  - Automated appliance load classification and predictive cost reduction suggestions
+  - Autonomous overload trip (hardware-level overcurrent auto-cutoff; researched, pending certified laboratory testing)
+  - Offline telemetry caching (local SPIFFS/Flash persistence during network interruptions)
+  - Voice assistant control (Google Assistant and Alexa smart home protocol integration)
+
+---
+
+## 4. Project 2 — Yexon Impex Platform
+
+- **Title:** Yexon Impex Platform
+- **Category:** Full-Stack Enterprise Logistics Telemetry Portal (2024–2025)
+- **Live Portal:** https://yexonimpex.store/
+- **Source Repository:** https://github.com/AzizSaddique/Yexon_impex
+- **Portfolio Reference:** https://azizsaddique.site/projects
+
+### Verified Architecture & Responsibilities
+- Built with **Next.js 14**, **TypeScript**, **PostgreSQL**, and **Docker**.
+- Implemented real-time shipment dispatch tracking workflows with automated status alerts.
+- Engineered multi-warehouse inventory synchronization across import/export operations.
+- Built an automated customs documentation pipeline with PDF export generation.
+
+---
+
+## 5. Project 3 — Autonomous Navigation Rover (Active R&D Lab Testbed)
+
+- **Title:** Autonomous Navigation Rover
+- **Category:** Active Research & Development — Experimental Differential-Drive Mobile Robotics Lab Testbed
+- **Portfolio Reference:** https://azizsaddique.site/projects
+
+### Software & Sensor Architecture Under Exploration
+- **Experimental Robotics Middleware:** Active R&D testbed exploring ROS 2 graph nodes (across multiple ROS 2 distributions) and Python robotics nodes communicating over DDS.
+- **Mapping & Navigation R&D:** Developing and evaluating 2D LiDAR point-cloud SLAM mapping, Nav2 navigation path planning, and Gazebo simulation workflows (research prototype, not a finalized production robot or completed autonomous deployment).
+- **Kinematics & Safety Sensors:** Exploring differential-drive mobile kinematic modeling alongside an ultrasonic sensor array intended for close-range emergency collision avoidance.
+
+---
+
+## 6. Automatically Synced Open-Source GitHub Archive
+
+- **Index URL:** https://azizsaddique.site/projects#github-repositories
+- **GitHub Profile:** https://github.com/AzizSaddique
+- Selected public repositories synced into the portfolio catalog include:
+  - `Az-system` (Full-Stack Portfolio Architecture & Automated GitHub Sync)
+  - `Yexon_impex` (Next.js 14 / TypeScript / PostgreSQL Logistics Portal)
+  - `MultiAgentDesk` (Multi-agent desktop/AI tooling workspace)
+  - `ROS2` (ROS 2 autonomous robotics workspace)
+  - `Python-for-Robotics` (Python robotics exercises and kinematics)
+  - `Ecoplugify-backend` (Node.js / Express / MQTT backend for EcoPlugify)
+
+---
+
+## 7. Frequently Asked Questions (Verified AEO Reference)
+
+Source: `PORTFOLIO_FAQ_ITEMS` on `https://azizsaddique.site/#faq`.
+
+### Q: Who is Muhammad Aziz Saddique?
+Muhammad Aziz Saddique is a Full-Stack and Embedded Systems Engineer and a Bachelor of Science in Computer Science graduate from the University of Gujrat. He builds software platforms, cross-platform mobile apps, IoT hardware prototypes, and autonomous robotics software. (More: https://azizsaddique.site/about)
+
+### Q: What does he specialize in?
+He specializes in bridging software engineering with physical hardware — building React and React Native applications, Node.js and Express backend services, ESP32 embedded C++ firmware with MQTT telemetry pipelines, and ROS 2 mobile robotics systems. (More: https://azizsaddique.site/about)
+
+### Q: What is EcoPlugify?
+EcoPlugify is an IoT Smart Energy Monitoring & Control System engineered by Muhammad Aziz Saddique as his Final Year Project at the University of Gujrat under Dr. Umer Shoaib. It combines an ESP32 smart plug hardware prototype (with AC relay load switching and electrical telemetry), BLE onboarding, an MQTT broker bridge, a Node.js + MongoDB backend, and a React Native CLI mobile app, earning 2nd Position in the University of Gujrat Final Year Project Competition 2026. (More: https://azizsaddique.site/projects#flagship)
+
+### Q: What robotics and IoT projects has he developed?
+His verified robotics and IoT work includes EcoPlugify (ESP32 smart energy monitor and AC relay controller), an Autonomous Navigation Rover built with differential-drive kinematics, 2D LiDAR mapping, and ROS 2 path planning, plus open-source ROS 2 and Python robotics repositories synced directly from GitHub. (More: https://azizsaddique.site/projects)
+
+### Q: Does he work with ROS 2 and ESP32?
+Yes. On ESP32 microcontrollers, he develops embedded C++ firmware covering AC energy telemetry, relay actuation, Wi-Fi/MQTT communication, and BLE provisioning. In robotics, he actively works with ROS 2, Python robotics nodes, 2D/3D LiDAR mapping, SLAM concepts, and Gazebo simulation. (More: https://azizsaddique.site/journey)
+
+### Q: Which technologies does he use?
+His core stack spans React Native (CLI & Expo), React, Next.js, TypeScript, Tailwind CSS, Node.js, Express.js, Python, MongoDB, PostgreSQL, Firebase, Socket.IO, ESP32/ESP8266 Embedded C++, MQTT, Docker, and ROS 2.
+
+### Q: What are his research interests?
+His technical research focuses on real-time edge telemetry, energy optimization in smart embedded hardware, deterministic ROS 2 node communication over DDS, LiDAR sensor fusion and SLAM mapping, mobile robot kinematics, and connecting cloud intelligence directly to physical actuators.
+
+### Q: How can clients collaborate with him?
+Teams, founders, and recruiters can reach out directly via the portfolio Contact page (with scoped project intake for full-stack/mobile engineering, IoT & embedded prototyping, or robotics engineering), email azizsaddiquesaddique@gmail.com, or connect via GitHub (@AzizSaddique) and LinkedIn. (Contact: https://azizsaddique.site/contact)
+
+---
+
+## 8. Canonical Portfolio Pages & Discovery Files
+
+- [Home & FAQ](https://azizsaddique.site/)
+- [Projects Showcase](https://azizsaddique.site/projects)
+- [About & Education](https://azizsaddique.site/about)
+- [Engineering Journey](https://azizsaddique.site/journey)
+- [Contact Dispatch](https://azizsaddique.site/contact)
+- [LLMs Concise Index](https://azizsaddique.site/llms.txt)
+- [LLMs Full Reference](https://azizsaddique.site/llms-full.txt)
+- [Machine Catalog JSON](https://azizsaddique.site/ai-catalog.json)
+- [XML Sitemap](https://azizsaddique.site/sitemap.xml)

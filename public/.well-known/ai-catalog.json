@@ -1,34 +1,80 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "specVersion": "1.0",
+  "catalogVersion": "1.0",
+  "description": "Portfolio-maintained machine-readable catalog indexing verified, publicly crawlable GET resources for Muhammad Aziz Saddique's engineering portfolio.",
   "host": {
     "displayName": "Muhammad Aziz Saddique Portfolio",
-    "identifier": "did:web:azizsaddique.site",
-    "documentationUrl": "https://azizsaddique.site/about"
+    "identifier": "https://azizsaddique.site/#website",
+    "url": "https://azizsaddique.site/",
+    "documentationUrl": "https://azizsaddique.site/llms.txt"
   },
   "entries": [
     {
-      "identifier": "urn:air:azizsaddique.site:api:chat",
-      "displayName": "Aziz Portfolio AI Assistant",
-      "type": "application/json",
-      "url": "https://azizsaddique.site/api/chat",
-      "description": "Interactive AI assistant grounded in Muhammad Aziz Saddique's verified portfolio, hardware specifications, and engineering projects.",
-      "representativeQueries": [
-        "Who is Muhammad Aziz Saddique and what does he specialize in?",
-        "What are the hardware specifications and achievements of EcoPlugify?",
-        "What robotics and IoT projects has Muhammad Aziz Saddique built?",
-        "How can clients collaborate with Muhammad Aziz Saddique?"
-      ],
+      "identifier": "https://azizsaddique.site/llms.txt",
+      "displayName": "LLMs Summary Index",
+      "mediaType": "text/plain",
+      "url": "https://azizsaddique.site/llms.txt",
+      "description": "Concise Markdown discovery index covering identity, core stack, verified projects, and canonical portfolio links.",
       "tags": [
+        "llms-txt",
+        "discovery",
         "portfolio",
+        "summary"
+      ]
+    },
+    {
+      "identifier": "https://azizsaddique.site/llms-full.txt",
+      "displayName": "LLMs Full Technical Context",
+      "mediaType": "text/plain",
+      "url": "https://azizsaddique.site/llms-full.txt",
+      "description": "Comprehensive verified technical documentation covering EcoPlugify hardware/firmware/MQTT architecture, Yexon Impex, Autonomous Navigation Rover, education, and FAQs.",
+      "tags": [
+        "llms-full-txt",
+        "architecture",
+        "ecoplugify",
+        "esp32",
+        "iot",
+        "ros2",
+        "faq"
+      ]
+    },
+    {
+      "identifier": "https://azizsaddique.site/projects",
+      "displayName": "Engineering Projects Showcase",
+      "mediaType": "text/html",
+      "url": "https://azizsaddique.site/projects",
+      "description": "Prerendered engineering case studies for EcoPlugify, Yexon Impex Platform, Autonomous Navigation Rover, and synced GitHub repositories.",
+      "tags": [
+        "projects",
         "full-stack",
         "react-native",
         "nodejs",
-        "python",
-        "esp32",
-        "iot",
-        "robotics",
-        "ros2"
+        "embedded",
+        "robotics"
+      ]
+    },
+    {
+      "identifier": "https://azizsaddique.site/about",
+      "displayName": "About Muhammad Aziz Saddique",
+      "mediaType": "text/html",
+      "url": "https://azizsaddique.site/about",
+      "description": "Engineering philosophy, BS Computer Science education at the University of Gujrat, and verified technical toolkit.",
+      "tags": [
+        "about",
+        "education",
+        "skills",
+        "biography"
+      ]
+    },
+    {
+      "identifier": "https://azizsaddique.site/sitemap.xml",
+      "displayName": "Canonical XML Sitemap",
+      "mediaType": "application/xml",
+      "url": "https://azizsaddique.site/sitemap.xml",
+      "description": "Canonical XML sitemap listing the five indexable portfolio routes on https://azizsaddique.site.",
+      "tags": [
+        "sitemap",
+        "seo",
+        "urls"
       ]
     }
   ]

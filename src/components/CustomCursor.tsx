@@ -156,11 +156,11 @@ export const CustomCursor: React.FC = () => {
       {/* Subtle background spotlight following cursor */}
       <div
         ref={spotlightRef}
-        className={`fixed top-0 left-0 w-[450px] h-[450px] rounded-full pointer-events-none z-0 transition-opacity duration-500 ease-out ${
+        className={`fixed top-0 left-0 w-[280px] h-[280px] rounded-full pointer-events-none z-0 transition-opacity duration-500 ease-out ${
           isVisible ? 'opacity-100' : 'opacity-0'
         }`}
         style={{
-          background: 'radial-gradient(circle, rgba(200, 255, 77, 0.04) 0%, rgba(200, 255, 77, 0.01) 40%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(200, 255, 77, 0.025) 0%, rgba(200, 255, 77, 0.01) 40%, transparent 70%)',
           willChange: 'transform'
         }}
       />

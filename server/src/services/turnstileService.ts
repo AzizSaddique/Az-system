@@ -15,12 +15,24 @@ export type TurnstileVerifyFn = (
   remoteIp?: string
 ) => Promise<TurnstileVerifyResult>;
 
+export const isCloudflareDummySecretKey = (key?: string): boolean =>
+  Boolean(key && /^[123]x0{15,}[a-z0-9]+$/i.test(key.trim()));
+
+export const isCloudflareDummyToken = (token?: string): boolean =>
+  Boolean(
+    token &&
+    (/^XXXX\.DUMMY\.TOKEN\.XXXX$/i.test(token.trim()) ||
+      /\.DUMMY\.TOKEN\./i.test(token.trim()))
+  );
+
 export class TurnstileService {
   private static readonly VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
   // Test hooks for mocking in automated test suites
   private static mockVerifier: TurnstileVerifyFn | null = null;
   private static mockUnconfigured: boolean = false;
+  private static mockNodeEnv: string | null = null;
+  private static mockSecretKey: string | null = null;
 
   public static setMockVerifier(verifier: TurnstileVerifyFn | null): void {
     this.mockVerifier = verifier;
@@ -30,9 +42,19 @@ export class TurnstileService {
     this.mockUnconfigured = unconfigured;
   }
 
+  public static setMockNodeEnv(nodeEnv: string | null): void {
+    this.mockNodeEnv = nodeEnv;
+  }
+
+  public static setMockSecretKey(secretKey: string | null): void {
+    this.mockSecretKey = secretKey;
+  }
+
   public static resetMock(): void {
     this.mockVerifier = null;
     this.mockUnconfigured = false;
+    this.mockNodeEnv = null;
+    this.mockSecretKey = null;
   }
 
   /**
@@ -58,8 +80,9 @@ export class TurnstileService {
       return await this.mockVerifier(token, remoteIp);
     }
 
-    // 2. Validate configuration
-    const secretKey = env.TURNSTILE_SECRET_KEY?.trim();
+    // 2. Validate configuration & production safety
+    const isProduction = (this.mockNodeEnv ?? env.NODE_ENV) === 'production';
+    const secretKey = (this.mockSecretKey !== null ? this.mockSecretKey : env.TURNSTILE_SECRET_KEY)?.trim();
 
     if (!secretKey || secretKey === 'your_turnstile_secret_key_here') {
       console.warn('[TurnstileService] TURNSTILE_SECRET_KEY is not configured in server environment.');
@@ -67,6 +90,24 @@ export class TurnstileService {
         success: false,
         isUnconfigured: true,
         error: 'Security verification service is not configured on this server.',
+      };
+    }
+
+    if (isProduction && isCloudflareDummySecretKey(secretKey)) {
+      console.error('[TurnstileService] Cloudflare dummy/test TURNSTILE_SECRET_KEY rejected in production.');
+      return {
+        success: false,
+        isUnconfigured: true,
+        error: 'Security verification service is not properly configured for production.',
+      };
+    }
+
+    if (isProduction && isCloudflareDummyToken(token)) {
+      console.warn('[TurnstileService] Cloudflare dummy/test response token rejected in production.');
+      return {
+        success: false,
+        error: 'Security verification failed. Please complete the challenge again.',
+        errorCodes: ['invalid-input-response'],
       };
     }
 

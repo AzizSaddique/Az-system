@@ -21,6 +21,9 @@ export function prefetchRoute(path: string): void {
     case '/contact':
       void import('../pages/ContactPage');
       break;
+    case '/privacy':
+      void import('../pages/PrivacyPage');
+      break;
     default:
       break;
   }

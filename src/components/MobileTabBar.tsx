@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Home, User, Briefcase, Compass, Mail } from 'lucide-react';
+import { Mic } from 'lucide-react';
 import { prefetchRoute } from '../routes/prefetch';
 
 interface TabItem {
@@ -15,7 +16,8 @@ const TABS: TabItem[] = [
   { name: 'About', to: '/about', icon: User },
   { name: 'Projects', to: '/projects', icon: Briefcase },
   { name: 'Journey', to: '/journey', icon: Compass },
-  { name: 'Contact', to: '/contact', icon: Mail }
+  { name: 'Contact', to: '/contact', icon: Mail },
+  { name: 'Voice AI', to: '/voice-agent', icon: Mic }
 ];
 
 export const MobileTabBar: React.FC = () => {
@@ -23,7 +25,7 @@ export const MobileTabBar: React.FC = () => {
     <nav
       role="navigation"
       aria-label="Mobile bottom navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-surface-container-lowest/95 backdrop-blur-xl border-t border-outline-variant/30 shadow-[0_-4px_24px_rgba(0,0,0,0.4)] pb-[max(env(safe-area-inset-bottom,0px),0.25rem)] pt-1"
+      className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-surface-container-lowest/95 border-t border-outline-variant/30 shadow-[0_-4px_24px_rgba(0,0,0,0.4)] pb-[max(env(safe-area-inset-bottom,0px),0.25rem)] pt-1"
     >
       <div className="max-w-md mx-auto px-2 flex items-center justify-around">
         {TABS.map((tab) => {
@@ -37,7 +39,7 @@ export const MobileTabBar: React.FC = () => {
               onMouseEnter={() => prefetchRoute(tab.to)}
               onFocus={() => prefetchRoute(tab.to)}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center flex-1 py-1.5 px-1 min-h-[48px] rounded-xl transition-all duration-200 relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary active:scale-95 ${
+                `flex flex-col items-center justify-center text-center min-w-0 flex-1 py-1.5 px-1 min-h-[48px] rounded-xl transition-all duration-200 relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary active:scale-95 ${
                   isActive
                     ? 'text-secondary font-semibold'
                     : 'text-on-surface-variant/70 hover:text-on-surface'
@@ -59,7 +61,7 @@ export const MobileTabBar: React.FC = () => {
                     <Icon className="w-5 h-5" />
                   </div>
 
-                  <span className="text-[10px] sm:text-[11px] font-mono-label tracking-wider uppercase mt-0.5 leading-none">
+                  <span className="w-full text-center text-[10px] sm:text-[11px] font-mono-label tracking-wider uppercase mt-0.5 leading-tight">
                     {tab.name}
                   </span>
                 </>
